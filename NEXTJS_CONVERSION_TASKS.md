@@ -1,5 +1,9 @@
 # Next.js Conversion Task List
 
+## REMEMBER:
+- The __OBJECTIVE__ is migrating/converting __FROM__ the static site located in the `features/partials` branch __TO__ the Next.js website located in the `features/nextjs-conversion` branch which contains the `nextjs/` directory.
+- The `features/partials` branch should not be modified during this conversion process, but files from the `features/partials` branch may be copied or referenced as needed during the conversion process.
+
 ## Phase 1: Project Setup and Foundation
 
 ### 1.1 Initial Setup

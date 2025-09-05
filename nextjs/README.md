@@ -28,7 +28,7 @@ npm run serve
 
 ## Next.js Migration
 
-The Next.js version will be built incrementally following the task list in `NEXTJS_CONVERSION_TASKS.md`.
+The Next.js version will be built incrementally following the task list in`../NEXTJS_CONVERSION_TASKS.md`.
 
 ## Design Preservation
 
