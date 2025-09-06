@@ -4,8 +4,7 @@ import { useState } from 'react';
 import {
   TicketIcon,
   MapPinIcon,
-  PaintBrushIcon,
-  TruckIcon
+  PaintBrushIcon
 } from '@heroicons/react/24/outline';
 
 interface FaqItem {
@@ -64,9 +63,9 @@ export default function FaqSections() {
           question: 'What should I expect at the event?',
           answer: (
             <>
-              <p>You'll experience:</p>
+              <p>You&apos;ll experience:</p>
               <p>• Live art creation and body painting performances<br />
-                • Curated gallery of local artists' work<br />
+                • Curated gallery of local artists&apos; work<br />
                 • Live music and DJ sets<br />
                 • Artisan chocolate tastings<br />
                 • Interactive art installations<br />

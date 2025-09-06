@@ -24,8 +24,8 @@ export default function InfoSection() {
           <div className="info-card">
             <h3>💰 Compensation & Sales</h3>
             <p>
-              Selected artists receive performance fees plus the opportunity to sell work 
-              directly to attendees. We provide payment processing and handle all transactions 
+              Selected artists receive performance fees plus the opportunity to sell work
+              directly to attendees. We provide payment processing and handle all transactions
               with a small commission.
             </p>
           </div>
@@ -35,15 +35,15 @@ export default function InfoSection() {
             <p>
               <strong>Lofty Spaces</strong><br />
               816 Montgomery St, Dallas, TX<br />
-              Professional gallery lighting, climate controlled, accessible venue with 
+              Professional gallery lighting, climate controlled, accessible venue with
               dedicated artist areas.
             </p>
           </div>
 
           <div className="info-card">
-            <h3>🎯 What We're Looking For</h3>
+            <h3>🎯 What We&apos;re Looking For</h3>
             <p>
-              Original, engaging artwork that complements our immersive chocolate and art theme. 
+              Original, engaging artwork that complements our immersive chocolate and art theme.
               We prioritize local Dallas artists and unique, interactive experiences.
             </p>
           </div>
@@ -51,7 +51,7 @@ export default function InfoSection() {
           <div className="info-card">
             <h3>📋 Application Requirements</h3>
             <p>
-              Portfolio samples, artist statement, availability confirmation, and social media 
+              Portfolio samples, artist statement, availability confirmation, and social media
               links. Professional references preferred but not required.
             </p>
           </div>

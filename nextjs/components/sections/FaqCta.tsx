@@ -4,7 +4,7 @@ export default function FaqCta() {
   return (
     <section className="faq-cta">
       <h2>Still Have Questions?</h2>
-      <p>Can't find the answer you're looking for? We're here to help!</p>
+      <p>Can&apos;t find the answer you&apos;re looking for? We&apos;re here to help!</p>
       <Link href="/contact" className="btn btn-primary">
         Contact Us
       </Link>

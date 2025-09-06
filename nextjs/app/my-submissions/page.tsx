@@ -80,8 +80,8 @@ export default async function MySubmissionsPage() {
 
           {/* Quick Actions */}
           <div className="mb-8">
-            <Link 
-              href="/submit-art" 
+            <Link
+              href="/submit-art"
               className="inline-flex items-center px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/50"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -111,7 +111,7 @@ export default async function MySubmissionsPage() {
                           {getStatusText(submission.status)}
                         </span>
                       </div>
-                      
+
                       <div className="mb-4">
                         <p className="text-gray-300 font-medium mb-1">Event:</p>
                         <p className="text-white">{submission.eventName}</p>
@@ -133,7 +133,7 @@ export default async function MySubmissionsPage() {
                         </svg>
                         View Details
                       </button>
-                      
+
                       {submission.status === 'under_review' && (
                         <button className="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-gray-300 hover:text-white hover:border-gray-500 transition-colors duration-300">
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,10 +156,10 @@ export default async function MySubmissionsPage() {
               </div>
               <h3 className="text-xl font-bold text-white mb-2">No Submissions Yet</h3>
               <p className="text-gray-400 mb-6">
-                You haven't submitted any artwork applications yet. Start by submitting your first piece!
+                You haven&apos;t submitted any artwork applications yet. Start by submitting your first piece!
               </p>
-              <Link 
-                href="/submit-art" 
+              <Link
+                href="/submit-art"
                 className="inline-flex items-center px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/50"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -172,8 +172,8 @@ export default async function MySubmissionsPage() {
 
           {/* Navigation */}
           <div className="mt-12 flex justify-between">
-            <Link 
-              href="/dashboard" 
+            <Link
+              href="/dashboard"
               className="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-gray-300 hover:text-white hover:border-gray-500 transition-colors duration-300"
             >
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -189,7 +189,7 @@ export default async function MySubmissionsPage() {
                 </svg>
                 Filter
               </button>
-              
+
               <button className="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-gray-300 hover:text-white hover:border-gray-500 transition-colors duration-300">
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

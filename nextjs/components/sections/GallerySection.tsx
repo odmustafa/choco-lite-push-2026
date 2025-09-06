@@ -55,7 +55,7 @@ export default function GallerySection() {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [selectedImage]);
+  }, [selectedImage, nextImage, prevImage]);
 
   const openGallery = (index: number) => {
     setSelectedImage(index);

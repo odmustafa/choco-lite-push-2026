@@ -14,7 +14,7 @@ export default function EventsGrid() {
 
   // Sticky ticket button state
   const [isTicketSticky, setIsTicketSticky] = useState(false);
-  const [scrollY, setScrollY] = useState(0);
+  const [, setScrollY] = useState(0);
   const [isWiggling, setIsWiggling] = useState(false);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const ticketButtonRef = useRef<HTMLDivElement>(null);
@@ -99,7 +99,7 @@ export default function EventsGrid() {
       setTimeout(() => {
         closeModal();
       }, 2000);
-    } catch (error) {
+    } catch {
       setSubmitMessage('❌ Something went wrong. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -208,7 +208,7 @@ export default function EventsGrid() {
       <section className="coming-soon-section">
         <h2 className="coming-soon-title">Coming Soon...</h2>
         <p className="coming-soon-subtitle">
-          We're expanding to more cities! Get notified when tickets become available in your area.
+          We&apos;re expanding to more cities! Get notified when tickets become available in your area.
         </p>
 
         <div className="coming-soon-list">
@@ -237,7 +237,7 @@ export default function EventsGrid() {
             <h3 className="modal-title">Get Notified - {selectedCity}</h3>
             <p className="modal-subtitle">
               Be the first to know when tickets go on sale for {selectedCity}.
-              You'll receive an exclusive early bird discount!
+              You&apos;ll receive an exclusive early bird discount!
             </p>
 
             {submitMessage ? (
@@ -491,7 +491,7 @@ export default function EventsGrid() {
 
                   <div className="detail-section">
                     <h4>What to Expect</h4>
-                    <p>Houston's premier immersive art experience featuring local artists, live performances, interactive installations, and artisan chocolate in the heart of the city's arts district.</p>
+                    <p>Houston&apos;s premier immersive art experience featuring local artists, live performances, interactive installations, and artisan chocolate in the heart of the city&apos;s arts district.</p>
                   </div>
 
                   <div className="detail-section">

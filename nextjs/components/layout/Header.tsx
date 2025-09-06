@@ -15,7 +15,7 @@ export default function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const { isSignedIn, user } = useUser();
+  const { isSignedIn } = useUser();
 
   // Handle hydration
   useEffect(() => {
@@ -223,13 +223,13 @@ export default function Header() {
                     }
                   }}
                 />
-                <a
+                <Link
                   href="/dashboard"
                   onClick={(e) => handleMobileNavClick('/dashboard', e)}
                   className={`mobile-dashboard-link ${isActive('/dashboard') ? 'active' : ''}`}
                 >
                   Dashboard
-                </a>
+                </Link>
               </div>
             ) : (
               <div
@@ -250,54 +250,54 @@ export default function Header() {
             )}
 
             {/* Navigation Items */}
-            <a
+            <Link
               href="/"
               onClick={(e) => handleMobileNavClick('/', e)}
               className={`mobile-nav-item ${isActive('/') ? 'active' : ''}`}
               style={{ '--delay': '1' } as React.CSSProperties}
             >
               Home
-            </a>
-            <a
+            </Link>
+            <Link
               href="/artists"
               onClick={(e) => handleMobileNavClick('/artists', e)}
               className={`mobile-nav-item ${isActive('/artists') ? 'active' : ''}`}
               style={{ '--delay': '2' } as React.CSSProperties}
             >
               Artists
-            </a>
-            <a
+            </Link>
+            <Link
               href="/shows"
               onClick={(e) => handleMobileNavClick('/shows', e)}
               className={`mobile-nav-item ${isActive('/shows') ? 'active' : ''}`}
               style={{ '--delay': '3' } as React.CSSProperties}
             >
               Shows
-            </a>
-            <a
+            </Link>
+            <Link
               href="/gallery"
               onClick={(e) => handleMobileNavClick('/gallery', e)}
               className={`mobile-nav-item ${isActive('/gallery') ? 'active' : ''}`}
               style={{ '--delay': '4' } as React.CSSProperties}
             >
               Gallery
-            </a>
-            <a
+            </Link>
+            <Link
               href="/faq"
               onClick={(e) => handleMobileNavClick('/faq', e)}
               className={`mobile-nav-item ${isActive('/faq') ? 'active' : ''}`}
               style={{ '--delay': '5' } as React.CSSProperties}
             >
               FAQ
-            </a>
-            <a
+            </Link>
+            <Link
               href="/contact"
               onClick={(e) => handleMobileNavClick('/contact', e)}
               className={`mobile-nav-item ${isActive('/contact') ? 'active' : ''}`}
               style={{ '--delay': '6' } as React.CSSProperties}
             >
               Contact
-            </a>
+            </Link>
           </nav>
         </div>
       </div>

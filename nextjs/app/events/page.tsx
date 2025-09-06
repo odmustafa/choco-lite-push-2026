@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import EventsHeader from '@/components/sections/EventsHeader';
 import EventsGrid from '@/components/sections/EventsGrid';
 
