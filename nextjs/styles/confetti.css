@@ -1,0 +1,354 @@
+/**
+ * Confetti Animation Styles
+ * CSS-based confetti effects with reduced motion support
+ */
+
+/* Confetti Container */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-50);
+  overflow: hidden;
+}
+
+/* Individual Confetti Pieces */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--pink);
+  animation: confetti-fall 3s linear infinite;
+  opacity: 0.8;
+}
+
+/* Confetti Variants */
+.confetti-square {
+  background: var(--pink);
+}
+
+.confetti-circle {
+  background: var(--pink-2);
+  border-radius: 50%;
+}
+
+.confetti-triangle {
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 8px solid var(--brand-accent);
+}
+
+.confetti-star {
+  background: var(--brand-accent-2);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.confetti-diamond {
+  background: var(--pink);
+  transform: rotate(45deg);
+}
+
+/* Size Variations */
+.confetti-small {
+  width: 4px;
+  height: 4px;
+}
+
+.confetti-medium {
+  width: 8px;
+  height: 8px;
+}
+
+.confetti-large {
+  width: 12px;
+  height: 12px;
+}
+
+/* Confetti Fall Animation */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Confetti Drift Animation (side to side) */
+@keyframes confetti-drift {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(20px) rotate(90deg);
+  }
+  50% {
+    transform: translateX(-10px) rotate(180deg);
+  }
+  75% {
+    transform: translateX(15px) rotate(270deg);
+  }
+}
+
+/* Confetti Spiral Animation */
+@keyframes confetti-spiral {
+  0% {
+    transform: translateY(-100vh) translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-50vh) translateX(50px) rotate(180deg);
+  }
+  50% {
+    transform: translateY(0vh) translateX(-30px) rotate(360deg);
+  }
+  75% {
+    transform: translateY(50vh) translateX(40px) rotate(540deg);
+  }
+  100% {
+    transform: translateY(100vh) translateX(0) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Animation Variants */
+.confetti-drift {
+  animation: confetti-fall 4s linear infinite, confetti-drift 2s ease-in-out infinite;
+}
+
+.confetti-spiral {
+  animation: confetti-spiral 5s ease-in-out infinite;
+}
+
+.confetti-fast {
+  animation-duration: 2s;
+}
+
+.confetti-slow {
+  animation-duration: 6s;
+}
+
+/* Confetti Burst Effect */
+.confetti-burst {
+  animation: confetti-burst 1s ease-out forwards;
+}
+
+@keyframes confetti-burst {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2) rotate(180deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.8) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Confetti Colors */
+.confetti-pink { background: var(--pink); }
+.confetti-pink-2 { background: var(--pink-2); }
+.confetti-accent { background: var(--brand-accent); }
+.confetti-accent-2 { background: var(--brand-accent-2); }
+.confetti-white { background: var(--white); }
+
+/* Special triangle colors */
+.confetti-triangle.confetti-pink {
+  border-bottom-color: var(--pink);
+}
+
+.confetti-triangle.confetti-pink-2 {
+  border-bottom-color: var(--pink-2);
+}
+
+.confetti-triangle.confetti-accent {
+  border-bottom-color: var(--brand-accent);
+}
+
+.confetti-triangle.confetti-accent-2 {
+  border-bottom-color: var(--brand-accent-2);
+}
+
+.confetti-triangle.confetti-white {
+  border-bottom-color: var(--white);
+}
+
+/* Confetti Delay Classes */
+.confetti-delay-1 { animation-delay: 0.1s; }
+.confetti-delay-2 { animation-delay: 0.2s; }
+.confetti-delay-3 { animation-delay: 0.3s; }
+.confetti-delay-4 { animation-delay: 0.4s; }
+.confetti-delay-5 { animation-delay: 0.5s; }
+.confetti-delay-6 { animation-delay: 0.6s; }
+.confetti-delay-7 { animation-delay: 0.7s; }
+.confetti-delay-8 { animation-delay: 0.8s; }
+.confetti-delay-9 { animation-delay: 0.9s; }
+.confetti-delay-10 { animation-delay: 1s; }
+
+/* Confetti Trigger Zones */
+.confetti-trigger {
+  position: relative;
+}
+
+.confetti-trigger:hover .confetti-container {
+  display: block;
+}
+
+/* Footer Confetti Specific Styles */
+.footer-confetti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.footer-confetti .confetti {
+  animation-direction: reverse;
+  animation-duration: 4s;
+}
+
+/* Celebration Confetti */
+.celebration-confetti {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  pointer-events: none;
+}
+
+.celebration-confetti .confetti {
+  animation: confetti-burst 2s ease-out forwards;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .confetti-container {
+    display: none !important;
+  }
+  
+  .confetti {
+    animation: none !important;
+  }
+  
+  .confetti-burst,
+  .confetti-drift,
+  .confetti-spiral {
+    animation: none !important;
+  }
+  
+  /* Show static confetti instead */
+  .confetti-static {
+    position: static;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 2px;
+    opacity: 0.6;
+  }
+}
+
+/* High Performance Mode */
+@media (prefers-reduced-motion: no-preference) {
+  .confetti-container.high-performance .confetti {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+}
+
+/* Confetti Fade In/Out */
+.confetti-fade-in {
+  animation: confetti-fade-in 0.5s ease-in forwards;
+}
+
+.confetti-fade-out {
+  animation: confetti-fade-out 0.5s ease-out forwards;
+}
+
+@keyframes confetti-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-fade-out {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+/* Confetti Cleanup */
+.confetti-cleanup {
+  animation: confetti-cleanup 1s ease-out forwards;
+}
+
+@keyframes confetti-cleanup {
+  to {
+    opacity: 0;
+    transform: translateY(100vh) scale(0);
+  }
+}
+
+/* Responsive Confetti */
+@media (max-width: 768px) {
+  .confetti {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .confetti-small {
+    width: 3px;
+    height: 3px;
+  }
+  
+  .confetti-large {
+    width: 9px;
+    height: 9px;
+  }
+  
+  .footer-confetti {
+    height: 100px;
+  }
+  
+  .celebration-confetti {
+    width: 150px;
+    height: 150px;
+    margin: -75px 0 0 -75px;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .confetti-container,
+  .confetti,
+  .footer-confetti,
+  .celebration-confetti {
+    display: none !important;
+  }
+}

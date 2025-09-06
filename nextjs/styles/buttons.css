@@ -1,0 +1,394 @@
+/**
+ * Button Styles - CTA and Interactive Elements
+ * Comprehensive button system with variants and states
+ */
+
+/* Base Button Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-none);
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  border: var(--border-2) solid transparent;
+  border-radius: var(--radius-none);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 46, 189, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Button Sizes */
+.btn-sm {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.btn-lg {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-lg);
+}
+
+.btn-xl {
+  padding: var(--space-5) var(--space-10);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Primary Button - Main CTA */
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--pink-2));
+  color: var(--white);
+  border-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--pink-2), var(--pink));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Secondary Button - Alternative CTA */
+.btn-secondary {
+  background: transparent;
+  color: var(--pink);
+  border-color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.btn-secondary:hover {
+  background: var(--pink);
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+}
+
+/* Accent Button - Special Actions */
+.btn-accent {
+  background: var(--brand-accent);
+  color: var(--bg);
+  border-color: var(--brand-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.btn-accent:hover {
+  background: transparent;
+  color: var(--brand-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 255, 198, 0.3);
+}
+
+/* Ghost Button - Minimal Style */
+.btn-ghost {
+  background: transparent;
+  color: var(--fg-secondary);
+  border-color: transparent;
+}
+
+.btn-ghost:hover {
+  background: var(--card-bg);
+  color: var(--fg);
+  border-color: var(--card-bd);
+}
+
+/* Outline Button - Subtle CTA */
+.btn-outline {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--card-bd);
+}
+
+.btn-outline:hover {
+  background: var(--card-bg);
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+/* Neon Button - Special Effects */
+.btn-neon {
+  background: transparent;
+  color: var(--pink);
+  border-color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wider);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-neon);
+}
+
+.btn-neon:hover {
+  background: var(--pink);
+  color: var(--bg);
+  box-shadow: var(--shadow-neon), var(--shadow-glow);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Gradient Button - Eye-catching */
+.btn-gradient {
+  background: linear-gradient(45deg, var(--pink), var(--brand-accent), var(--pink-2));
+  background-size: 200% 200%;
+  color: var(--white);
+  border-color: transparent;
+  font-weight: var(--font-weight-bold);
+  animation: gradient-shift 3s ease infinite;
+}
+
+.btn-gradient:hover {
+  animation-play-state: paused;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Icon Buttons */
+.btn-icon {
+  padding: var(--space-3);
+  width: 44px;
+  height: 44px;
+}
+
+.btn-icon-sm {
+  padding: var(--space-2);
+  width: 36px;
+  height: 36px;
+}
+
+.btn-icon-lg {
+  padding: var(--space-4);
+  width: 52px;
+  height: 52px;
+}
+
+/* Button with Icon */
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.btn-with-icon svg,
+.btn-with-icon img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.btn-sm.btn-with-icon svg,
+.btn-sm.btn-with-icon img {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-lg.btn-with-icon svg,
+.btn-lg.btn-with-icon img {
+  width: 24px;
+  height: 24px;
+}
+
+/* Button Groups */
+.btn-group {
+  display: inline-flex;
+  border-radius: var(--radius-none);
+  overflow: hidden;
+}
+
+.btn-group .btn {
+  border-radius: 0;
+  border-right-width: 0;
+}
+
+.btn-group .btn:last-child {
+  border-right-width: var(--border-2);
+}
+
+.btn-group .btn:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+  border-top-left-radius: var(--radius-none);
+  border-bottom-left-radius: var(--radius-none);
+}
+
+.btn-group .btn:last-child {
+  border-top-right-radius: var(--radius-none);
+  border-bottom-right-radius: var(--radius-none);
+}
+
+/* Full Width Button */
+.btn-block {
+  width: 100%;
+  display: flex;
+}
+
+/* Loading State */
+.btn-loading {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+}
+
+/* Special CTA Buttons */
+.btn-cta {
+  position: relative;
+  background: linear-gradient(135deg, var(--pink), var(--pink-2));
+  color: var(--white);
+  border: none;
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wider);
+  overflow: hidden;
+}
+
+.btn-cta::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--transition-slow);
+}
+
+.btn-cta:hover::before {
+  left: 100%;
+}
+
+.btn-cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(255, 46, 189, 0.4);
+}
+
+/* Social Buttons */
+.btn-social {
+  background: var(--card-bg);
+  color: var(--fg-secondary);
+  border-color: var(--card-bd);
+  padding: var(--space-3);
+  width: 44px;
+  height: 44px;
+}
+
+.btn-social:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--pink);
+  color: var(--pink);
+  transform: translateY(-2px);
+}
+
+.btn-social svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Responsive Button Adjustments */
+@media (max-width: 768px) {
+  .btn {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-sm);
+  }
+  
+  .btn-lg {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-base);
+  }
+  
+  .btn-xl {
+    padding: var(--space-4) var(--space-8);
+    font-size: var(--font-size-lg);
+  }
+  
+  .btn-cta {
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--font-size-base);
+  }
+  
+  .btn-group {
+    flex-direction: column;
+  }
+  
+  .btn-group .btn {
+    border-right-width: var(--border-2);
+    border-bottom-width: 0;
+  }
+  
+  .btn-group .btn:last-child {
+    border-bottom-width: var(--border-2);
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn-primary,
+  .btn-accent,
+  .btn-neon {
+    border-color: currentColor;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  
+  .btn-gradient {
+    animation: none;
+    background: var(--pink);
+  }
+  
+  .btn-cta::before {
+    display: none;
+  }
+}

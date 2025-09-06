@@ -1,0 +1,15 @@
+# basic ignores
+
+.augment
+.vscode
+.DS_Store
+DS_Store
+
+# repo-specific
+
+BRANCHES_FIXED.md
+exported_thread__2025-09-05T20-08-14.md
+NEXTJS_CONVERSION_TASKS.md
+PROJECT_MEMORY.md
+RULES_AND_GUIDELINES.md
+carry_over_assets

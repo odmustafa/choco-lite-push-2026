@@ -1,0 +1,51 @@
+/**
+ * Tailwind CSS Overrides
+ * Ensures our design system takes precedence over Tailwind defaults
+ */
+
+/* Override Tailwind's base styles to preserve our design */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--bg) !important;
+    color: var(--white) !important;
+    font-family: var(--font-family-base) !important;
+  }
+
+  /* Ensure our color system is preserved */
+  :root {
+    --tw-bg-opacity: 1;
+    --tw-text-opacity: 1;
+  }
+}
+
+/* Override Tailwind components if needed */
+@layer components {
+  /* Preserve our button styles */
+  .btn {
+    @apply inline-flex items-center justify-center;
+  }
+}
+
+/* Utility overrides */
+@layer utilities {
+  /* Ensure our background colors are preserved */
+  .bg-black {
+    background-color: var(--bg) !important;
+  }
+  
+  .text-white {
+    color: var(--white) !important;
+  }
+  
+  .text-pink {
+    color: var(--pink) !important;
+  }
+}
