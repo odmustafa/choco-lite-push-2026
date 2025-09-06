@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { monoton } from "@/lib/fonts";
 import { Layout } from "@/components/layout";
 import StructuredData from "@/components/StructuredData";
@@ -45,15 +46,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={monoton.variable}>
-      <head>
-        <StructuredData />
-      </head>
-      <body className="antialiased">
-        <Layout>
-          {children}
-        </Layout>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className={monoton.variable}>
+        <head>
+          <StructuredData />
+        </head>
+        <body>
+          <Layout>
+            {children}
+          </Layout>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

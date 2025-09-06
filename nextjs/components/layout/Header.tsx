@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useUser, UserButton, SignInButton, SignUpButton } from '@clerk/nextjs';
+import WelcomeBanner from '@/components/ui/WelcomeBanner';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -13,6 +15,7 @@ export default function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const { isSignedIn, user } = useUser();
 
   // Handle hydration
   useEffect(() => {
@@ -96,6 +99,9 @@ export default function Header() {
 
   return (
     <>
+      {/* Welcome Banner */}
+      <WelcomeBanner />
+
       {/* Navigation */}
       <nav className="nav" role="navigation" aria-label="Main navigation">
         <div className="nav-container">
@@ -109,29 +115,64 @@ export default function Header() {
             <span>Chocolate & Art Show</span>
           </Link>
 
-          <ul className="nav-menu" role="menubar">
-            <li role="none">
-              <Link href="/" role="menuitem" className={isActive('/') ? 'active' : ''}>Home</Link>
-            </li>
-            <li role="none">
-              <Link href="/artists" role="menuitem" className={isActive('/artists') ? 'active' : ''}>Artists</Link>
-            </li>
-            <li role="none">
-              <Link href="/events/dallas-tx-2025-09-18-19" role="menuitem" className={isActive('/events/dallas-tx-2025-09-18-19') ? 'active' : ''}>Tickets</Link>
-            </li>
-            <li role="none">
-              <Link href="/gallery" role="menuitem" className={isActive('/gallery') ? 'active' : ''}>Gallery</Link>
-            </li>
-            <li role="none">
-              <Link href="/shows" role="menuitem" className={isActive('/shows') ? 'active' : ''}>Shows</Link>
-            </li>
-            <li role="none">
-              <Link href="/faq" role="menuitem" className={isActive('/faq') ? 'active' : ''}>FAQ</Link>
-            </li>
-            <li role="none">
-              <Link href="/contact" role="menuitem" className={isActive('/contact') ? 'active' : ''}>Contact</Link>
-            </li>
-          </ul>
+          {/* Navigation center section - menu + auth closer together */}
+          <div className="nav-center">
+            <ul className="nav-menu" role="menubar">
+              <li role="none">
+                <Link href="/" role="menuitem" className={isActive('/') ? 'active' : ''}>Home</Link>
+              </li>
+              <li role="none">
+                <Link href="/artists" role="menuitem" className={isActive('/artists') ? 'active' : ''}>Artists</Link>
+              </li>
+              <li role="none">
+                <Link href="/shows" role="menuitem" className={isActive('/shows') ? 'active' : ''}>Shows</Link>
+              </li>
+              <li role="none">
+                <Link href="/gallery" role="menuitem" className={isActive('/gallery') ? 'active' : ''}>Gallery</Link>
+              </li>
+              <li role="none">
+                <Link href="/faq" role="menuitem" className={isActive('/faq') ? 'active' : ''}>FAQ</Link>
+              </li>
+              <li role="none">
+                <Link href="/contact" role="menuitem" className={isActive('/contact') ? 'active' : ''}>Contact</Link>
+              </li>
+            </ul>
+
+            {/* Authentication Section */}
+            <div className="auth-section">
+              {isSignedIn ? (
+                <div className="auth-user-section">
+                  <Link href="/dashboard" className="auth-dashboard-link">
+                    Dashboard
+                  </Link>
+                  <UserButton
+                    appearance={{
+                      elements: {
+                        avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full hover:border-pink-400 transition-colors',
+                        userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
+                        userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
+                        userButtonPopoverActionButtonText: 'text-white',
+                        userButtonPopoverFooter: 'hidden'
+                      }
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="auth-buttons">
+                  <SignInButton mode="modal">
+                    <button className="auth-btn auth-btn-signin">
+                      Sign In
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <button className="auth-btn auth-btn-signup">
+                      Sign Up
+                    </button>
+                  </SignUpButton>
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
@@ -165,11 +206,55 @@ export default function Header() {
         <div ref={mobileMenuRef} className={`mobile-menu${isClosing ? ' closing' : ''}`}>
           <h2 id="mobile-menu-title" className="sr-only">Mobile Navigation Menu</h2>
           <nav role="navigation" aria-label="Mobile navigation">
+
+            {/* Mobile Authentication Section - Moved to Top */}
+            {isSignedIn ? (
+              <div
+                className="mobile-auth-top"
+                style={{ '--delay': '0' } as React.CSSProperties}
+              >
+                <UserButton
+                  appearance={{
+                    elements: {
+                      avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full',
+                      userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
+                      userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
+                      userButtonPopoverActionButtonText: 'text-white'
+                    }
+                  }}
+                />
+                <a
+                  href="/dashboard"
+                  onClick={(e) => handleMobileNavClick('/dashboard', e)}
+                  className={`mobile-dashboard-link ${isActive('/dashboard') ? 'active' : ''}`}
+                >
+                  Dashboard
+                </a>
+              </div>
+            ) : (
+              <div
+                className="mobile-auth-top mobile-auth-buttons"
+                style={{ '--delay': '0' } as React.CSSProperties}
+              >
+                <SignInButton mode="modal">
+                  <button className="mobile-auth-btn mobile-auth-signin">
+                    Sign In
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="mobile-auth-btn mobile-auth-signup">
+                    Sign Up
+                  </button>
+                </SignUpButton>
+              </div>
+            )}
+
+            {/* Navigation Items */}
             <a
               href="/"
               onClick={(e) => handleMobileNavClick('/', e)}
               className={`mobile-nav-item ${isActive('/') ? 'active' : ''}`}
-              style={{ '--delay': '0' } as React.CSSProperties}
+              style={{ '--delay': '1' } as React.CSSProperties}
             >
               Home
             </a>
@@ -177,33 +262,25 @@ export default function Header() {
               href="/artists"
               onClick={(e) => handleMobileNavClick('/artists', e)}
               className={`mobile-nav-item ${isActive('/artists') ? 'active' : ''}`}
-              style={{ '--delay': '1' } as React.CSSProperties}
-            >
-              Artists
-            </a>
-            <a
-              href="/events/dallas-tx-2025-09-18-19"
-              onClick={(e) => handleMobileNavClick('/events/dallas-tx-2025-09-18-19', e)}
-              className={`mobile-nav-item ${isActive('/events/dallas-tx-2025-09-18-19') ? 'active' : ''}`}
               style={{ '--delay': '2' } as React.CSSProperties}
             >
-              Tickets
-            </a>
-            <a
-              href="/gallery"
-              onClick={(e) => handleMobileNavClick('/gallery', e)}
-              className={`mobile-nav-item ${isActive('/gallery') ? 'active' : ''}`}
-              style={{ '--delay': '3' } as React.CSSProperties}
-            >
-              Gallery
+              Artists
             </a>
             <a
               href="/shows"
               onClick={(e) => handleMobileNavClick('/shows', e)}
               className={`mobile-nav-item ${isActive('/shows') ? 'active' : ''}`}
-              style={{ '--delay': '4' } as React.CSSProperties}
+              style={{ '--delay': '3' } as React.CSSProperties}
             >
               Shows
+            </a>
+            <a
+              href="/gallery"
+              onClick={(e) => handleMobileNavClick('/gallery', e)}
+              className={`mobile-nav-item ${isActive('/gallery') ? 'active' : ''}`}
+              style={{ '--delay': '4' } as React.CSSProperties}
+            >
+              Gallery
             </a>
             <a
               href="/faq"
