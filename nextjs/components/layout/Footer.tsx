@@ -51,7 +51,7 @@ export default function Footer() {
 
       // Phase 2: Explode and scatter
       setTimeout(() => {
-        socialIcons.forEach((icon, index) => {
+        socialIcons.forEach((icon) => {
           icon.classList.remove('easter-egg-glow');
           icon.classList.add('easter-egg-explode');
 

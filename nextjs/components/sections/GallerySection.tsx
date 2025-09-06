@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 
 interface GalleryImage {
@@ -24,6 +24,26 @@ export default function GallerySection() {
     // Initialize gallery functionality
     // This will be enhanced with the actual gallery.js functionality later
   }, []);
+
+  const openGallery = (index: number) => {
+    setSelectedImage(index);
+  };
+
+  const closeGallery = () => {
+    setSelectedImage(null);
+  };
+
+  const nextImage = useCallback(() => {
+    if (selectedImage !== null) {
+      setSelectedImage((selectedImage + 1) % galleryImages.length);
+    }
+  }, [selectedImage]);
+
+  const prevImage = useCallback(() => {
+    if (selectedImage !== null) {
+      setSelectedImage(selectedImage === 0 ? galleryImages.length - 1 : selectedImage - 1);
+    }
+  }, [selectedImage]);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -56,26 +76,6 @@ export default function GallerySection() {
       document.body.style.overflow = '';
     };
   }, [selectedImage, nextImage, prevImage]);
-
-  const openGallery = (index: number) => {
-    setSelectedImage(index);
-  };
-
-  const closeGallery = () => {
-    setSelectedImage(null);
-  };
-
-  const nextImage = () => {
-    if (selectedImage !== null) {
-      setSelectedImage((selectedImage + 1) % galleryImages.length);
-    }
-  };
-
-  const prevImage = () => {
-    if (selectedImage !== null) {
-      setSelectedImage(selectedImage === 0 ? galleryImages.length - 1 : selectedImage - 1);
-    }
-  };
 
   return (
     <>
