@@ -5,6 +5,8 @@ import {
   CtaBar,
   GallerySection
 } from "@/components/sections";
+// neon db test
+import { neon } from "@neondatabase/serverless";
 
 export default function Home() {
   return (
@@ -25,4 +27,4 @@ export default function Home() {
       <GallerySection />
     </>
   );
-}
+};
