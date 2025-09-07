@@ -1,11 +1,11 @@
-# Clerk Authentication & PostgreSQL Integration Guide
+# Clerk Authentication & Convex Database Integration Guide
 
 ## Overview
-This guide provides step-by-step instructions for integrating Clerk authentication and PostgreSQL database with your Next.js Chocolate & Art Show website. This setup will enable user management, form submissions, and dynamic show data management.
+This guide provides step-by-step instructions for integrating Clerk authentication and Convex serverless database with your Next.js Chocolate & Art Show website. This setup will enable user management, form submissions, real-time data synchronization, and dynamic show data management.
 
 ## Prerequisites
 - Next.js 14+ application (already set up)
-- SiteGround hosting account with PostgreSQL support
+- Convex account (free tier available)
 - Node.js 18+ installed locally
 - Git repository access
 
@@ -166,13 +166,13 @@ export default function Page() {
 
 ---
 
-## Part 2: Setting Up PostgreSQL Database on SiteGround
+## Part 2: Setting Up Convex Database
 
-### Step 1: Access SiteGround Control Panel
+### Step 1: Sign Up for Convex
 
-1. Log into your SiteGround account
-2. Go to "Site Tools" for your domain
-3. Navigate to "Databases" → "PostgreSQL"
+1. Go to [Convex Dashboard](https://dashboard.convex.dev)
+2. Sign up with your GitHub account or email
+3. Verify your account if needed
 
 ### Step 2: Create Convex Project
 
@@ -1115,7 +1115,7 @@ export default function EventDetails() {
 
 3. **Test database operations:**
    - Submit an artist application
-   - Check data appears in PostgreSQL database
+   - Check data appears in Convex dashboard
    - Test contact form submission
 
 ### Step 2: Environment Variables for Production
@@ -1127,13 +1127,9 @@ Create `nextjs/.env.production`:
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_your_live_key
 CLERK_SECRET_KEY=sk_live_your_live_key
 
-# Production Database
-DATABASE_URL=postgres://username:password@production_host:5432/choco_art_show
-PGHOST=your_production_host
-PGPORT=5432
-PGDATABASE=choco_art_show
-PGUSER=your_production_username
-PGPASSWORD=your_production_password
+# Production Convex
+CONVEX_DEPLOYMENT=your-prod-deployment-url
+NEXT_PUBLIC_CONVEX_URL=https://your-prod-deployment-url.convex.cloud
 
 # Production settings
 NODE_ENV=production
@@ -1154,7 +1150,7 @@ NODE_ENV=production
 3. **Deploy:**
    ```bash
    git add .
-   git commit -m "Add Clerk auth and PostgreSQL integration"
+   git commit -m "Add Clerk auth and Convex database integration"
    git push origin main
    ```
 
@@ -1259,10 +1255,10 @@ export default async function AdminDashboard() {
 
 ### Common Issues
 
-1. **Database Connection Errors:**
-   - Verify SiteGround PostgreSQL is enabled
-   - Check IP whitelist includes your deployment platform
-   - Confirm connection string format
+1. **Convex Connection Errors:**
+   - Verify Convex deployment is active
+   - Check environment variables are correctly set
+   - Confirm NEXT_PUBLIC_CONVEX_URL is accessible
 
 2. **Clerk Authentication Issues:**
    - Ensure environment variables are correctly set
@@ -1271,13 +1267,13 @@ export default async function AdminDashboard() {
 
 3. **CORS Issues:**
    - Add your domain to Clerk's allowed origins
-   - Configure SiteGround to allow cross-origin requests
+   - Verify Convex deployment allows your domain
 
 ### Support Resources
 
 - **Clerk Documentation:** [docs.clerk.com](https://docs.clerk.com)
-- **PostgreSQL Documentation:** [postgresql.org/docs](https://postgresql.org/docs)
-- **SiteGround Support:** Contact through your hosting panel
+- **Convex Documentation:** [docs.convex.dev](https://docs.convex.dev)
+- **Convex Support:** [convex.dev/community](https://convex.dev/community)
 - **Next.js Documentation:** [nextjs.org/docs](https://nextjs.org/docs)
 
 ---
