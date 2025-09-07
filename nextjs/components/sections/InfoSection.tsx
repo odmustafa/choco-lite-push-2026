@@ -2,7 +2,7 @@
 
 export default function InfoSection() {
   const openCompose = () => {
-    const mailtoUrl = `mailto:artists@chocolateandartshow.com?subject=${encodeURIComponent('Artist Application Question')}&body=${encodeURIComponent('Hi! I have a question about applying to participate in Chocolate & Art Show Dallas...')}`;
+    const mailtoUrl = `mailto:ChocolateAndArt@gmail.com?subject=${encodeURIComponent('Artist Application Question')}&body=${encodeURIComponent('Hi! I have a question about applying to participate in Chocolate & Art Show Dallas...')}`;
     window.location.href = mailtoUrl;
   };
 

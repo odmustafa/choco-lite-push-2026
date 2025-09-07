@@ -20,7 +20,7 @@ function ApplicationCard({
   emailBody
 }: ApplicationCardProps) {
   const openCompose = () => {
-    const mailtoUrl = `mailto:artists@chocolateandartshow.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    const mailtoUrl = `mailto:ChocolateAndArt@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
     window.location.href = mailtoUrl;
   };
 
