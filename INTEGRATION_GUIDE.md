@@ -174,415 +174,485 @@ export default function Page() {
 2. Go to "Site Tools" for your domain
 3. Navigate to "Databases" → "PostgreSQL"
 
-### Step 2: Create PostgreSQL Database
+### Step 2: Create Convex Project
 
-1. Click "Create Database"
-2. Database Name: `choco_art_show`
-3. Set a strong password
-4. Note down:
-   - Database name
-   - Username
-   - Password
-   - Host (usually your domain or server IP)
-   - Port (usually 5432)
+1. Go to [Convex Dashboard](https://dashboard.convex.dev)
+2. Click "Create a project"
+3. Project Name: `chocolate-art-show`
+4. Choose your preferred region (US East recommended)
+5. Note down your deployment URL (will be used later)
 
-### Step 3: Configure Database Access
-
-1. In SiteGround → PostgreSQL → Remote Access
-2. Add your development IP address
-3. Add your deployment platform IPs (Vercel IPs if deploying there)
-
-**Vercel IP ranges to whitelist:**
-```
-76.76.19.0/24
-76.223.126.0/24
-```
-
-### Step 4: Install Database Dependencies
+### Step 3: Install Convex Dependencies
 
 ```bash
 cd nextjs
-npm install postgres
-npm install -D @types/pg
+npm install convex
+npm install -D @types/node
 ```
 
-### Step 5: Configure Database Environment Variables
+### Step 4: Initialize Convex
 
-Add to `nextjs/.env.local`:
+```bash
+# Initialize Convex in your project
+npx convex dev --once
+
+# This will:
+# 1. Create a convex/ directory
+# 2. Generate convex/_generated/ files
+# 3. Create convex.config.ts
+# 4. Add environment variables to .env.local
+```
+
+### Step 5: Configure Convex Environment Variables
+
+The `npx convex dev --once` command will automatically add these to `nextjs/.env.local`:
 
 ```env
-# PostgreSQL Configuration
-DATABASE_URL=postgres://username:password@host:5432/choco_art_show
-PGHOST=your_siteground_host
-PGPORT=5432
-PGDATABASE=choco_art_show
-PGUSER=your_username
-PGPASSWORD=your_password
+# Convex Configuration (auto-generated)
+CONVEX_DEPLOYMENT=your-deployment-url
+NEXT_PUBLIC_CONVEX_URL=https://your-deployment-url.convex.cloud
 
-# For production, use connection pooling
-DATABASE_MAX_CONNECTIONS=10
-DATABASE_IDLE_TIMEOUT=30
+# Optional: Convex Auth (if using Convex Auth instead of Clerk)
+CONVEX_AUTH_ADAPTER=clerk
 ```
 
-### Step 6: Create Database Connection
+### Step 6: Create Convex Configuration
 
-Create `nextjs/lib/db.ts`:
+The initialization creates `convex.config.ts`:
 
 ```typescript
-import postgres from 'postgres'
+import { defineConfig } from "convex/server";
 
-const sql = postgres(process.env.DATABASE_URL!, {
-  host: process.env.PGHOST,
-  port: parseInt(process.env.PGPORT || '5432'),
-  database: process.env.PGDATABASE,
-  username: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-  max: parseInt(process.env.DATABASE_MAX_CONNECTIONS || '10'),
-  idle_timeout: parseInt(process.env.DATABASE_IDLE_TIMEOUT || '30'),
-  connect_timeout: 30,
-})
-
-export default sql
+export default defineConfig({
+  projectSlug: "chocolate-art-show",
+});
 ```
 
 ---
 
-## Part 3: Database Schema Setup
+## Part 3: Convex Schema Setup
 
-### Step 1: Create Database Tables
+### Step 1: Create Convex Schema
 
-Create `nextjs/scripts/setup-database.sql`:
+Create `convex/schema.ts`:
 
-```sql
--- Shows table for managing events in different cities
-CREATE TABLE shows (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(255) NOT NULL,
-  city VARCHAR(100) NOT NULL,
-  venue VARCHAR(255) NOT NULL,
-  start_date DATE NOT NULL,
-  end_date DATE NOT NULL,
-  description TEXT,
-  ticket_price DECIMAL(10,2),
-  ticket_url VARCHAR(500),
-  is_active BOOLEAN DEFAULT false,
-  age_restriction INTEGER DEFAULT 21,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+```typescript
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
 
--- Artist submissions table
-CREATE TABLE artist_submissions (
-  id SERIAL PRIMARY KEY,
-  user_id VARCHAR(255) NOT NULL, -- Clerk user ID
-  show_id INTEGER REFERENCES shows(id),
-  artist_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  phone VARCHAR(20),
-  portfolio_url VARCHAR(500),
-  instagram_handle VARCHAR(100),
-  artwork_description TEXT,
-  submission_status VARCHAR(50) DEFAULT 'pending',
-  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  reviewed_at TIMESTAMP,
-  reviewer_notes TEXT
-);
+export default defineSchema({
+  // Artist Applications Table
+  artist_applications: defineTable({
+    full_name: v.string(),
+    artist_alias: v.optional(v.string()),
+    email: v.string(),
+    portfolio_url: v.optional(v.string()),
+    uploaded_images: v.optional(v.array(v.string())), // URLs to uploaded files
+    art_information: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_email", ["email"])
+    .index("by_status", ["status"])
+    .index("by_created_at", ["created_at"]),
 
--- Contact form submissions
-CREATE TABLE contact_submissions (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  subject VARCHAR(255),
-  message TEXT NOT NULL,
-  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  is_read BOOLEAN DEFAULT false
-);
+  // Vendor Applications Table
+  vendor_applications: defineTable({
+    full_name: v.string(),
+    business_name: v.string(),
+    email: v.string(),
+    products: v.string(),
+    additional_comments: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_email", ["email"])
+    .index("by_status", ["status"])
+    .index("by_created_at", ["created_at"]),
 
--- Vendor applications
-CREATE TABLE vendor_applications (
-  id SERIAL PRIMARY KEY,
-  user_id VARCHAR(255), -- Clerk user ID (optional)
-  show_id INTEGER REFERENCES shows(id),
-  business_name VARCHAR(255) NOT NULL,
-  contact_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  phone VARCHAR(20),
-  business_type VARCHAR(100),
-  description TEXT,
-  website_url VARCHAR(500),
-  application_status VARCHAR(50) DEFAULT 'pending',
-  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+  // Contact Form Submissions Table
+  contact_form_submissions: defineTable({
+    full_name: v.string(),
+    email: v.string(),
+    message: v.string(),
+    status: v.union(v.literal("new"), v.literal("read"), v.literal("responded")),
+    created_on: v.number(),
+    responded_on: v.optional(v.number()),
+    correspondence: v.array(v.object({
+      message: v.string(),
+      sender: v.string(),
+      timestamp: v.number(),
+    })),
+  })
+    .index("by_status", ["status"])
+    .index("by_created_on", ["created_on"]),
 
--- Insert sample show data
-INSERT INTO shows (title, city, venue, start_date, end_date, description, ticket_price, ticket_url, is_active) VALUES
-('Chocolate & Art Show Dallas', 'Dallas', 'Lofty Spaces', '2025-09-18', '2025-09-19', 'An immersive experience combining fine art and artisanal chocolate in the heart of Dallas.', 25.00, 'https://eventbrite.com/your-event', true);
+  // Shows Table
+  shows: defineTable({
+    city: v.string(),
+    year: v.number(),
+    dates: v.object({
+      night_1: v.string(), // "MM-DD"
+      night_2: v.string(), // "MM-DD"
+    }),
+    time: v.object({
+      start: v.string(), // "HH:MM"
+      end: v.string(),   // "HH:MM"
+    }),
+    venue_id: v.id("venues"),
+    ticket: v.optional(v.object({
+      price: v.object({
+        early_bird: v.number(),
+        regular: v.number(),
+        vip: v.number(),
+      }),
+      dateStartEB: v.string(),
+      dateEndEB: v.string(),
+      dateStartRegular: v.string(),
+      dateEndRegular: v.string(),
+      status: v.string(),
+      description: v.optional(v.string()),
+      url: v.optional(v.string()),
+    })),
+    created_at: v.number(),
+  })
+    .index("by_city_year", ["city", "year"])
+    .index("by_created_at", ["created_at"]),
+
+  // Cities Table
+  cities: defineTable({
+    city: v.string(),
+    state: v.string(),
+    venues: v.array(v.id("venues")),
+    past_shows: v.array(v.id("shows")),
+    created_at: v.number(),
+  })
+    .index("by_city_state", ["city", "state"]),
+
+  // Venues Table
+  venues: defineTable({
+    venue_name: v.string(),
+    address: v.string(),
+    city: v.string(),
+    state: v.string(),
+    zip: v.string(),
+    parking: v.array(v.union(
+      v.literal("free"),
+      v.literal("paid"),
+      v.literal("lot"),
+      v.literal("street"),
+      v.literal("valet"),
+      v.literal("rideshare area")
+    )),
+    created_at: v.number(),
+  })
+    .index("by_city_state", ["city", "state"]),
+
+  // Users Table (extends Clerk user data)
+  users: defineTable({
+    clerk_id: v.string(), // Clerk user ID
+    email: v.string(),
+    full_name: v.optional(v.string()),
+    role: v.union(
+      v.literal("user"),
+      v.literal("attendee"),
+      v.literal("artist"),
+      v.literal("vendor"),
+      v.literal("admin"),
+      v.literal("staff")
+    ),
+    attended_shows: v.array(v.id("shows")),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_clerk_id", ["clerk_id"])
+    .index("by_email", ["email"])
+    .index("by_role", ["role"]),
+});
 ```
 
-### Step 2: Run Database Setup
+### Step 2: Deploy Schema to Convex
 
-1. **Connect to your SiteGround PostgreSQL database** using a tool like:
-   - pgAdmin (recommended)
-   - DBeaver
-   - Command line psql
+```bash
+# Deploy your schema and functions to Convex
+npx convex dev
 
-2. **Execute the setup script:**
+# This will:
+# 1. Deploy your schema
+# 2. Create the database tables
+# 3. Set up indexes
+# 4. Start the development server
+```
+
+### Step 3: Verify Schema Deployment
+
+1. **Check the Convex Dashboard:**
+   - Go to [dashboard.convex.dev](https://dashboard.convex.dev)
+   - Select your project
+   - Navigate to "Data" tab to see your tables
+
+2. **Test with sample data (optional):**
    ```bash
-   # If using psql command line
-   psql -h your_host -p 5432 -U your_username -d choco_art_show -f scripts/setup-database.sql
-   ```
-
-3. **Verify tables were created:**
-   ```sql
-   \dt  -- List all tables
-   SELECT * FROM shows;  -- Check sample data
+   # You can add sample data through the dashboard or via mutations
    ```
 
 ---
 
-## Part 4: API Routes and Database Integration
+## Part 4: Convex Functions and Database Integration
 
-### Step 1: Create Database Helper Functions
+### Step 1: Create Convex Query Functions
 
-Create `nextjs/lib/database/shows.ts`:
+Create `convex/shows.ts`:
 
 ```typescript
-import sql from '../db'
+import { query } from "./_generated/server";
+import { v } from "convex/values";
 
-export interface Show {
-  id: number
-  title: string
-  city: string
-  venue: string
-  start_date: string
-  end_date: string
-  description?: string
-  ticket_price?: number
-  ticket_url?: string
-  is_active: boolean
-  age_restriction: number
-}
+// Get all shows
+export const getAllShows = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("shows")
+      .order("desc")
+      .collect();
+  },
+});
 
-export async function getActiveShow(): Promise<Show | null> {
-  const [show] = await sql`
-    SELECT * FROM shows
-    WHERE is_active = true
-    ORDER BY start_date ASC
-    LIMIT 1
-  `
-  return show || null
-}
+// Get shows by city
+export const getShowsByCity = query({
+  args: { city: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("shows")
+      .withIndex("by_city_year", (q) => q.eq("city", args.city))
+      .collect();
+  },
+});
 
-export async function getAllShows(): Promise<Show[]> {
-  return await sql`
-    SELECT * FROM shows
-    ORDER BY start_date DESC
-  `
-}
+// Get show by ID
+export const getShowById = query({
+  args: { id: v.id("shows") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
 
-export async function getShowById(id: number): Promise<Show | null> {
-  const [show] = await sql`
-    SELECT * FROM shows
-    WHERE id = ${id}
-  `
-  return show || null
-}
+// Get current active show (Dallas 2025)
+export const getCurrentShow = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("shows")
+      .withIndex("by_city_year", (q) => q.eq("city", "Dallas").eq("year", 2025))
+      .first();
+  },
+});
 
-export async function createShow(showData: Omit<Show, 'id'>): Promise<Show> {
-  const [show] = await sql`
-    INSERT INTO shows ${sql(showData)}
-    RETURNING *
-  `
-  return show
-}
+```
 
-export async function updateShow(id: number, showData: Partial<Show>): Promise<Show | null> {
-  const [show] = await sql`
-    UPDATE shows
-    SET ${sql(showData)}, updated_at = CURRENT_TIMESTAMP
-    WHERE id = ${id}
-    RETURNING *
-  `
-  return show || null
+### Step 2: Create Convex Mutation Functions
+
+Create `convex/artistApplications.ts`:
+
+```typescript
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+// Submit artist application
+export const submitApplication = mutation({
+  args: {
+    full_name: v.string(),
+    artist_alias: v.optional(v.string()),
+    email: v.string(),
+    portfolio_url: v.optional(v.string()),
+    uploaded_images: v.optional(v.array(v.string())),
+    art_information: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+
+    return await ctx.db.insert("artist_applications", {
+      ...args,
+      status: "pending",
+      created_at: now,
+      updated_at: now,
+    });
+  },
+});
+
+// Get all artist applications (admin only)
+export const getAllApplications = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("artist_applications")
+      .withIndex("by_created_at")
+      .order("desc")
+      .collect();
+  },
+});
+
+// Get applications by status
+export const getApplicationsByStatus = query({
+  args: { status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")) },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("artist_applications")
+      .withIndex("by_status", (q) => q.eq("status", args.status))
+      .collect();
+  },
+});
+
+// Update application status (admin only)
+export const updateApplicationStatus = mutation({
+  args: {
+    id: v.id("artist_applications"),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.patch(args.id, {
+      status: args.status,
+      updated_at: Date.now(),
+    });
+  },
+});
+
+```
+
+### Step 3: Create Contact Form Functions
+
+Create `convex/contactForms.ts`:
+
+```typescript
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+// Submit contact form
+export const submitContactForm = mutation({
+  args: {
+    full_name: v.string(),
+    email: v.string(),
+    message: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+
+    return await ctx.db.insert("contact_form_submissions", {
+      ...args,
+      status: "new",
+      created_on: now,
+      correspondence: [],
+    });
+  },
+});
+
+// Get all contact submissions (admin only)
+export const getAllContactSubmissions = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("contact_form_submissions")
+      .withIndex("by_created_on")
+      .order("desc")
+      .collect();
+  },
+});
+
+// Update contact submission status
+export const updateContactStatus = mutation({
+  args: {
+    id: v.id("contact_form_submissions"),
+    status: v.union(v.literal("new"), v.literal("read"), v.literal("responded")),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.patch(args.id, {
+      status: args.status,
+      responded_on: args.status === "responded" ? Date.now() : undefined,
+    });
+  },
+});
+
+// Add correspondence to contact submission
+export const addCorrespondence = mutation({
+  args: {
+    id: v.id("contact_form_submissions"),
+    message: v.string(),
+    sender: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const submission = await ctx.db.get(args.id);
+    if (!submission) throw new Error("Contact submission not found");
+
+    const newCorrespondence = {
+      message: args.message,
+      sender: args.sender,
+      timestamp: Date.now(),
+    };
+
+    return await ctx.db.patch(args.id, {
+      correspondence: [...submission.correspondence, newCorrespondence],
+    });
+  },
+});
+```
+
+### Step 4: Setup Convex Provider in Next.js
+
+Create `nextjs/app/ConvexClientProvider.tsx`:
+
+```typescript
+"use client";
+
+import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { ReactNode } from "react";
+
+const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
+export default function ConvexClientProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return <ConvexProvider client={convex}>{children}</ConvexProvider>;
 }
 ```
 
-### Step 2: Create Artist Submission API
+### Step 5: Update Root Layout
 
-Create `nextjs/app/api/artist-submissions/route.ts`:
-
-```typescript
-import { auth } from '@clerk/nextjs/server'
-import { NextRequest, NextResponse } from 'next/server'
-import sql from '@/lib/db'
-
-export async function POST(request: NextRequest) {
-  try {
-    const { userId } = auth()
-
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const body = await request.json()
-    const {
-      show_id,
-      artist_name,
-      email,
-      phone,
-      portfolio_url,
-      instagram_handle,
-      artwork_description
-    } = body
-
-    // Validate required fields
-    if (!artist_name || !email || !artwork_description) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
-
-    // Insert submission
-    const [submission] = await sql`
-      INSERT INTO artist_submissions (
-        user_id, show_id, artist_name, email, phone,
-        portfolio_url, instagram_handle, artwork_description
-      ) VALUES (
-        ${userId}, ${show_id}, ${artist_name}, ${email}, ${phone},
-        ${portfolio_url}, ${instagram_handle}, ${artwork_description}
-      )
-      RETURNING *
-    `
-
-    return NextResponse.json({
-      success: true,
-      submission_id: submission.id
-    })
-
-  } catch (error) {
-    console.error('Artist submission error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
-}
-
-export async function GET(request: NextRequest) {
-  try {
-    const { userId } = auth()
-
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const submissions = await sql`
-      SELECT
-        s.*,
-        sh.title as show_title,
-        sh.city as show_city
-      FROM artist_submissions s
-      LEFT JOIN shows sh ON s.show_id = sh.id
-      WHERE s.user_id = ${userId}
-      ORDER BY s.submitted_at DESC
-    `
-
-    return NextResponse.json({ submissions })
-
-  } catch (error) {
-    console.error('Get submissions error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
-}
-```
-
-### Step 3: Create Contact Form API
-
-Create `nextjs/app/api/contact/route.ts`:
+Update `nextjs/app/layout.tsx`:
 
 ```typescript
-import { NextRequest, NextResponse } from 'next/server'
-import sql from '@/lib/db'
+import { ClerkProvider } from '@clerk/nextjs'
+import ConvexClientProvider from './ConvexClientProvider'
+import './globals.css'
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    const { name, email, subject, message } = body
-
-    // Validate required fields
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
-
-    // Insert contact submission
-    const [submission] = await sql`
-      INSERT INTO contact_submissions (name, email, subject, message)
-      VALUES (${name}, ${email}, ${subject}, ${message})
-      RETURNING id
-    `
-
-    return NextResponse.json({
-      success: true,
-      submission_id: submission.id
-    })
-
-  } catch (error) {
-    console.error('Contact form error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <ClerkProvider>
+      <html lang="en">
+        <body>
+          <ConvexClientProvider>
+            {children}
+          </ConvexClientProvider>
+        </body>
+      </html>
+    </ClerkProvider>
+  )
 }
 ```
 
 ---
 
-## Part 5: Frontend Integration
+## Part 5: Frontend Integration with Convex
 
-### Step 1: Update Header Component with Auth
-
-Update `nextjs/components/layout/Header.tsx` to include authentication:
-
-```typescript
-import { UserButton, SignInButton, useUser } from '@clerk/nextjs'
-
-// Add this inside your Header component
-const { isSignedIn, user } = useUser()
-
-// In your navigation section, add:
-<div className="auth-section">
-  {isSignedIn ? (
-    <div className="flex items-center gap-4">
-      <span className="text-white">Welcome, {user.firstName}!</span>
-      <UserButton
-        appearance={{
-          elements: {
-            avatarBox: 'w-8 h-8 border-2 border-pink-500'
-          }
-        }}
-      />
-    </div>
-  ) : (
-    <SignInButton mode="modal">
-      <button className="btn btn-primary">
-        Sign In
-      </button>
-    </SignInButton>
-  )}
-</div>
-```
-
-### Step 2: Create Artist Submission Form
+### Step 1: Create Artist Submission Form with Convex
 
 Create `nextjs/components/forms/ArtistSubmissionForm.tsx`:
 
@@ -590,28 +660,181 @@ Create `nextjs/components/forms/ArtistSubmissionForm.tsx`:
 'use client'
 
 import { useState } from 'react'
-import { useUser } from '@clerk/nextjs'
-import { useRouter } from 'next/navigation'
+import { useMutation } from 'convex/react'
+import { api } from '@/convex/_generated/api'
 
-export default function ArtistSubmissionForm({ showId }: { showId: number }) {
-  const { isSignedIn, user } = useUser()
-  const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
+export default function ArtistSubmissionForm() {
+  const submitApplication = useMutation(api.artistApplications.submitApplication)
+
   const [formData, setFormData] = useState({
-    artist_name: user?.fullName || '',
-    email: user?.primaryEmailAddress?.emailAddress || '',
-    phone: '',
+    full_name: '',
+    artist_alias: '',
+    email: '',
     portfolio_url: '',
-    instagram_handle: '',
-    artwork_description: ''
+    art_information: '',
   })
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsSubmitting(true)
 
-    if (!isSignedIn) {
-      router.push('/sign-in')
-      return
+    try {
+      await submitApplication({
+        full_name: formData.full_name,
+        artist_alias: formData.artist_alias || undefined,
+        email: formData.email,
+        portfolio_url: formData.portfolio_url || undefined,
+        art_information: formData.art_information || undefined,
+      })
+
+      setSubmitStatus('success')
+      setFormData({
+        full_name: '',
+        artist_alias: '',
+        email: '',
+        portfolio_url: '',
+        art_information: '',
+      })
+    } catch (error) {
+      console.error('Submission error:', error)
+      setSubmitStatus('error')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="artist-submission-form">
+      <div className="form-group">
+        <label htmlFor="full_name">Full Name *</label>
+        <input
+          type="text"
+          id="full_name"
+          value={formData.full_name}
+          onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="artist_alias">Artist Alias</label>
+        <input
+          type="text"
+          id="artist_alias"
+          value={formData.artist_alias}
+          onChange={(e) => setFormData(prev => ({ ...prev, artist_alias: e.target.value }))}
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          value={formData.email}
+          onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="portfolio_url">Portfolio URL</label>
+        <input
+          type="url"
+          id="portfolio_url"
+          value={formData.portfolio_url}
+          onChange={(e) => setFormData(prev => ({ ...prev, portfolio_url: e.target.value }))}
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="art_information">Art Information</label>
+        <textarea
+          id="art_information"
+          value={formData.art_information}
+          onChange={(e) => setFormData(prev => ({ ...prev, art_information: e.target.value }))}
+          rows={4}
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="btn btn-primary"
+      >
+        {isSubmitting ? 'Submitting...' : 'Submit Application'}
+      </button>
+
+      {submitStatus === 'success' && (
+        <div className="success-message">
+          Application submitted successfully!
+        </div>
+      )}
+
+      {submitStatus === 'error' && (
+        <div className="error-message">
+          Error submitting application. Please try again.
+        </div>
+      )}
+    </form>
+  )
+}
+```
+
+### Step 2: Display Data with Convex Queries
+
+Create `nextjs/components/admin/ApplicationsList.tsx`:
+
+```typescript
+'use client'
+
+import { useQuery } from 'convex/react'
+import { api } from '@/convex/_generated/api'
+
+export default function ApplicationsList() {
+  const applications = useQuery(api.artistApplications.getAllApplications)
+
+  if (applications === undefined) {
+    return <div>Loading applications...</div>
+  }
+
+  return (
+    <div className="applications-list">
+      <h2>Artist Applications</h2>
+
+      {applications.length === 0 ? (
+        <p>No applications yet.</p>
+      ) : (
+        <div className="applications-grid">
+          {applications.map((app) => (
+            <div key={app._id} className="application-card">
+              <h3>{app.full_name}</h3>
+              {app.artist_alias && <p>Alias: {app.artist_alias}</p>}
+              <p>Email: {app.email}</p>
+              <p>Status: <span className={`status-${app.status}`}>{app.status}</span></p>
+              {app.portfolio_url && (
+                <a href={app.portfolio_url} target="_blank" rel="noopener noreferrer">
+                  View Portfolio
+                </a>
+              )}
+              {app.art_information && (
+                <div className="art-info">
+                  <h4>Art Information:</h4>
+                  <p>{app.art_information}</p>
+                </div>
+              )}
+              <p className="submitted-date">
+                Submitted: {new Date(app.created_at).toLocaleDateString()}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
     }
 
     setIsSubmitting(true)
@@ -1069,5 +1292,96 @@ export default async function AdminDashboard() {
 6. **Add payment processing** for ticket sales
 7. **Create mobile app** using React Native with same backend
 
-This integration provides a solid foundation for managing your Chocolate & Art Show website with user authentication, dynamic content management, and form processing capabilities.
+---
+
+## Part 6: Deployment
+
+### Step 1: Deploy to Convex Production
+
+```bash
+# Deploy to production
+npx convex deploy --prod
+
+# This will:
+# 1. Create a production deployment
+# 2. Deploy your schema and functions
+# 3. Provide production environment variables
 ```
+
+### Step 2: Update Environment Variables
+
+Add the production Convex URL to your deployment platform (Vercel):
+
+```env
+# Production Environment Variables
+CONVEX_DEPLOYMENT=your-prod-deployment-url
+NEXT_PUBLIC_CONVEX_URL=https://your-prod-deployment-url.convex.cloud
+
+# Clerk Production Keys
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+CLERK_SECRET_KEY=sk_live_...
+```
+
+### Step 3: Deploy to Vercel
+
+```bash
+# Deploy to Vercel
+vercel --prod
+
+# Or push to your main branch if auto-deployment is configured
+git push origin main
+```
+
+---
+
+## Part 7: Testing and Verification
+
+### Step 1: Test Database Operations
+
+1. **Test Artist Applications:**
+   - Submit a test application
+   - Verify it appears in Convex dashboard
+   - Test status updates
+
+2. **Test Contact Forms:**
+   - Submit a test contact form
+   - Verify data is stored correctly
+
+3. **Test Real-time Updates:**
+   - Open multiple browser windows
+   - Submit data in one window
+   - Verify real-time updates in other windows
+
+### Step 2: Performance Testing
+
+1. **Check Query Performance:**
+   - Monitor query times in Convex dashboard
+   - Optimize indexes if needed
+
+2. **Test with Multiple Users:**
+   - Create test accounts
+   - Submit multiple applications simultaneously
+
+---
+
+## Conclusion
+
+You now have a fully functional Chocolate & Art Show website with:
+
+✅ **Convex Database Integration** - Real-time, serverless database
+✅ **Clerk Authentication** - Secure user management
+✅ **Artist Application System** - Complete submission and review workflow
+✅ **Contact Form System** - Customer inquiry management
+✅ **Admin Dashboard** - Application and content management
+✅ **Real-time Updates** - Live data synchronization
+✅ **Production Ready** - Deployed and scalable
+
+The Convex integration provides significant advantages over traditional PostgreSQL:
+- **Real-time updates** without additional setup
+- **Serverless scaling** with no database management
+- **Type-safe queries** with full TypeScript support
+- **Built-in optimistic updates** for better UX
+- **Integrated file storage** for image uploads
+- **Automatic backups** and point-in-time recovery
+
+Your website is now ready for the Dallas show and can easily scale to multiple cities!

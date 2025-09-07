@@ -1,0 +1,102 @@
+// title
+title Event Management Data Model
+
+// define tables
+
+artist_applications [icon: brush, color: purple]{
+  id string pk
+  full_name string
+  artist_alias string
+  email string
+  portfolio_url string
+  uploaded_images blob[]
+  art_information string
+}
+
+vendor_applications [icon: shopping-bag, color: orange]{
+  id string pk
+  full_name string
+  business_name string
+  email string
+  products string
+  additional_comments string
+}
+
+contact_form_submissions [icon: mail, color: lightblue]{
+  id string pk
+  full_name string
+  email string
+  message string
+  status string
+  created_on timestamp
+  responded_on timestamp
+  correspondence object[]
+}
+
+shows [icon: calendar, color: green]{
+  id string pk
+  city string
+  year int
+  date_night_1 string
+  date_night_2 string
+  time_start string
+  time_end string
+  venue string
+  ticket_price_early_bird float
+  ticket_price_regular float
+  ticket_price_vip float
+  ticket_sales_date__earlybirdstart string
+  ticket_sales_date_earlybird_end string
+  ticket_sales_date_regular_start string
+  ticket_sales_date_regular_end string
+  ticket_status string
+  ticket_description string
+  ticket_url string
+}
+
+cities [icon: map-pin, color: teal]{
+  id string pk
+  city string
+  state string
+  venues string[]
+  past_shows string[]
+}
+
+venues [icon: home, color: blue]{
+  id string pk
+  name string
+  address string
+  city string
+  state string
+  zip string
+  parking string[]
+}
+
+users [icon: user, color: yellow]{
+  uid string pk
+  email string
+  password string
+  full_name string
+  role string
+  attended_shows string[]
+  vendor_applications string[]
+  artist_applications string[]
+
+}
+
+// define relationships
+
+shows.city > cities.id
+shows.venue > venues.id
+cities.venues <> venues.id
+cities.past_shows <> shows.id
+users.attended_shows <> shows.id
+users.email <> contact_form_submissions.email 
+users.full_name <> contact_form_submissions.full_name
+users.email <> artist_applications.email
+users.full_name <> artist_applications.full_name
+users.email <> vendor_applications.email
+users.full_name  <> vendor_applications.full_name
+users.vendor_applications <> vendor_applications.id
+users.artist_applications <> artist_applications.id
+
