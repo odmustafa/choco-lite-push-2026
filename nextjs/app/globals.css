@@ -75,7 +75,8 @@
 
 /* Component Classes using Tailwind v4 */
 .container {
-    @apply mx-auto px-4 max-w-screen-2xl;
+    @apply mx-auto px-4;
+    max-width: 1200px;
 }
 
 /* Hero Section */
@@ -966,12 +967,7 @@
     }
 }
 
-/* Container and Layout */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1rem;
-}
+/* Container and Layout - removed duplicate, using the one above */
 
 .main-content {
     padding-top: 70px;
@@ -2635,10 +2631,9 @@
 .faq-sections {
     display: grid;
     gap: 3rem;
-    margin: 3rem 0;
+    margin: 3rem auto;
     max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
+    padding: 0 1rem;
 }
 
 .faq-section {
@@ -2927,6 +2922,41 @@
 }
 
 @media (max-width: 768px) {
+    .faq-sections {
+        margin: 2rem 0;
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+
+    .faq-section {
+        padding: 1.5rem;
+        margin: 0;
+    }
+
+    .faq-section h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .faq-question {
+        padding: 1.25rem;
+        font-size: 1rem;
+        text-align: left;
+    }
+
+    .faq-answer.active {
+        padding: 1.25rem;
+    }
+
+    .faq-cta {
+        margin: 2rem 0;
+        padding: 2rem 1.5rem;
+    }
+
+    .faq-cta h2 {
+        font-size: 1.75rem;
+    }
+
     .faq-cta .btn {
         display: block;
         margin: 0 auto 1rem auto;
