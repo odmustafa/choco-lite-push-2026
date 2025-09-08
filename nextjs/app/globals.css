@@ -1468,9 +1468,10 @@
     margin: 0 auto;
     padding: 0 2rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
     margin-bottom: 1.5rem;
+    align-items: start;
 }
 
 .footer-brand {
@@ -1502,18 +1503,18 @@
 
 .footer-section h3 {
     color: var(--white);
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     font-weight: 700;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
 
 .footer-section p {
     color: var(--fg);
-    line-height: 1.6;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
 }
 
 .footer-nav {
@@ -1525,8 +1526,8 @@
 .footer-nav a {
     color: var(--fg);
     text-decoration: none;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-size: 0.85rem;
+    line-height: 1.5;
     transition: color 0.3s ease;
 }
 
@@ -1743,11 +1744,88 @@
     gap: 0.5rem;
 }
 
+/* Large screens - optimal spacing */
+@media (min-width: 1025px) {
+    .footer-content {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+/* Medium screens - ensure 4 columns fit on same row */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .footer-content {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.8rem;
+        padding: 0 1rem;
+    }
+
+    .footer-section h3 {
+        font-size: 1rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .footer-section p {
+        font-size: 0.8rem;
+        line-height: 1.4;
+        margin-bottom: 0.3rem;
+    }
+
+    .footer-nav a {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .footer-tagline {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .brand-ft {
+        font-size: 1.3rem;
+    }
+}
+
 @media (max-width: 768px) {
     .footer-content {
         grid-template-columns: 1fr;
-        gap: 2rem;
-        text-align: center;
+        gap: 2.5rem;
+        text-align: left;
+        padding: 0 1.5rem;
+    }
+
+    /* Brand section stays left-aligned */
+    .footer-brand {
+        text-align: left;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--card-bd);
+    }
+
+    /* Other sections use standard left alignment */
+    .footer-section {
+        text-align: left;
+    }
+
+    /* Remove pink bullets on mobile for cleaner look */
+    .show-info li::before {
+        display: none;
+    }
+
+    /* Adjust show info spacing without bullets */
+    .show-info li {
+        padding-left: 0;
+        margin-bottom: 0.4rem;
+        font-size: 0.85rem;
+    }
+
+    /* Navigation links stack nicely */
+    .footer-nav {
+        gap: 0.75rem;
+    }
+
+    .footer-nav a {
+        font-size: 0.9rem;
+        line-height: 1.6;
     }
 
     .footer-bottom-content {
