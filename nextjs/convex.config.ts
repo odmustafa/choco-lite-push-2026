@@ -1,5 +1,5 @@
-import { defineConfig } from "convex/server";
+import { defineApp } from "convex/server";
 
-export default defineConfig({
-    projectSlug: "chocolate-art-show",
-});
+const app = defineApp();
+
+export default app;

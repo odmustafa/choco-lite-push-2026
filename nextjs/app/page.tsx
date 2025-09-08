@@ -1,6 +1,5 @@
 import {
   HeroSection,
-  RgbWall,
   AboutSection,
   CtaBar,
   GallerySection
