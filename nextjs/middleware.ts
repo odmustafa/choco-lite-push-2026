@@ -1,28 +1,40 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 // Define protected routes that require authentication
-const isProtectedRoute = createRouteMatcher([
-    '/dashboard(.*)',
-    '/admin(.*)',
-    '/profile(.*)',
-    '/submit-art(.*)',
-    '/artist-submissions(.*)',
-    '/my-submissions(.*)'
-])
+const protectedRoutes = [
+    '/dashboard',
+    '/admin',
+    '/profile',
+    '/submit-art',
+    '/artist-submissions',
+    '/my-submissions'
+]
 
-export default clerkMiddleware(async (auth, req) => {
-    // Protect all defined routes
-    if (isProtectedRoute(req)) {
-        const { userId } = await auth()
+export function middleware(request: NextRequest) {
+    // Check if Clerk is configured
+    const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+    const clerkSecretKey = process.env.CLERK_SECRET_KEY
 
-        if (!userId) {
-            // Redirect to sign-in if not authenticated
-            const signInUrl = new URL('/sign-in', req.url)
-            return NextResponse.redirect(signInUrl)
-        }
+    // If Clerk is not configured, allow all routes to pass through
+    if (!clerkPublishableKey || !clerkSecretKey) {
+        return NextResponse.next()
     }
-})
+
+    // Check if the current path is a protected route
+    const isProtectedRoute = protectedRoutes.some(route =>
+        request.nextUrl.pathname.startsWith(route)
+    )
+
+    if (isProtectedRoute) {
+        // For now, redirect to sign-in page if accessing protected routes
+        // This will be enhanced when Clerk is properly configured
+        const signInUrl = new URL('/sign-in', request.url)
+        return NextResponse.redirect(signInUrl)
+    }
+
+    return NextResponse.next()
+}
 
 export const config = {
     matcher: [

@@ -5,6 +5,9 @@ import { Layout } from "@/components/layout";
 import StructuredData from "@/components/StructuredData";
 import "./globals.css";
 
+// Check if Clerk is configured
+const isClerkConfigured = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY;
+
 export const metadata: Metadata = {
   title: "Chocolate & Art Show — Dallas | September 18-19, 2025",
   description: "Immersive art, live music, body painting, and artisan chocolate. Two nights in Dallas at Lofty Spaces. 21+ event featuring local artists and DJs.",
@@ -45,18 +48,23 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <ClerkProvider>
-      <html lang="en" className={monoton.variable}>
-        <head>
-          <StructuredData />
-        </head>
-        <body>
-          <Layout>
-            {children}
-          </Layout>
-        </body>
-      </html>
-    </ClerkProvider>
+  // Conditionally wrap with ClerkProvider only if Clerk is configured
+  const content = (
+    <html lang="en" className={monoton.variable}>
+      <head>
+        <StructuredData />
+      </head>
+      <body>
+        <Layout>
+          {children}
+        </Layout>
+      </body>
+    </html>
+  );
+
+  return isClerkConfigured ? (
+    <ClerkProvider>{content}</ClerkProvider>
+  ) : (
+    content
   );
 }
