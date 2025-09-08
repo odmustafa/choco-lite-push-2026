@@ -2951,6 +2951,9 @@
     .faq-cta {
         margin: 2rem 0;
         padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .faq-cta h2 {
@@ -2959,7 +2962,7 @@
 
     .faq-cta .btn {
         display: block;
-        margin: 0 auto 1rem auto;
+        margin: 0 0 1rem 0;
         width: 100%;
         max-width: 300px;
     }
