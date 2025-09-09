@@ -1,12 +1,20 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { checkRole } from '@/utils/roles' //added following Clerk documentation
+
 
 export default async function AdminPage() {
   const user = await currentUser()
 
   if (!user) {
     redirect('/sign-in')
+  }
+
+  const isAdmin = await checkRole('admin')
+
+  if (!isAdmin) {
+    redirect('/')
   }
 
   // In a real app, you would check if the user has admin role
