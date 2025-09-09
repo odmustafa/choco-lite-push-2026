@@ -1,22 +1,7 @@
-"use client";
-
-import { ConvexProvider, ConvexReactClient } from "convex/react";
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
-import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { ConvexReactClient } from "convex/react";
 
 // Initialize Convex client
 const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
-
-// Provider component that combines Clerk and Convex
-export function ConvexClientProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!}>
-      <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-        {children}
-      </ConvexProviderWithClerk>
-    </ClerkProvider>
-  );
-}
 
 // Export the convex client for use in components
 export { convex };
@@ -135,7 +120,7 @@ export const getDateRange = (days: number): { start: number; end: number } => {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const end = new Date(start.getTime() + (days * 24 * 60 * 60 * 1000));
-  
+
   return {
     start: start.getTime(),
     end: end.getTime(),
@@ -145,7 +130,7 @@ export const getDateRange = (days: number): { start: number; end: number } => {
 export const getUpcomingDateRange = (): { start: number; end: number } => {
   const now = Date.now();
   const oneYear = 365 * 24 * 60 * 60 * 1000;
-  
+
   return {
     start: now,
     end: now + oneYear,
@@ -155,7 +140,7 @@ export const getUpcomingDateRange = (): { start: number; end: number } => {
 export const getPastDateRange = (): { start: number; end: number } => {
   const now = Date.now();
   const oneYear = 365 * 24 * 60 * 60 * 1000;
-  
+
   return {
     start: now - oneYear,
     end: now,
@@ -182,7 +167,7 @@ export const isSuperAdmin = (adminLevel?: string): boolean => {
 // Local storage utilities for caching
 export const getCachedData = (key: string): any => {
   if (typeof window === 'undefined') return null;
-  
+
   try {
     const cached = localStorage.getItem(key);
     if (cached) {
@@ -195,13 +180,13 @@ export const getCachedData = (key: string): any => {
   } catch (error) {
     console.error('Error reading cached data:', error);
   }
-  
+
   return null;
 };
 
 export const setCachedData = (key: string, data: any): void => {
   if (typeof window === 'undefined') return;
-  
+
   try {
     localStorage.setItem(key, JSON.stringify({
       data,

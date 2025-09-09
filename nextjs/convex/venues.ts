@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Create a new venue
 export const createVenue = mutation({
@@ -63,7 +62,7 @@ export const getActiveVenuesByCity = query({
       .query("venues")
       .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
       .collect();
-    
+
     return venues.filter(venue => venue.isActive);
   },
 });
@@ -91,7 +90,7 @@ export const getVenueWithCity = query({
     if (!venue) return null;
 
     const city = await ctx.db.get(venue.cityId);
-    
+
     return {
       ...venue,
       city,
@@ -122,7 +121,7 @@ export const updateVenue = mutation({
   },
   handler: async (ctx, args) => {
     const { venueId, ...updates } = args;
-    
+
     // Filter out undefined values
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, value]) => value !== undefined)
@@ -155,7 +154,7 @@ export const getVenuesWithShowCounts = query({
   args: { cityId: v.optional(v.id("cities")) },
   handler: async (ctx, args) => {
     let venues;
-    
+
     if (args.cityId) {
       venues = await ctx.db
         .query("venues")
@@ -164,17 +163,17 @@ export const getVenuesWithShowCounts = query({
     } else {
       venues = await ctx.db.query("venues").collect();
     }
-    
+
     const venuesWithCounts = await Promise.all(
       venues.map(async (venue) => {
         const shows = await ctx.db
           .query("shows")
           .withIndex("by_venue", (q) => q.eq("venueId", venue._id))
           .collect();
-        
+
         const upcomingShows = shows.filter(s => s.date > Date.now());
         const pastShows = shows.filter(s => s.date <= Date.now());
-        
+
         return {
           ...venue,
           totalShows: shows.length,
@@ -196,7 +195,7 @@ export const searchVenues = query({
   },
   handler: async (ctx, args) => {
     let venues;
-    
+
     if (args.cityId) {
       venues = await ctx.db
         .query("venues")
@@ -205,12 +204,12 @@ export const searchVenues = query({
     } else {
       venues = await ctx.db.query("venues").collect();
     }
-    
+
     const searchTerm = args.searchTerm.toLowerCase();
-    
+
     return venues.filter((venue) => {
       return venue.name.toLowerCase().includes(searchTerm) ||
-             venue.address.toLowerCase().includes(searchTerm);
+        venue.address.toLowerCase().includes(searchTerm);
     });
   },
 });
