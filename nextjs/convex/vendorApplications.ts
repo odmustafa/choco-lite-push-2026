@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Submit vendor application
 export const submitVendorApplication = mutation({
@@ -34,7 +33,7 @@ export const submitVendorApplication = mutation({
     // Check if user already has an application for this show
     const existingApplication = await ctx.db
       .query("vendorApplications")
-      .withIndex("by_user_show", (q) => 
+      .withIndex("by_user_show", (q) =>
         q.eq("userId", args.userId).eq("showId", args.showId)
       )
       .unique();
@@ -86,13 +85,13 @@ export const getVendorApplicationWithDetails = query({
 
 // Get user's vendor applications
 export const getUserVendorApplications = query({
-  args: { 
+  args: {
     userId: v.id("users"),
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 50;
-    
+
     const applications = await ctx.db
       .query("vendorApplications")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
@@ -116,7 +115,7 @@ export const getUserVendorApplications = query({
 
 // Get applications for a show (admin function)
 export const getShowVendorApplications = query({
-  args: { 
+  args: {
     showId: v.id("shows"),
     status: v.optional(v.union(
       v.literal("pending"),
@@ -129,29 +128,37 @@ export const getShowVendorApplications = query({
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 100;
-    
-    let query = ctx.db.query("vendorApplications");
-    
-    if (args.status) {
-      query = query.withIndex("by_status", (q) => q.eq("status", args.status));
-    } else {
-      query = query.withIndex("by_show", (q) => q.eq("showId", args.showId));
-    }
-    
-    const applications = await query
-      .order("desc")
-      .take(limit);
 
-    // Filter by show if we queried by status
-    const filteredApplications = args.status 
-      ? applications.filter(app => app.showId === args.showId)
-      : applications;
+    let applications;
+
+    if (args.status) {
+      // Query by status first, then filter by show
+      const allByStatus = await ctx.db
+        .query("vendorApplications")
+        .withIndex("by_status", (q) => q.eq("status", args.status!))
+        .order("desc")
+        .collect();
+
+      applications = allByStatus
+        .filter(app => app.showId === args.showId)
+        .slice(0, limit);
+    } else {
+      // Query directly by show
+      applications = await ctx.db
+        .query("vendorApplications")
+        .withIndex("by_show", (q) => q.eq("showId", args.showId))
+        .order("desc")
+        .take(limit);
+    }
+
+    // No need for additional filtering since we already filtered above
+    const filteredApplications = applications;
 
     // Get user details for each application
     const applicationsWithUsers = await Promise.all(
       filteredApplications.map(async (application) => {
         const user = await ctx.db.get(application.userId);
-        
+
         return {
           ...application,
           user,
@@ -181,7 +188,7 @@ export const updateVendorApplicationStatus = mutation({
   },
   handler: async (ctx, args) => {
     const { applicationId, ...updates } = args;
-    
+
     await ctx.db.patch(applicationId, {
       status: updates.status,
       reviewedAt: Date.now(),
@@ -255,7 +262,7 @@ export const getShowVendorApplicationStats = query({
 
 // Delete application (user can only delete pending applications)
 export const deleteVendorApplication = mutation({
-  args: { 
+  args: {
     applicationId: v.id("vendorApplications"),
     userId: v.id("users"),
   },
@@ -282,13 +289,13 @@ export const deleteVendorApplication = mutation({
 
 // Get all applications for a user (both artist and vendor)
 export const getUserAllApplications = query({
-  args: { 
+  args: {
     userId: v.id("users"),
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 50;
-    
+
     // Get artist applications
     const artistApplications = await ctx.db
       .query("artistApplications")

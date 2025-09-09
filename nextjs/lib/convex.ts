@@ -92,9 +92,9 @@ export const formatAdminLevel = (level: string): string => {
 };
 
 // Error handling utilities
-export const handleConvexError = (error: any): string => {
-  if (error?.message) {
-    return error.message;
+export const handleConvexError = (error: unknown): string => {
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String(error.message);
   }
   return 'An unexpected error occurred';
 };
@@ -149,7 +149,7 @@ export const getPastDateRange = (): { start: number; end: number } => {
 
 // Permission utilities
 export const hasPermission = (
-  userPermissions: any,
+  userPermissions: Record<string, boolean> | null | undefined,
   requiredPermission: string
 ): boolean => {
   if (!userPermissions) return false;
@@ -165,7 +165,7 @@ export const isSuperAdmin = (adminLevel?: string): boolean => {
 };
 
 // Local storage utilities for caching
-export const getCachedData = (key: string): any => {
+export const getCachedData = (key: string): unknown => {
   if (typeof window === 'undefined') return null;
 
   try {
@@ -184,7 +184,7 @@ export const getCachedData = (key: string): any => {
   return null;
 };
 
-export const setCachedData = (key: string, data: any): void => {
+export const setCachedData = (key: string, data: unknown): void => {
   if (typeof window === 'undefined') return;
 
   try {

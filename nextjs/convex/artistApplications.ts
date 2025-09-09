@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Submit artist application
 export const submitArtistApplication = mutation({
@@ -33,7 +32,7 @@ export const submitArtistApplication = mutation({
     // Check if user already has an application for this show
     const existingApplication = await ctx.db
       .query("artistApplications")
-      .withIndex("by_user_show", (q) => 
+      .withIndex("by_user_show", (q) =>
         q.eq("userId", args.userId).eq("showId", args.showId)
       )
       .unique();
@@ -73,7 +72,7 @@ export const getArtistApplicationWithDetails = query({
 
     const user = await ctx.db.get(application.userId);
     const show = await ctx.db.get(application.showId);
-    
+
     // Get application photos
     const photos = await ctx.db
       .query("applicationPhotos")
@@ -92,13 +91,13 @@ export const getArtistApplicationWithDetails = query({
 
 // Get user's artist applications
 export const getUserArtistApplications = query({
-  args: { 
+  args: {
     userId: v.id("users"),
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 50;
-    
+
     const applications = await ctx.db
       .query("artistApplications")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
@@ -122,7 +121,7 @@ export const getUserArtistApplications = query({
 
 // Get applications for a show (admin function)
 export const getShowArtistApplications = query({
-  args: { 
+  args: {
     showId: v.id("shows"),
     status: v.optional(v.union(
       v.literal("pending"),
@@ -135,23 +134,31 @@ export const getShowArtistApplications = query({
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 100;
-    
-    let query = ctx.db.query("artistApplications");
-    
-    if (args.status) {
-      query = query.withIndex("by_status", (q) => q.eq("status", args.status));
-    } else {
-      query = query.withIndex("by_show", (q) => q.eq("showId", args.showId));
-    }
-    
-    const applications = await query
-      .order("desc")
-      .take(limit);
 
-    // Filter by show if we queried by status
-    const filteredApplications = args.status 
-      ? applications.filter(app => app.showId === args.showId)
-      : applications;
+    let applications;
+
+    if (args.status) {
+      // Query by status first, then filter by show
+      const allByStatus = await ctx.db
+        .query("artistApplications")
+        .withIndex("by_status", (q) => q.eq("status", args.status!))
+        .order("desc")
+        .collect();
+
+      applications = allByStatus
+        .filter(app => app.showId === args.showId)
+        .slice(0, limit);
+    } else {
+      // Query directly by show
+      applications = await ctx.db
+        .query("artistApplications")
+        .withIndex("by_show", (q) => q.eq("showId", args.showId))
+        .order("desc")
+        .take(limit);
+    }
+
+    // No need for additional filtering since we already filtered above
+    const filteredApplications = applications;
 
     // Get user details for each application
     const applicationsWithUsers = await Promise.all(
@@ -161,7 +168,7 @@ export const getShowArtistApplications = query({
           .query("applicationPhotos")
           .withIndex("by_application", (q) => q.eq("artistApplicationId", application._id))
           .collect();
-        
+
         return {
           ...application,
           user,
@@ -192,7 +199,7 @@ export const updateApplicationStatus = mutation({
   },
   handler: async (ctx, args) => {
     const { applicationId, ...updates } = args;
-    
+
     await ctx.db.patch(applicationId, {
       status: updates.status,
       reviewedAt: Date.now(),
@@ -266,7 +273,7 @@ export const getShowApplicationStats = query({
 
 // Delete application (user can only delete pending applications)
 export const deleteArtistApplication = mutation({
-  args: { 
+  args: {
     applicationId: v.id("artistApplications"),
     userId: v.id("users"),
   },

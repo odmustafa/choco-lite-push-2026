@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Add photo to artist application
 export const addApplicationPhoto = mutation({
@@ -28,9 +27,9 @@ export const addApplicationPhoto = mutation({
     // Check if a photo with this upload order already exists
     const existingPhoto = await ctx.db
       .query("applicationPhotos")
-      .withIndex("by_upload_order", (q) => 
+      .withIndex("by_upload_order", (q) =>
         q.eq("artistApplicationId", args.artistApplicationId)
-         .eq("uploadOrder", args.uploadOrder)
+          .eq("uploadOrder", args.uploadOrder)
       )
       .unique();
 
@@ -180,9 +179,9 @@ export const replaceApplicationPhoto = mutation({
     // Find existing photo with this upload order
     const existingPhoto = await ctx.db
       .query("applicationPhotos")
-      .withIndex("by_upload_order", (q) => 
+      .withIndex("by_upload_order", (q) =>
         q.eq("artistApplicationId", args.artistApplicationId)
-         .eq("uploadOrder", args.uploadOrder)
+          .eq("uploadOrder", args.uploadOrder)
       )
       .unique();
 
@@ -259,7 +258,7 @@ export const getAllApplicationPhotos = query({
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 100;
-    
+
     let photos = await ctx.db
       .query("applicationPhotos")
       .order("desc")
@@ -284,7 +283,7 @@ export const getAllApplicationPhotos = query({
       photos.map(async (photo) => {
         const application = await ctx.db.get(photo.artistApplicationId);
         const user = application ? await ctx.db.get(application.userId) : null;
-        
+
         return {
           ...photo,
           application,
