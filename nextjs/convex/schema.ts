@@ -169,4 +169,116 @@ export default defineSchema({
         .index("by_admin_level", ["adminLevel"])
         .index("by_active", ["isActive"])
         .index("by_created_by", ["createdBy"]),
+
+    // Artist applications for shows
+    artistApplications: defineTable({
+        userId: v.id("users"),
+        showId: v.id("shows"),
+
+        // Application content
+        artistStatement: v.string(),
+        medium: v.string(),
+        experienceLevel: v.union(
+            v.literal("beginner"),
+            v.literal("intermediate"),
+            v.literal("advanced"),
+            v.literal("professional")
+        ),
+        specialRequirements: v.optional(v.string()),
+
+        // Application status and review
+        status: v.union(
+            v.literal("pending"),
+            v.literal("under_review"),
+            v.literal("approved"),
+            v.literal("rejected"),
+            v.literal("waitlisted")
+        ),
+
+        // Review information
+        submittedAt: v.number(),
+        reviewedAt: v.optional(v.number()),
+        reviewedBy: v.optional(v.id("users")),
+        adminNotes: v.optional(v.string()),
+
+        // Show participation (if approved)
+        boothNumber: v.optional(v.string()),
+        setupNotes: v.optional(v.string()),
+        checkedIn: v.optional(v.boolean()),
+        checkInTime: v.optional(v.number()),
+    })
+        .index("by_user", ["userId"])
+        .index("by_show", ["showId"])
+        .index("by_status", ["status"])
+        .index("by_submitted_at", ["submittedAt"])
+        .index("by_user_show", ["userId", "showId"]),
+
+    // Vendor applications for shows
+    vendorApplications: defineTable({
+        userId: v.id("users"),
+        showId: v.id("shows"),
+
+        // Business information
+        businessName: v.string(),
+        productDescription: v.string(),
+        boothSizeNeeded: v.union(
+            v.literal("small"),
+            v.literal("medium"),
+            v.literal("large"),
+            v.literal("custom")
+        ),
+        electricalNeeded: v.boolean(),
+        specialRequirements: v.optional(v.string()),
+
+        // Application status and review
+        status: v.union(
+            v.literal("pending"),
+            v.literal("under_review"),
+            v.literal("approved"),
+            v.literal("rejected"),
+            v.literal("waitlisted")
+        ),
+
+        // Review information
+        submittedAt: v.number(),
+        reviewedAt: v.optional(v.number()),
+        reviewedBy: v.optional(v.id("users")),
+        adminNotes: v.optional(v.string()),
+
+        // Show participation (if approved)
+        boothNumber: v.optional(v.string()),
+        setupNotes: v.optional(v.string()),
+        checkedIn: v.optional(v.boolean()),
+        checkInTime: v.optional(v.number()),
+    })
+        .index("by_user", ["userId"])
+        .index("by_show", ["showId"])
+        .index("by_status", ["status"])
+        .index("by_submitted_at", ["submittedAt"])
+        .index("by_user_show", ["userId", "showId"]),
+
+    // Photos uploaded with artist applications
+    applicationPhotos: defineTable({
+        artistApplicationId: v.id("artistApplications"),
+
+        // File information
+        fileName: v.string(),
+        filePath: v.string(), // S3 path or URL
+        fileSize: v.number(),
+        mimeType: v.string(),
+
+        // Photo details
+        caption: v.optional(v.string()),
+        uploadOrder: v.number(), // Order in which photos were uploaded (1, 2, 3)
+
+        // Metadata
+        uploadedAt: v.number(),
+
+        // Image processing (for future use)
+        thumbnailPath: v.optional(v.string()),
+        isProcessed: v.optional(v.boolean()),
+    })
+        .index("by_application", ["artistApplicationId"])
+        .index("by_upload_order", ["artistApplicationId", "uploadOrder"])
+        .index("by_uploaded_at", ["uploadedAt"]),
 });

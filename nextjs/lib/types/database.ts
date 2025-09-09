@@ -62,6 +62,37 @@ export interface AdminUserWithDetails extends AdminUser {
   createdByUser?: User;
 }
 
+// Artist application types
+export type ArtistApplication = Doc<"artistApplications">;
+export type ArtistApplicationId = Id<"artistApplications">;
+export type ApplicationStatus = ArtistApplication["status"];
+export type ExperienceLevel = ArtistApplication["experienceLevel"];
+
+export interface ArtistApplicationWithDetails extends ArtistApplication {
+  user?: User;
+  show?: Show;
+  photos?: ApplicationPhoto[];
+}
+
+// Vendor application types
+export type VendorApplication = Doc<"vendorApplications">;
+export type VendorApplicationId = Id<"vendorApplications">;
+export type BoothSize = VendorApplication["boothSizeNeeded"];
+
+export interface VendorApplicationWithDetails extends VendorApplication {
+  user?: User;
+  show?: Show;
+}
+
+// Application photo types
+export type ApplicationPhoto = Doc<"applicationPhotos">;
+export type ApplicationPhotoId = Id<"applicationPhotos">;
+
+export interface ApplicationPhotoWithDetails extends ApplicationPhoto {
+  application?: ArtistApplication;
+  user?: User;
+}
+
 // Form types for creating/updating records
 export interface CreateUserForm {
   clerkId: string;
@@ -164,6 +195,51 @@ export interface CreateAdminUserForm {
   createdBy: UserId;
 }
 
+export interface CreateArtistApplicationForm {
+  userId: UserId;
+  showId: ShowId;
+  artistStatement: string;
+  medium: string;
+  experienceLevel: ExperienceLevel;
+  specialRequirements?: string;
+}
+
+export interface UpdateArtistApplicationForm {
+  status?: ApplicationStatus;
+  reviewedBy?: UserId;
+  adminNotes?: string;
+  boothNumber?: string;
+  setupNotes?: string;
+}
+
+export interface CreateVendorApplicationForm {
+  userId: UserId;
+  showId: ShowId;
+  businessName: string;
+  productDescription: string;
+  boothSizeNeeded: BoothSize;
+  electricalNeeded: boolean;
+  specialRequirements?: string;
+}
+
+export interface UpdateVendorApplicationForm {
+  status?: ApplicationStatus;
+  reviewedBy?: UserId;
+  adminNotes?: string;
+  boothNumber?: string;
+  setupNotes?: string;
+}
+
+export interface CreateApplicationPhotoForm {
+  artistApplicationId: ArtistApplicationId;
+  fileName: string;
+  filePath: string;
+  fileSize: number;
+  mimeType: string;
+  caption?: string;
+  uploadOrder: number;
+}
+
 // API response types
 export interface PaginatedResponse<T> {
   page: T[];
@@ -196,7 +272,7 @@ export interface VenueSearchParams {
 }
 
 // Utility types
-export type DatabaseTable = "users" | "cities" | "venues" | "shows" | "adminUsers";
+export type DatabaseTable = "users" | "cities" | "venues" | "shows" | "adminUsers" | "artistApplications" | "vendorApplications" | "applicationPhotos";
 
 export interface DatabaseError {
   message: string;
@@ -207,7 +283,7 @@ export interface DatabaseError {
 // Constants
 export const USER_ROLES = [
   "user",
-  "attendee", 
+  "attendee",
   "artist",
   "vendor",
   "crew",
@@ -217,7 +293,7 @@ export const USER_ROLES = [
 
 export const ADMIN_LEVELS = [
   "staff",
-  "admin", 
+  "admin",
   "super_admin"
 ] as const;
 
@@ -225,7 +301,7 @@ export const SHOW_STATUSES = [
   "coming_soon",
   "early_bird",
   "regular_sale",
-  "low_availability", 
+  "low_availability",
   "sold_out",
   "completed",
   "cancelled"
@@ -239,3 +315,35 @@ export const PARKING_OPTIONS = [
   "valet",
   "rideshare_area"
 ] as const;
+
+export const APPLICATION_STATUSES = [
+  "pending",
+  "under_review",
+  "approved",
+  "rejected",
+  "waitlisted"
+] as const;
+
+export const EXPERIENCE_LEVELS = [
+  "beginner",
+  "intermediate",
+  "advanced",
+  "professional"
+] as const;
+
+export const BOOTH_SIZES = [
+  "small",
+  "medium",
+  "large",
+  "custom"
+] as const;
+
+export const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp"
+] as const;
+
+export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB in bytes
+export const MAX_PHOTOS_PER_APPLICATION = 3;
