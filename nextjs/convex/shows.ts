@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Create a new show
 export const createShow = mutation({
@@ -29,7 +28,7 @@ export const createShow = mutation({
     // Verify city and venue exist
     const city = await ctx.db.get(args.cityId);
     const venue = await ctx.db.get(args.venueId);
-    
+
     if (!city) throw new Error("City not found");
     if (!venue) throw new Error("Venue not found");
     if (venue.cityId !== args.cityId) {
@@ -70,15 +69,20 @@ export const getUpcomingShows = query({
   handler: async (ctx, args) => {
     const limit = args.limit || 10;
     const now = Date.now();
-    
-    let query = ctx.db.query("shows");
-    
+
+    let allShows;
+
     if (args.cityId) {
-      query = query.withIndex("by_city", (q) => q.eq("cityId", args.cityId));
+      allShows = await ctx.db
+        .query("shows")
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .collect();
+    } else {
+      allShows = await ctx.db
+        .query("shows")
+        .collect();
     }
-    
-    const allShows = await query.collect();
-    
+
     return allShows
       .filter(show => show.date >= now)
       .sort((a, b) => a.date - b.date)
@@ -95,15 +99,20 @@ export const getPastShows = query({
   handler: async (ctx, args) => {
     const limit = args.limit || 10;
     const now = Date.now();
-    
-    let query = ctx.db.query("shows");
-    
+
+    let allShows;
+
     if (args.cityId) {
-      query = query.withIndex("by_city", (q) => q.eq("cityId", args.cityId));
+      allShows = await ctx.db
+        .query("shows")
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .collect();
+    } else {
+      allShows = await ctx.db
+        .query("shows")
+        .collect();
     }
-    
-    const allShows = await query.collect();
-    
+
     return allShows
       .filter(show => show.date < now)
       .sort((a, b) => b.date - a.date)
@@ -128,7 +137,7 @@ export const getShowWithDetails = query({
 
     const city = await ctx.db.get(show.cityId);
     const venue = await ctx.db.get(show.venueId);
-    
+
     return {
       ...show,
       city,
@@ -142,23 +151,37 @@ export const getAllShows = query({
   args: {
     limit: v.optional(v.number()),
     cursor: v.optional(v.string()),
-    status: v.optional(v.string()),
+    status: v.optional(v.union(
+      v.literal("coming_soon"),
+      v.literal("early_bird"),
+      v.literal("regular_sale"),
+      v.literal("low_availability"),
+      v.literal("sold_out"),
+      v.literal("completed"),
+      v.literal("cancelled")
+    )),
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 50;
-    
-    let query = ctx.db.query("shows");
-    
+
     if (args.status) {
-      query = query.withIndex("by_status", (q) => q.eq("status", args.status as any));
+      return await ctx.db
+        .query("shows")
+        .withIndex("by_status", (q) => q.eq("status", args.status!))
+        .order("desc")
+        .paginate({
+          cursor: args.cursor || null,
+          numItems: limit,
+        });
+    } else {
+      return await ctx.db
+        .query("shows")
+        .order("desc")
+        .paginate({
+          cursor: args.cursor || null,
+          numItems: limit,
+        });
     }
-    
-    return await query
-      .order("desc")
-      .paginate({
-        cursor: args.cursor || null,
-        numItems: limit,
-      });
   },
 });
 
@@ -195,7 +218,7 @@ export const updateShow = mutation({
   },
   handler: async (ctx, args) => {
     const { showId, ...updates } = args;
-    
+
     // Filter out undefined values
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, value]) => value !== undefined)
@@ -224,15 +247,20 @@ export const getShowsByDateRange = query({
     cityId: v.optional(v.id("cities")),
   },
   handler: async (ctx, args) => {
-    let query = ctx.db.query("shows");
-    
+    let allShows;
+
     if (args.cityId) {
-      query = query.withIndex("by_city", (q) => q.eq("cityId", args.cityId));
+      allShows = await ctx.db
+        .query("shows")
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .collect();
+    } else {
+      allShows = await ctx.db
+        .query("shows")
+        .collect();
     }
-    
-    const allShows = await query.collect();
-    
-    return allShows.filter(show => 
+
+    return allShows.filter(show =>
       show.date >= args.startDate && show.date <= args.endDate
     );
   },
@@ -244,7 +272,7 @@ export const getShowByEventbriteId = query({
   handler: async (ctx, args) => {
     return await ctx.db
       .query("shows")
-      .withIndex("by_eventbrite_id", (q) => 
+      .withIndex("by_eventbrite_id", (q) =>
         q.eq("eventbriteEventId", args.eventbriteEventId)
       )
       .unique();

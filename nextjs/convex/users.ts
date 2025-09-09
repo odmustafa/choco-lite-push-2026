@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 // Create or update user from Clerk authentication
 export const createOrUpdateUser = mutation({
@@ -86,7 +85,7 @@ export const updateUserProfile = mutation({
   },
   handler: async (ctx, args) => {
     const { userId, ...updates } = args;
-    
+
     // Filter out undefined values
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, value]) => value !== undefined)
@@ -147,23 +146,37 @@ export const getAllUsers = query({
   args: {
     limit: v.optional(v.number()),
     cursor: v.optional(v.string()),
-    role: v.optional(v.string()),
+    role: v.optional(v.union(
+      v.literal("user"),
+      v.literal("attendee"),
+      v.literal("artist"),
+      v.literal("vendor"),
+      v.literal("crew"),
+      v.literal("admin"),
+      v.literal("staff")
+    )),
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 50;
-    
-    let query = ctx.db.query("users");
-    
+
     if (args.role) {
-      query = query.withIndex("by_role", (q) => q.eq("role", args.role as any));
+      return await ctx.db
+        .query("users")
+        .withIndex("by_role", (q) => q.eq("role", args.role!))
+        .order("desc")
+        .paginate({
+          cursor: args.cursor || null,
+          numItems: limit,
+        });
+    } else {
+      return await ctx.db
+        .query("users")
+        .order("desc")
+        .paginate({
+          cursor: args.cursor || null,
+          numItems: limit,
+        });
     }
-    
-    return await query
-      .order("desc")
-      .paginate({
-        cursor: args.cursor || null,
-        numItems: limit,
-      });
   },
 });
 
@@ -176,9 +189,9 @@ export const searchUsers = query({
   handler: async (ctx, args) => {
     const limit = args.limit || 20;
     const searchTerm = args.searchTerm.toLowerCase();
-    
+
     const users = await ctx.db.query("users").collect();
-    
+
     return users
       .filter((user) => {
         const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();

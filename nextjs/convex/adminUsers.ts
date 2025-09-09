@@ -102,18 +102,23 @@ export const getAllAdminUsers = query({
     isActive: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    let query = ctx.db.query("adminUsers");
+    let adminUsers;
 
     if (args.adminLevel) {
-      query = query.withIndex("by_admin_level", (q) => 
-        q.eq("adminLevel", args.adminLevel)
-      );
+      adminUsers = await ctx.db
+        .query("adminUsers")
+        .withIndex("by_admin_level", (q) =>
+          q.eq("adminLevel", args.adminLevel!)
+        )
+        .collect();
+    } else {
+      adminUsers = await ctx.db
+        .query("adminUsers")
+        .collect();
     }
 
-    const adminUsers = await query.collect();
-
     // Filter by active status if specified
-    const filteredAdminUsers = args.isActive !== undefined 
+    const filteredAdminUsers = args.isActive !== undefined
       ? adminUsers.filter(admin => admin.isActive === args.isActive)
       : adminUsers;
 
@@ -122,7 +127,7 @@ export const getAllAdminUsers = query({
       filteredAdminUsers.map(async (adminUser) => {
         const user = await ctx.db.get(adminUser.userId);
         const createdByUser = await ctx.db.get(adminUser.createdBy);
-        
+
         return {
           ...adminUser,
           user,
