@@ -124,7 +124,7 @@ export const updateVenue = mutation({
 
     // Filter out undefined values
     const filteredUpdates = Object.fromEntries(
-      Object.entries(updates).filter(([_, value]) => value !== undefined)
+      Object.entries(updates).filter(([, value]) => value !== undefined)
     );
 
     await ctx.db.patch(venueId, filteredUpdates);
