@@ -158,7 +158,7 @@ export const getVenuesWithShowCounts = query({
     if (args.cityId) {
       venues = await ctx.db
         .query("venues")
-        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
         .collect();
     } else {
       venues = await ctx.db.query("venues").collect();
@@ -199,7 +199,7 @@ export const searchVenues = query({
     if (args.cityId) {
       venues = await ctx.db
         .query("venues")
-        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
         .collect();
     } else {
       venues = await ctx.db.query("venues").collect();

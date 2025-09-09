@@ -75,7 +75,7 @@ export const getUpcomingShows = query({
     if (args.cityId) {
       allShows = await ctx.db
         .query("shows")
-        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
         .collect();
     } else {
       allShows = await ctx.db
@@ -105,7 +105,7 @@ export const getPastShows = query({
     if (args.cityId) {
       allShows = await ctx.db
         .query("shows")
-        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
         .collect();
     } else {
       allShows = await ctx.db
@@ -252,7 +252,7 @@ export const getShowsByDateRange = query({
     if (args.cityId) {
       allShows = await ctx.db
         .query("shows")
-        .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+        .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
         .collect();
     } else {
       allShows = await ctx.db
