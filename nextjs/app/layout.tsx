@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { monoton } from "@/lib/fonts";
 import { Layout } from "@/components/layout";
 import { ConvexClientProvider } from "@/components/providers/ConvexProvider";
@@ -46,17 +47,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ConvexClientProvider>
+    <ClerkProvider>
       <html lang="en" className={monoton.variable}>
         <head>
           <StructuredData />
         </head>
         <body>
-          <Layout>
-            {children}
-          </Layout>
+          <ConvexClientProvider>
+            <Layout>
+              {children}
+            </Layout>
+          </ConvexClientProvider>
         </body>
       </html>
-    </ConvexClientProvider>
+    </ClerkProvider>
   );
 }

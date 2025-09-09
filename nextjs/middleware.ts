@@ -1,5 +1,4 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
-import { NextResponse } from 'next/server'
 
 // Define protected routes that require authentication
 const isProtectedRoute = createRouteMatcher([
@@ -12,15 +11,9 @@ const isProtectedRoute = createRouteMatcher([
 ])
 
 export default clerkMiddleware(async (auth, req) => {
-    // Protect all defined routes
+    // Protect all defined routes using auth.protect() for automatic redirect handling
     if (isProtectedRoute(req)) {
-        const { userId } = await auth()
-
-        if (!userId) {
-            // Redirect to sign-in if not authenticated
-            const signInUrl = new URL('/sign-in', req.url)
-            return NextResponse.redirect(signInUrl)
-        }
+        await auth.protect()
     }
 })
 
