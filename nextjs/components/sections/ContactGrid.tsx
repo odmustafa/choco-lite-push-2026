@@ -1,6 +1,6 @@
 'use client';
 
-import { EnvelopeIcon } from '@heroicons/react/24/outline';
+// import { EnvelopeIcon } from '@heroicons/react/24/outline';
 
 export default function ContactGrid() {
   const openCompose = (email: string, subject: string, body: string) => {
@@ -10,10 +10,10 @@ export default function ContactGrid() {
 
   return (
     <section className="contact-info">
-      <h2>
+      {/* <h2>
         <EnvelopeIcon className="section-icon" />
         Get in Touch
-      </h2>
+      </h2> */}
       <div className="contact-methods">
         <div className="contact-method city-card">
           <div className="city-card__header">

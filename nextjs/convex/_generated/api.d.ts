@@ -13,6 +13,11 @@ import type {
   FilterApi,
   FunctionReference,
 } from "convex/server";
+import type * as adminUsers from "../adminUsers.js";
+import type * as cities from "../cities.js";
+import type * as shows from "../shows.js";
+import type * as users from "../users.js";
+import type * as venues from "../venues.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -22,7 +27,13 @@ import type {
  * const myFunctionReference = api.myModule.myFunction;
  * ```
  */
-declare const fullApi: ApiFromModules<{}>;
+declare const fullApi: ApiFromModules<{
+  adminUsers: typeof adminUsers;
+  cities: typeof cities;
+  shows: typeof shows;
+  users: typeof users;
+  venues: typeof venues;
+}>;
 export declare const api: FilterApi<
   typeof fullApi,
   FunctionReference<any, "public">

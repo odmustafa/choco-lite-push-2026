@@ -159,24 +159,6 @@ export default function Footer() {
             <p className="footer-tagline">Where art meets chocolate, and creativity flows.</p>
           </div>
 
-          {/* Upcoming Show Section */}
-          <div className="footer-section upcoming-show-card">
-            <h3>Upcoming Show:</h3>
-            <div className="show-details">
-              <div className="show-city">Dallas, TX</div>
-              <ul className="show-info">
-                <li>September 18-19, 2025</li>
-                <li>Lofty Spaces</li>
-                <li>21+ Event</li>
-                <li>Doors: 7:00 PM</li>
-              </ul>
-            </div>
-            <div className="show-expand">
-              <span className="expand-icon">+</span>
-              <span className="expand-text">see more</span>
-            </div>
-          </div>
-
           {/* Quick Links Section */}
           <div className="footer-section">
             <h3>Quick Links</h3>
@@ -204,6 +186,24 @@ export default function Footer() {
               </Link>
               <Link href="/contact">Contact Us</Link>
             </nav>
+          </div>
+
+          {/* Upcoming Show Section */}
+          <div className="footer-section upcoming-show-card">
+            <h3>Upcoming Show:</h3>
+            <div className="show-details">
+              <div className="show-city">Dallas, TX</div>
+              <ul className="show-info">
+                <li>September 18-19, 2025</li>
+                <li>Lofty Spaces</li>
+                <li>21+ Event</li>
+                <li>Doors: 7:00 PM</li>
+              </ul>
+            </div>
+            {/* <div className="show-expand">
+              <span className="expand-icon">+</span>
+              <span className="expand-text">see more</span>
+            </div> */}
           </div>
         </div>
 

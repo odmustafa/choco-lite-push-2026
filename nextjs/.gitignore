@@ -41,13 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 # clerk configuration (can include secrets)
-/.clerk/
+.clerk/
 
 # augment code hidden files
 /.augment/
 
 # #########################
-# WARNING:                 #                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    W
+# WARNING:
 # #########################
 # uncomment below before pushing changes to Git
 # #########################
