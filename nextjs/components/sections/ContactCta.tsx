@@ -9,7 +9,7 @@ export default function ContactCta() {
         <Link href="/events/dallas-tx-2025-09-18-19/" className="btn btn-primary">
           Get Tickets
         </Link>
-        <Link href="/artists" className="btn btn-secondary">
+        <Link href="/apply" className="btn btn-secondary">
           Apply to Participate
         </Link>
       </div>

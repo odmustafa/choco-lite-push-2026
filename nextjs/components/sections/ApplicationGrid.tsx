@@ -1,160 +1,86 @@
 'use client';
 
-interface ApplicationCardProps {
-  title: string;
-  emoji: string;
-  description: string;
-  benefits: string[];
-  buttonText: string;
-  emailSubject: string;
-  emailBody: string;
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
+import Link from 'next/link';
+
+interface CityApplicationCardProps {
+  cityName: string;
+  state: string;
+  showsPerYear: number;
 }
 
-function ApplicationCard({
-  title,
-  emoji,
-  description,
-  benefits,
-  buttonText,
-  emailSubject,
-  emailBody
-}: ApplicationCardProps) {
-  const openCompose = () => {
-    const mailtoUrl = `mailto:ChocolateAndArt@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-    window.location.href = mailtoUrl;
-  };
-
+function CityApplicationCard({ cityName, state, showsPerYear }: CityApplicationCardProps) {
   return (
     <article className="application-card city-card">
       <div className="city-card__header">
-        <h2 className="city-card__title">{emoji} {title}</h2>
+        <h2 className="city-card__title">🏙️ {cityName}, {state}</h2>
       </div>
       <div className="city-card__details">
-        <div className="city-card__detail">{description}</div>
+        <div className="city-card__detail">
+          Applications are now open for {cityName}! Join our immersive art experience featuring local artists, vendors, and performers.
+        </div>
         <ul>
-          {benefits.map((benefit, index) => (
-            <li key={index}>{benefit}</li>
-          ))}
+          <li>🎨 Artist exhibition opportunities</li>
+          <li>🛍️ Vendor booth spaces available</li>
+          <li>✨ Live performance slots</li>
+          <li>🎭 Interactive art experiences</li>
+          <li>📈 {showsPerYear} shows per year</li>
         </ul>
       </div>
       <div className="city-card__actions">
-        <button className="btn btn-primary" onClick={openCompose}>
-          {buttonText}
-        </button>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link href="/submit-art" className="btn btn-primary">
+            Apply as Artist
+          </Link>
+          <Link href="/vendor-application" className="btn btn-secondary">
+            Apply as Vendor
+          </Link>
+        </div>
       </div>
     </article>
   );
 }
 
 export default function ApplicationGrid() {
-  const applications = [
-    {
-      title: 'Visual Artists',
-      emoji: '🎨',
-      description: 'Showcase your paintings, sculptures, digital art, or mixed media pieces in our curated gallery space.',
-      benefits: [
-        'Prime gallery wall space',
-        'Professional lighting',
-        'Direct sales opportunities',
-        'Artist meet & greet sessions',
-        'Social media promotion'
-      ],
-      buttonText: 'Apply to Exhibit',
-      emailSubject: 'Visual Artist Application - Dallas 2025',
-      emailBody: `Hi! I would like to apply to showcase my visual art at Chocolate & Art Show Dallas.
+  const citiesAcceptingApplications = useQuery(api.cities.getCitiesAcceptingApplications);
 
-Artist Name:
-Art Medium/Style:
-Website/Portfolio:
-Instagram:
-Brief Description of Work:
+  if (!citiesAcceptingApplications) {
+    return (
+      <section className="application-grid">
+        <div className="text-center py-8">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
+          <p className="text-gray-300">Loading available cities...</p>
+        </div>
+      </section>
+    );
+  }
 
-I understand this is a 21+ event and I am available September 18-19, 2025.
-
-Thank you!`
-    },
-    {
-      title: 'Body Artists',
-      emoji: '✨',
-      description: 'Create live body art and interactive painting experiences for our guests throughout the evening.',
-      benefits: [
-        'Live painting sessions',
-        'Interactive guest experiences',
-        'Professional setup provided',
-        'Materials and supplies included',
-        'Performance compensation'
-      ],
-      buttonText: 'Apply to Perform',
-      emailSubject: 'Body Artist Application - Dallas 2025',
-      emailBody: `Hi! I would like to apply to perform body art at Chocolate & Art Show Dallas.
-
-Artist Name:
-Experience with Body Art:
-Website/Portfolio:
-Instagram:
-Brief Description of Performance Style:
-
-I understand this is a 21+ event and I am available September 18-19, 2025.
-
-Thank you!`
-    },
-    {
-      title: 'Live Painters',
-      emoji: '🖌️',
-      description: 'Paint live during the event, creating art in real-time while guests watch your creative process unfold.',
-      benefits: [
-        'Dedicated painting station',
-        'Easel and basic supplies provided',
-        'Audience interaction encouraged',
-        'Finished pieces available for sale',
-        'Artist spotlight features'
-      ],
-      buttonText: 'Apply to Paint Live',
-      emailSubject: 'Live Painter Application - Dallas 2025',
-      emailBody: `Hi! I would like to apply to paint live at Chocolate & Art Show Dallas.
-
-Artist Name:
-Painting Style/Medium:
-Website/Portfolio:
-Instagram:
-Experience with Live Painting:
-
-I understand this is a 21+ event and I am available September 18-19, 2025.
-
-Thank you!`
-    },
-    {
-      title: 'Performance Artists',
-      emoji: '🎭',
-      description: 'Bring interactive performances, installations, or unique artistic experiences to our immersive environment.',
-      benefits: [
-        'Flexible performance space',
-        'Technical support available',
-        'Multiple performance slots',
-        'Creative freedom encouraged',
-        'Professional documentation'
-      ],
-      buttonText: 'Apply to Perform',
-      emailSubject: 'Performance Artist Application - Dallas 2025',
-      emailBody: `Hi! I would like to apply to perform at Chocolate & Art Show Dallas.
-
-Artist/Group Name:
-Type of Performance:
-Website/Portfolio:
-Instagram:
-Technical Requirements:
-Performance Duration:
-
-I understand this is a 21+ event and I am available September 18-19, 2025.
-
-Thank you!`
-    }
-  ];
+  if (citiesAcceptingApplications.length === 0) {
+    return (
+      <section className="application-grid">
+        <div className="text-center py-12">
+          <h3 className="text-2xl font-bold text-white mb-4">No Cities Currently Accepting Applications</h3>
+          <p className="text-gray-300 mb-6">
+            We're not currently accepting applications for any cities, but new opportunities open regularly!
+          </p>
+          <p className="text-gray-400">
+            Sign up for notifications above to be the first to know when applications open in your city.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="application-grid">
-      {applications.map((app, index) => (
-        <ApplicationCard key={index} {...app} />
+      {citiesAcceptingApplications.map((city) => (
+        <CityApplicationCard
+          key={city._id}
+          cityName={city.name}
+          state={city.state}
+          showsPerYear={city.showsPerYear}
+        />
       ))}
     </section>
   );

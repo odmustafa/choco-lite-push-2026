@@ -11,6 +11,7 @@ export default defineSchema({
         // Basic profile information
         firstName: v.string(),
         lastName: v.string(),
+        fullName: v.optional(v.string()), // Computed from firstName + lastName
         phone: v.optional(v.string()),
         bio: v.optional(v.string()),
         location: v.optional(v.string()),
@@ -51,12 +52,16 @@ export default defineSchema({
         isActive: v.boolean(),
         addedDate: v.number(),
 
+        // Application management
+        acceptingApplications: v.optional(v.boolean()), // Controls if city appears on apply page
+
         // Metadata for admin management
         notes: v.optional(v.string()),
     })
         .index("by_name_state", ["name", "state"])
         .index("by_active", ["isActive"])
-        .index("by_shows_per_year", ["showsPerYear"]),
+        .index("by_shows_per_year", ["showsPerYear"])
+        .index("by_accepting_applications", ["acceptingApplications"]),
 
     // Venues within cities
     venues: defineTable({
@@ -281,4 +286,148 @@ export default defineSchema({
         .index("by_application", ["artistApplicationId"])
         .index("by_upload_order", ["artistApplicationId", "uploadOrder"])
         .index("by_uploaded_at", ["uploadedAt"]),
+
+    // Contact form submissions
+    contactForms: defineTable({
+        userId: v.optional(v.id("users")), // Optional - can be submitted by non-logged-in users
+        name: v.string(),
+        email: v.string(),
+        subject: v.string(),
+        message: v.string(),
+        ipAddress: v.optional(v.string()),
+        userAgent: v.optional(v.string()),
+        status: v.union(
+            v.literal("new"),
+            v.literal("read"),
+            v.literal("responded")
+        ),
+        respondedAt: v.optional(v.number()),
+        respondedBy: v.optional(v.id("users")),
+        submittedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_status", ["status"])
+        .index("by_submitted_at", ["submittedAt"])
+        .index("by_email", ["email"]),
+
+    // Show participants (artists, vendors, crew who participated)
+    showParticipants: defineTable({
+        showId: v.id("shows"),
+        userId: v.id("users"),
+        participantType: v.union(
+            v.literal("artist"),
+            v.literal("vendor"),
+            v.literal("crew"),
+            v.literal("staff")
+        ),
+        boothNumber: v.optional(v.string()),
+        setupNotes: v.optional(v.string()),
+        checkedIn: v.optional(v.boolean()),
+        checkInTime: v.optional(v.number()),
+        addedAt: v.number(),
+    })
+        .index("by_show", ["showId"])
+        .index("by_user", ["userId"])
+        .index("by_show_user", ["showId", "userId"])
+        .index("by_participant_type", ["participantType"])
+        .index("by_checked_in", ["checkedIn"]),
+
+    // User badges earned from participating in shows
+    userBadges: defineTable({
+        userId: v.id("users"),
+        showId: v.id("shows"),
+        badgeType: v.union(
+            v.literal("attendee"),
+            v.literal("artist"),
+            v.literal("vendor"),
+            v.literal("crew"),
+            v.literal("staff")
+        ),
+        earnedAt: v.number(),
+        isVisible: v.boolean(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_show", ["showId"])
+        .index("by_user_show", ["userId", "showId"])
+        .index("by_badge_type", ["badgeType"])
+        .index("by_earned_at", ["earnedAt"]),
+
+    // User artwork uploaded to profiles
+    userArtwork: defineTable({
+        userId: v.id("users"),
+        title: v.string(),
+        description: v.optional(v.string()),
+        medium: v.optional(v.string()),
+        dimensions: v.optional(v.string()),
+        yearCreated: v.optional(v.number()),
+        fileName: v.string(),
+        filePath: v.string(),
+        isPublic: v.boolean(),
+        displayOrder: v.number(),
+        uploadedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_public", ["isPublic"])
+        .index("by_user_public", ["userId", "isPublic"])
+        .index("by_display_order", ["userId", "displayOrder"])
+        .index("by_uploaded_at", ["uploadedAt"]),
+
+    // Media gallery for shows (photos/videos)
+    mediaGallery: defineTable({
+        showId: v.id("shows"),
+        fileName: v.string(),
+        filePath: v.string(),
+        fileType: v.union(
+            v.literal("image"),
+            v.literal("video")
+        ),
+        fileSize: v.number(),
+        caption: v.optional(v.string()),
+        photographer: v.optional(v.string()),
+        isFeatured: v.boolean(),
+        displayOrder: v.number(),
+        uploadedAt: v.number(),
+        uploadedBy: v.id("users"),
+    })
+        .index("by_show", ["showId"])
+        .index("by_featured", ["isFeatured"])
+        .index("by_show_featured", ["showId", "isFeatured"])
+        .index("by_display_order", ["showId", "displayOrder"])
+        .index("by_uploaded_by", ["uploadedBy"])
+        .index("by_uploaded_at", ["uploadedAt"]),
+
+    // Products for artist/vendor e-commerce
+    products: defineTable({
+        userId: v.id("users"),
+        name: v.string(),
+        description: v.string(),
+        price: v.number(),
+        category: v.string(),
+        stockQuantity: v.number(),
+        imagePath: v.optional(v.string()),
+        isActive: v.boolean(),
+        createdAt: v.number(),
+        updatedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_active", ["isActive"])
+        .index("by_user_active", ["userId", "isActive"])
+        .index("by_category", ["category"])
+        .index("by_created_at", ["createdAt"]),
+
+    // Application notification signups
+    applicationNotifications: defineTable({
+        email: v.string(),
+        cityId: v.id("cities"),
+        artist: v.boolean(),
+        vendor: v.boolean(),
+        submittedAt: v.number(),
+        notified: v.optional(v.boolean()), // Track if notification was sent
+        notifiedAt: v.optional(v.number()),
+    })
+        .index("by_email", ["email"])
+        .index("by_city", ["cityId"])
+        .index("by_email_city", ["email", "cityId"])
+        .index("by_notified", ["notified"])
+        .index("by_submitted_at", ["submittedAt"]),
 });

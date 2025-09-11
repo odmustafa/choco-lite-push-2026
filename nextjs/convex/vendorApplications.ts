@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 // Submit vendor application
 export const submitVendorApplication = mutation({
@@ -198,15 +199,24 @@ export const updateVendorApplicationStatus = mutation({
       setupNotes: updates.setupNotes,
     });
 
-    // If approved, potentially update user role to vendor
+    // If approved, update user role to vendor and award badge
     if (updates.status === "approved") {
       const application = await ctx.db.get(applicationId);
       if (application) {
         const user = await ctx.db.get(application.userId);
-        if (user && user.role === "user") {
+        if (user) {
+          // Update user role to vendor
           await ctx.db.patch(application.userId, {
             role: "vendor",
             updatedAt: Date.now(),
+          });
+
+          // Award vendor badge for this show
+          await ctx.runAction(internal.badgeSystem.checkAndAwardBadges, {
+            userId: application.userId,
+            applicationType: "vendor",
+            showId: application.showId,
+            newStatus: updates.status,
           });
         }
       }
@@ -326,5 +336,37 @@ export const getUserAllApplications = query({
     );
 
     return applicationsWithShows;
+  },
+});
+
+// Get all vendor applications (admin function)
+export const getAllVendorApplications = query({
+  args: {
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const limit = args.limit || 100;
+
+    const applications = await ctx.db
+      .query("vendorApplications")
+      .withIndex("by_submitted_at")
+      .order("desc")
+      .take(limit);
+
+    // Get user and show details for each application
+    const applicationsWithDetails = await Promise.all(
+      applications.map(async (application) => {
+        const user = await ctx.db.get(application.userId);
+        const show = await ctx.db.get(application.showId);
+
+        return {
+          ...application,
+          user,
+          show,
+        };
+      })
+    );
+
+    return applicationsWithDetails;
   },
 });

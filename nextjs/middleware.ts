@@ -1,6 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 
-
 // Define protected routes that require authentication
 const isProtectedRoute = createRouteMatcher([
     '/dashboard(.*)',
@@ -8,14 +7,22 @@ const isProtectedRoute = createRouteMatcher([
     '/profile(.*)',
     '/submit-art(.*)',
     '/artist-submissions(.*)',
-    '/my-submissions(.*)'
+    '/my-submissions(.*)',
+    '/vendor-application(.*)',
+    '/artist-dashboard(.*)',
+    '/crew-dashboard(.*)'
 ])
+
+// Note: Admin-only route protection is handled in components using useRoleAccess hook
 
 export default clerkMiddleware(async (auth, req) => {
     // Protect all defined routes using auth.protect() for automatic redirect handling
     if (isProtectedRoute(req)) {
         await auth.protect()
     }
+
+    // Note: Role-based access control for admin routes is handled in the components
+    // using the useRoleAccess hook for better integration with Convex user data
 })
 
 export const config = {

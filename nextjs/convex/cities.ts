@@ -15,7 +15,7 @@ export const createCity = mutation({
     // Check if city already exists
     const existingCity = await ctx.db
       .query("cities")
-      .withIndex("by_name_state", (q) => 
+      .withIndex("by_name_state", (q) =>
         q.eq("name", args.name).eq("state", args.state)
       )
       .unique();
@@ -31,6 +31,7 @@ export const createCity = mutation({
       showsPerYear: args.showsPerYear,
       isActive: true,
       addedDate: Date.now(),
+      acceptingApplications: false, // Default to not accepting applications
       notes: args.notes,
     });
   },
@@ -74,11 +75,12 @@ export const updateCity = mutation({
     country: v.optional(v.string()),
     showsPerYear: v.optional(v.number()),
     isActive: v.optional(v.boolean()),
+    acceptingApplications: v.optional(v.boolean()),
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { cityId, ...updates } = args;
-    
+
     // Filter out undefined values
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, value]) => value !== undefined)
@@ -120,16 +122,16 @@ export const deleteCity = mutation({
 export const getCitiesWithVenueCounts = query({
   handler: async (ctx) => {
     const cities = await ctx.db.query("cities").collect();
-    
+
     const citiesWithCounts = await Promise.all(
       cities.map(async (city) => {
         const venues = await ctx.db
           .query("venues")
           .withIndex("by_city", (q) => q.eq("cityId", city._id))
           .collect();
-        
+
         const activeVenues = venues.filter(v => v.isActive);
-        
+
         return {
           ...city,
           totalVenues: venues.length,
@@ -146,17 +148,17 @@ export const getCitiesWithVenueCounts = query({
 export const getCitiesWithShowCounts = query({
   handler: async (ctx) => {
     const cities = await ctx.db.query("cities").collect();
-    
+
     const citiesWithCounts = await Promise.all(
       cities.map(async (city) => {
         const shows = await ctx.db
           .query("shows")
           .withIndex("by_city", (q) => q.eq("cityId", city._id))
           .collect();
-        
+
         const upcomingShows = shows.filter(s => s.date > Date.now());
         const pastShows = shows.filter(s => s.date <= Date.now());
-        
+
         return {
           ...city,
           totalShows: shows.length,
@@ -167,5 +169,40 @@ export const getCitiesWithShowCounts = query({
     );
 
     return citiesWithCounts;
+  },
+});
+
+// Get cities that are accepting applications (for apply page)
+export const getCitiesAcceptingApplications = query({
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("cities")
+      .withIndex("by_accepting_applications", (q) => q.eq("acceptingApplications", true))
+      .filter((q) => q.eq(q.field("isActive"), true))
+      .order("asc")
+      .collect();
+  },
+});
+
+// Get all cities (for admin dropdown and modal)
+export const getAll = query({
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("cities")
+      .order("asc")
+      .collect();
+  },
+});
+
+// Toggle application acceptance for a city
+export const toggleApplications = mutation({
+  args: {
+    cityId: v.id("cities"),
+    acceptingApplications: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.cityId, {
+      acceptingApplications: args.acceptingApplications,
+    });
   },
 });

@@ -1,5 +1,6 @@
 ---
-type: "always_apply"
+type: "agent_requested"
+description: "Rules and guidelines for the Chocolate & Art Show website development project."
 ---
 
 # Chocolate & Art Show - Development Rules & Guidelines

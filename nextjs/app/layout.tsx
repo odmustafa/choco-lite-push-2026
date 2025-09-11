@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { monoton } from "@/lib/fonts";
+import { monoton, inter } from "@/lib/fonts";
 import { Layout } from "@/components/layout";
 import { ConvexClientProvider } from "@/components/providers/ConvexProvider";
 import StructuredData from "@/components/StructuredData";
 import "./globals.css";
+import "../styles/file-upload.css";
 
 export const metadata: Metadata = {
   title: "Chocolate & Art Show — Dallas | September 18-19, 2025",
@@ -48,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en" className={monoton.variable}>
+      <html lang="en" className={`${monoton.variable} ${inter.variable}`}>
         <head>
           <StructuredData />
         </head>

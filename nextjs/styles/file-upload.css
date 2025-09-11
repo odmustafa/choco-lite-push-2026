@@ -1,0 +1,268 @@
+/* File Upload Component Styles */
+.file-upload-container {
+  width: 100%;
+}
+
+.file-upload-area {
+  border: 2px dashed #4a5568;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #1a202c;
+  position: relative;
+}
+
+.file-upload-area:hover:not(.disabled) {
+  border-color: #ff2ebd;
+  background-color: #2d3748;
+}
+
+.file-upload-area.drag-over {
+  border-color: #ff2ebd;
+  background-color: #2d3748;
+  transform: scale(1.02);
+}
+
+.file-upload-area.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.file-upload-area.max-files {
+  border-color: #e53e3e;
+  background-color: #2d1b1b;
+}
+
+.file-input-hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.upload-icon {
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.upload-text p {
+  margin: 0.5rem 0;
+}
+
+/* Uploaded Files List */
+.uploaded-files-list {
+  margin-top: 1.5rem;
+  space-y: 1rem;
+}
+
+.uploaded-file-item {
+  display: flex;
+  align-items: center;
+  background-color: #2d3748;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #4a5568;
+}
+
+.file-preview {
+  width: 60px;
+  height: 60px;
+  margin-right: 1rem;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0 0 0.25rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-size {
+  font-size: 0.875rem;
+  color: #a0aec0;
+  margin: 0 0 0.5rem 0;
+}
+
+/* Progress Bar */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background-color: #4a5568;
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: #ff2ebd;
+  transition: width 0.3s ease;
+}
+
+/* File Status */
+.file-status {
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.status-pending {
+  color: #fbb6ce;
+}
+
+.status-uploading {
+  color: #90cdf4;
+}
+
+.status-success {
+  color: #9ae6b4;
+}
+
+.status-error {
+  color: #feb2b2;
+}
+
+/* Remove File Button */
+.remove-file-btn {
+  background: none;
+  border: none;
+  color: #a0aec0;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  margin-left: 1rem;
+  flex-shrink: 0;
+}
+
+.remove-file-btn:hover {
+  color: #e53e3e;
+  background-color: #2d1b1b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .file-upload-area {
+    padding: 1.5rem 1rem;
+  }
+  
+  .uploaded-file-item {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  
+  .file-preview {
+    margin-right: 0;
+    margin-bottom: 1rem;
+    align-self: center;
+  }
+  
+  .remove-file-btn {
+    margin-left: 0;
+    margin-top: 0.5rem;
+    align-self: flex-end;
+  }
+}
+
+/* Animation for file items */
+.uploaded-file-item {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading states */
+.file-upload-area.loading {
+  pointer-events: none;
+}
+
+.file-upload-area.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #ff2ebd;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error states */
+.file-upload-area.error {
+  border-color: #e53e3e;
+  background-color: #2d1b1b;
+}
+
+/* Success states */
+.file-upload-area.success {
+  border-color: #38a169;
+  background-color: #1b2d1b;
+}
+
+/* Drag and drop visual feedback */
+.file-upload-area.drag-over::before {
+  content: 'Drop files here';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(255, 46, 189, 0.9);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 500;
+  z-index: 10;
+}
+
+/* Multiple file upload indicator */
+.file-count-indicator {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background-color: #ff2ebd;
+  color: white;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 500;
+}

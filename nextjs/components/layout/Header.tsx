@@ -122,10 +122,10 @@ export default function Header() {
                 <Link href="/" role="menuitem" className={isActive('/') ? 'active' : ''}>Home</Link>
               </li>
               <li role="none">
-                <Link href="/artists" role="menuitem" className={isActive('/artists') ? 'active' : ''}>Artists</Link>
+                <Link href="/shows" role="menuitem" className={isActive('/shows') ? 'active' : ''}>Shows</Link>
               </li>
               <li role="none">
-                <Link href="/shows" role="menuitem" className={isActive('/shows') ? 'active' : ''}>Shows</Link>
+                <Link href="/apply" role="menuitem" className={isActive('/apply') ? 'active' : ''}>Apply</Link>
               </li>
               <li role="none">
                 <Link href="/gallery" role="menuitem" className={isActive('/gallery') ? 'active' : ''}>Gallery</Link>
@@ -259,20 +259,20 @@ export default function Header() {
               Home
             </Link>
             <Link
-              href="/artists"
-              onClick={(e) => handleMobileNavClick('/artists', e)}
-              className={`mobile-nav-item ${isActive('/artists') ? 'active' : ''}`}
-              style={{ '--delay': '2' } as React.CSSProperties}
-            >
-              Artists
-            </Link>
-            <Link
               href="/shows"
               onClick={(e) => handleMobileNavClick('/shows', e)}
               className={`mobile-nav-item ${isActive('/shows') ? 'active' : ''}`}
-              style={{ '--delay': '3' } as React.CSSProperties}
+              style={{ '--delay': '2' } as React.CSSProperties}
             >
               Shows
+            </Link>
+            <Link
+              href="/apply"
+              onClick={(e) => handleMobileNavClick('/apply', e)}
+              className={`mobile-nav-item ${isActive('/apply') ? 'active' : ''}`}
+              style={{ '--delay': '3' } as React.CSSProperties}
+            >
+              Apply
             </Link>
             <Link
               href="/gallery"

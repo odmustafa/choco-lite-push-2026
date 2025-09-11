@@ -25,7 +25,7 @@ const config: Config = {
       },
       fontFamily: {
         monoton: ['var(--font-monoton)', 'cursive'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
       spacing: {
         '18': '4.5rem',

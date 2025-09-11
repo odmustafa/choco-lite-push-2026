@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://chocolateandartshow.com';
-  
+
   return [
     {
       url: baseUrl,
@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/artists`,
+      url: `${baseUrl}/apply`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,

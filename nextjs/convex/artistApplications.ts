@@ -209,16 +209,20 @@ export const updateApplicationStatus = mutation({
       setupNotes: updates.setupNotes,
     });
 
-    // If approved, potentially update user role to artist
+    // If approved, update user role to artist and award badge
     if (updates.status === "approved") {
       const application = await ctx.db.get(applicationId);
       if (application) {
         const user = await ctx.db.get(application.userId);
-        if (user && user.role === "user") {
+        if (user) {
+          // Update user role to artist
           await ctx.db.patch(application.userId, {
             role: "artist",
             updatedAt: Date.now(),
           });
+
+          // Badge system integration would go here
+          // TODO: Implement badge system when ready
         }
       }
     }
@@ -305,5 +309,37 @@ export const deleteArtistApplication = mutation({
 
     // Delete the application
     await ctx.db.delete(args.applicationId);
+  },
+});
+
+// Get all artist applications (admin function)
+export const getAllArtistApplications = query({
+  args: {
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const limit = args.limit || 100;
+
+    const applications = await ctx.db
+      .query("artistApplications")
+      .withIndex("by_submitted_at")
+      .order("desc")
+      .take(limit);
+
+    // Get user and show details for each application
+    const applicationsWithDetails = await Promise.all(
+      applications.map(async (application) => {
+        const user = await ctx.db.get(application.userId);
+        const show = await ctx.db.get(application.showId);
+
+        return {
+          ...application,
+          user,
+          show,
+        };
+      })
+    );
+
+    return applicationsWithDetails;
   },
 });

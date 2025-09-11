@@ -1,0 +1,22 @@
+[ ] NAME:Current Task List DESCRIPTION:Root task for conversation __NEW_AGENT__
+-[ ] NAME:Phase 1: Next.js Project Foundation DESCRIPTION:Set up the core Next.js project structure, dependencies, and basic configuration to begin the conversion from the static site.
+--[/] NAME:Initialize Next.js Project DESCRIPTION:Create new Next.js 14+ project in nextjs/ directory with App Router, TypeScript, and essential dependencies
+--[ ] NAME:Configure Project Structure DESCRIPTION:Set up Next.js folder structure following App Router conventions (app/, components/, lib/, styles/)
+--[ ] NAME:Migrate Assets DESCRIPTION:Copy all images, icons, and media from carry_over_assets/ to Next.js public/ directory
+--[ ] NAME:Set up CSS Architecture DESCRIPTION:Configure CSS system preserving existing styles, set up CSS custom properties and design tokens
+--[ ] NAME:Configure Google Fonts DESCRIPTION:Set up Monoton font integration using next/font for hero sections
+-[ ] NAME:Phase 2: Core Components DESCRIPTION:Convert existing partials to React components and create the foundational layout system
+--[ ] NAME:Create Layout Component DESCRIPTION:Build main Layout component that wraps all pages with header, footer, and consistent structure
+--[ ] NAME:Convert Header Partial DESCRIPTION:Transform partials/header.html into React Header component with navigation and mobile menu
+--[ ] NAME:Convert Footer Partial DESCRIPTION:Transform partials/footer.html into React Footer component with social icons and event info
+--[ ] NAME:Implement Navigation DESCRIPTION:Create Next.js Link-based navigation system that works across all directory levels
+--[ ] NAME:Test Component Integration DESCRIPTION:Verify all components work together and maintain responsive design
+-[ ] NAME:Phase 3: Page Migration DESCRIPTION:Convert all HTML pages to Next.js pages with proper routing and functionality
+--[ ] NAME:Convert Homepage DESCRIPTION:Migrate index.html to Next.js app/page.tsx with hero section, gallery, and neon effects
+--[ ] NAME:Convert Artists Page DESCRIPTION:Migrate artists.html to app/artists/page.tsx maintaining all content and styling
+--[ ] NAME:Convert Contact Page DESCRIPTION:Migrate contact.html to app/contact/page.tsx with venue info and contact forms
+--[ ] NAME:Convert FAQ Page DESCRIPTION:Migrate faq.html to app/faq/page.tsx with expandable Q&A sections
+--[ ] NAME:Convert Events Pages DESCRIPTION:Migrate events/ directory to app/events/ with dynamic routing for Dallas event page
+-[ ] NAME:Phase 4: Enhanced Features DESCRIPTION:Implement SEO, performance optimizations, and accessibility enhancements
+-[ ] NAME:Phase 5: Database Integration DESCRIPTION:Set up Convex database and implement dynamic content features
+-[ ] NAME:Phase 6: Authentication DESCRIPTION:Integrate Clerk authentication and user management system

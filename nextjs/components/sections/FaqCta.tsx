@@ -8,9 +8,6 @@ export default function FaqCta() {
       <Link href="/contact" className="btn btn-primary">
         Contact Us
       </Link>
-      <Link href="/events/dallas-tx-2025-09-18-19/" className="btn btn-secondary">
-        Get Tickets
-      </Link>
     </section>
   );
 }

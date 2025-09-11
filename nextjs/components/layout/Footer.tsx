@@ -164,7 +164,7 @@ export default function Footer() {
             <h3>Quick Links</h3>
             <nav className="footer-nav" aria-label="Footer navigation">
               <Link href="/events/dallas-tx-2025-09-18-19">Buy Tickets</Link>
-              <Link href="/artists">Meet Artists</Link>
+              <Link href="/apply">Meet Artists</Link>
               <Link href="/shows">Event Schedule</Link>
               <Link href="/#gallery">Photo Gallery</Link>
             </nav>

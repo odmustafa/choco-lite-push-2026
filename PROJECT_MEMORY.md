@@ -3,19 +3,12 @@
 ## Project Overview
 An immersive website for the Chocolate & Art Show Dallas event featuring art, music, and artisan chocolate. The site celebrates creativity through an interactive, accessible, and visually stunning experience.
 
-## Current Tech Stack
-- **Frontend**: HTML5, CSS3, JavaScript
-- **Build System**: Custom Node.js partials system
-- **Styling**: CSS Custom Properties, Mobile-first responsive design
-- **Fonts**: Monoton (Google Fonts) for hero sections
-- **Deployment**: Static files ready for any hosting
-
-## Planned Tech Stack (Next.js Migration)
+## Tech Stack (Next.js Migration)
 - **Framework**: Next.js 14+ (App Router)
 - **Database**: Convex (real-time, serverless)
 - **Authentication**: Clerk (user management, auth)
 - **Deployment**: Vercel (seamless Next.js integration)
-- **Styling**: Preserve existing CSS, migrate to CSS Modules/Tailwind gradually
+- **Styling**: Tailwind CSS, need to impliment Shadcn UI components in the future
 
 ## Design System & Brand Identity
 
@@ -29,14 +22,14 @@ An immersive website for the Chocolate & Art Show Dallas event featuring art, mu
 - **Card Borders**: #333333 (Medium gray)
 
 ### Typography
-- **Hero Font**: Monoton (Google Fonts) - Neon sign aesthetic
-- **Body Font**: System font stack for performance
+- **Hero Font**: Monoton (Google Fonts) - Neon sign aesthetic (HOME PAGE ONLY)
+- **Secondary/Body Font**: Inter (Google Fonts) - Sans-serif, fallback System font stack for performance for body text
 - **Font Sizes**: Clamp() functions for responsive scaling
 
 ### Layout Principles
 - **Mobile-first**: All designs start with mobile, scale up
 - **Card-based**: 2px borders, hover effects, consistent spacing
-- **Grid Systems**: CSS Grid and Flexbox, max 3 columns in galleries
+- **Grid Systems**: CSS Grid and Flexbox, max 3 columns in large screens -> 1 column in small screens
 - **Accessibility**: WCAG 2.1 AA compliance, ARIA labels, semantic HTML
 
 ## Current Site Structure

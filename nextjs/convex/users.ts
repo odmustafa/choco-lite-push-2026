@@ -20,12 +20,15 @@ export const createOrUpdateUser = mutation({
 
     const now = Date.now();
 
+    const fullName = `${args.firstName} ${args.lastName}`.trim();
+
     if (existingUser) {
       // Update existing user
       await ctx.db.patch(existingUser._id, {
         email: args.email,
         firstName: args.firstName,
         lastName: args.lastName,
+        fullName: fullName,
         phone: args.phone,
         profileImage: args.profileImage,
         updatedAt: now,
@@ -38,6 +41,7 @@ export const createOrUpdateUser = mutation({
         email: args.email,
         firstName: args.firstName,
         lastName: args.lastName,
+        fullName: fullName,
         phone: args.phone,
         bio: undefined,
         location: undefined,
@@ -199,5 +203,31 @@ export const searchUsers = query({
         return fullName.includes(searchTerm) || email.includes(searchTerm);
       })
       .slice(0, limit);
+  },
+});
+
+// Get user statistics for admin dashboard
+export const getUserStats = query({
+  args: {},
+  handler: async (ctx) => {
+    const users = await ctx.db.query("users").collect();
+
+    const stats = {
+      totalUsers: users.length,
+      usersByRole: {
+        user: users.filter(u => u.role === 'user').length,
+        attendee: users.filter(u => u.role === 'attendee').length,
+        artist: users.filter(u => u.role === 'artist').length,
+        vendor: users.filter(u => u.role === 'vendor').length,
+        crew: users.filter(u => u.role === 'crew').length,
+        staff: users.filter(u => u.role === 'staff').length,
+        admin: users.filter(u => u.role === 'admin').length,
+      },
+      recentUsers: users
+        .sort((a, b) => b._creationTime - a._creationTime)
+        .slice(0, 10),
+    };
+
+    return stats;
   },
 });

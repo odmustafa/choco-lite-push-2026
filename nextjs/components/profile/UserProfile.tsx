@@ -1,0 +1,287 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation } from 'convex/react';
+import { api } from '@/convex/_generated/api';
+import { useRoleAccess } from '@/hooks/useRoleAccess';
+import { Id } from '@/convex/_generated/dataModel';
+import BadgeDisplay from '@/components/badges/BadgeDisplay';
+
+export default function UserProfile() {
+  const { user, convexUser, isLoaded } = useRoleAccess();
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    bio: '',
+    location: '',
+    phone: '',
+  });
+
+  // Get user's badges
+  const userBadges = useQuery(api.userBadges.getUserBadges,
+    convexUser ? { userId: convexUser._id } : "skip"
+  );
+
+  // Get user's artwork
+  const userArtwork = useQuery(api.userArtwork.getUserArtwork,
+    convexUser ? { userId: convexUser._id } : "skip"
+  );
+
+  // Mutations
+  const updateUser = useMutation(api.users.updateUser);
+
+  // Initialize form data when convex user loads
+  useEffect(() => {
+    if (convexUser) {
+      setFormData({
+        firstName: convexUser.firstName || '',
+        lastName: convexUser.lastName || '',
+        bio: convexUser.bio || '',
+        location: convexUser.location || '',
+        phone: convexUser.phone || '',
+      });
+    }
+  }, [convexUser]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!convexUser) return;
+
+    try {
+      await updateUser({
+        userId: convexUser._id,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        bio: formData.bio,
+        location: formData.location,
+        phone: formData.phone,
+      });
+      setIsEditing(false);
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  if (!isLoaded || !user || !convexUser) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
+          <p className="text-gray-300">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <section className="hero-section mb-8">
+            <div className="hero-content">
+              <h1 className="hero-title">My Profile</h1>
+              <p className="hero-subtitle">
+                Manage your account information and preferences
+              </p>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Profile Information */}
+            <div className="lg:col-span-2">
+              <div className="bg-gray-900 rounded-lg p-6 mb-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold text-white">Profile Information</h2>
+                  <button
+                    onClick={() => setIsEditing(!isEditing)}
+                    className="btn btn-primary"
+                  >
+                    {isEditing ? 'Cancel' : 'Edit Profile'}
+                  </button>
+                </div>
+
+                {isEditing ? (
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-gray-300 text-sm font-medium mb-2">
+                          First Name
+                        </label>
+                        <input
+                          type="text"
+                          name="firstName"
+                          value={formData.firstName}
+                          onChange={handleInputChange}
+                          className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-pink-500"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-gray-300 text-sm font-medium mb-2">
+                          Last Name
+                        </label>
+                        <input
+                          type="text"
+                          name="lastName"
+                          value={formData.lastName}
+                          onChange={handleInputChange}
+                          className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-pink-500"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-gray-300 text-sm font-medium mb-2">
+                        Phone
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-pink-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-gray-300 text-sm font-medium mb-2">
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        placeholder="City, State"
+                        className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-pink-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-gray-300 text-sm font-medium mb-2">
+                        Bio
+                      </label>
+                      <textarea
+                        name="bio"
+                        value={formData.bio}
+                        onChange={handleInputChange}
+                        rows={4}
+                        placeholder="Tell us about yourself..."
+                        className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-pink-500"
+                      />
+                    </div>
+
+                    <div className="flex space-x-4">
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                      >
+                        Save Changes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(false)}
+                        className="btn btn-secondary"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex items-center mb-6">
+                      <div className="w-20 h-20 bg-pink-500 rounded-full flex items-center justify-center text-2xl font-bold text-white mr-6">
+                        {convexUser.firstName ? convexUser.firstName.charAt(0).toUpperCase() : user.emailAddresses[0].emailAddress.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-bold text-white">
+                          {convexUser.fullName || `${convexUser.firstName} ${convexUser.lastName}`}
+                        </h3>
+                        <p className="text-gray-300">{user.emailAddresses[0].emailAddress}</p>
+                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full mt-2 ${convexUser.role === 'admin' ? 'bg-red-100 text-red-800' :
+                          convexUser.role === 'artist' ? 'bg-purple-100 text-purple-800' :
+                            convexUser.role === 'vendor' ? 'bg-blue-100 text-blue-800' :
+                              'bg-gray-100 text-gray-800'
+                          }`}>
+                          {convexUser.role.toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-gray-400 text-sm font-medium mb-2">
+                          Phone
+                        </label>
+                        <p className="text-white">{convexUser.phone || 'Not provided'}</p>
+                      </div>
+                      <div>
+                        <label className="block text-gray-400 text-sm font-medium mb-2">
+                          Location
+                        </label>
+                        <p className="text-white">{convexUser.location || 'Not provided'}</p>
+                      </div>
+                    </div>
+
+                    {convexUser.bio && (
+                      <div>
+                        <label className="block text-gray-400 text-sm font-medium mb-2">
+                          Bio
+                        </label>
+                        <p className="text-white">{convexUser.bio}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {/* User Badges */}
+              <div className="bg-gray-900 rounded-lg p-6">
+                <h3 className="text-lg font-bold text-white mb-4">Badges</h3>
+                <BadgeDisplay
+                  userId={convexUser._id}
+                  size="large"
+                  showLabels={true}
+                />
+              </div>
+
+              {/* Quick Stats */}
+              <div className="bg-gray-900 rounded-lg p-6">
+                <h3 className="text-lg font-bold text-white mb-4">Quick Stats</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Member since</span>
+                    <span className="text-white">
+                      {new Date(convexUser._creationTime).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Artwork pieces</span>
+                    <span className="text-white">{userArtwork?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Badges earned</span>
+                    <span className="text-white">{userBadges?.length || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import FaqHeader from '@/components/sections/FaqHeader';
 import FaqSections from '@/components/sections/FaqSections';
 import FaqCta from '@/components/sections/FaqCta';
-import { CtaBar } from '@/components/sections';
 import FaqStructuredData from '@/components/FaqStructuredData';
 
 export const metadata: Metadata = {
@@ -40,7 +39,7 @@ export default function FaqPage() {
           <FaqHeader />
           <FaqSections />
           <FaqCta />
-          <CtaBar />
+          {/* <CtaBar /> */}
         </div>
       </main>
     </>
