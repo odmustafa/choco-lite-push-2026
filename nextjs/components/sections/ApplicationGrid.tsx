@@ -62,7 +62,7 @@ export default function ApplicationGrid() {
         <div className="text-center py-12">
           <h3 className="text-2xl font-bold text-white mb-4">No Cities Currently Accepting Applications</h3>
           <p className="text-gray-300 mb-6">
-            We're not currently accepting applications for any cities, but new opportunities open regularly!
+            We&apos;re not currently accepting applications for any cities, but new opportunities open regularly!
           </p>
           <p className="text-gray-400">
             Sign up for notifications above to be the first to know when applications open in your city.

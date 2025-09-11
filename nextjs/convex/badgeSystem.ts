@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query, action } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { api } from "./_generated/api";
+import { Id } from "./_generated/dataModel";
 
 /**
  * Automatic badge awarding system
@@ -147,13 +148,12 @@ export const getBadgeStatistics = query({
     showId: v.optional(v.id("shows")),
   },
   handler: async (ctx, args) => {
-    let badgesQuery = ctx.db.query("userBadges");
-    
-    if (args.showId) {
-      badgesQuery = badgesQuery.withIndex("by_show", (q) => q.eq("showId", args.showId));
-    }
-
-    const badges = await badgesQuery.collect();
+    const badges = args.showId
+      ? await ctx.db
+          .query("userBadges")
+          .withIndex("by_show", (q) => q.eq("showId", args.showId!))
+          .collect()
+      : await ctx.db.query("userBadges").collect();
 
     const stats = {
       total: badges.length,
@@ -181,14 +181,16 @@ export const getUsersWithBadge = query({
     showId: v.optional(v.id("shows")),
   },
   handler: async (ctx, args) => {
-    let badgesQuery = ctx.db.query("userBadges")
-      .filter((q) => q.eq(q.field("badgeType"), args.badgeType));
-
-    if (args.showId) {
-      badgesQuery = badgesQuery.withIndex("by_show", (q) => q.eq("showId", args.showId));
-    }
-
-    const badges = await badgesQuery.collect();
+    const badges = args.showId
+      ? await ctx.db
+          .query("userBadges")
+          .withIndex("by_show", (q) => q.eq("showId", args.showId!))
+          .filter((q) => q.eq(q.field("badgeType"), args.badgeType))
+          .collect()
+      : await ctx.db
+          .query("userBadges")
+          .filter((q) => q.eq(q.field("badgeType"), args.badgeType))
+          .collect();
 
     // Get user details for each badge
     const usersWithBadges = await Promise.all(
@@ -216,12 +218,12 @@ export const checkAndAwardBadges = action({
   handler: async (ctx, args) => {
     if (args.newStatus === "approved") {
       if (args.applicationType === "artist") {
-        await ctx.runMutation(internal.badgeSystem.awardArtistBadge, {
+        await ctx.runMutation(api.badgeSystem.awardArtistBadge, {
           userId: args.userId,
           showId: args.showId,
         });
       } else if (args.applicationType === "vendor") {
-        await ctx.runMutation(internal.badgeSystem.awardVendorBadge, {
+        await ctx.runMutation(api.badgeSystem.awardVendorBadge, {
           userId: args.userId,
           showId: args.showId,
         });
@@ -237,9 +239,9 @@ export const getBadgeLeaderboard = query({
   },
   handler: async (ctx, args) => {
     const limit = args.limit || 10;
-    
+
     const badges = await ctx.db.query("userBadges").collect();
-    
+
     // Group badges by user
     const userBadgeCounts = badges.reduce((acc, badge) => {
       const userId = badge.userId;
@@ -257,16 +259,24 @@ export const getBadgeLeaderboard = query({
       acc[userId].totalBadges++;
       acc[userId][badge.badgeType]++;
       return acc;
-    }, {} as Record<string, any>);
+    }, {} as Record<string, {
+      userId: Id<"users">;
+      totalBadges: number;
+      attendee: number;
+      artist: number;
+      vendor: number;
+      crew: number;
+      staff: number;
+    }>);
 
     // Convert to array and sort by total badges
     const leaderboard = Object.values(userBadgeCounts)
-      .sort((a: any, b: any) => b.totalBadges - a.totalBadges)
+      .sort((a, b) => b.totalBadges - a.totalBadges)
       .slice(0, limit);
 
     // Get user details
     const leaderboardWithUsers = await Promise.all(
-      leaderboard.map(async (entry: any) => {
+      leaderboard.map(async (entry) => {
         const user = await ctx.db.get(entry.userId);
         return {
           ...entry,

@@ -24,8 +24,8 @@ export default function VendorApplicationForm({
     );
 
     // Get available shows if no showId provided
-    const shows = useQuery(api.shows.getAllShows);
-    const currentShow = shows?.find(show => show.status === "upcoming") || shows?.[0];
+    const shows = useQuery(api.shows.getAllShows, {});
+    const currentShow = shows?.page?.find(show => show.status === "early_bird" || show.status === "regular_sale") || shows?.page?.[0];
 
     const [formData, setFormData] = useState({
         businessName: '',
@@ -118,7 +118,7 @@ export default function VendorApplicationForm({
                     </div>
                     <h2 className="text-2xl font-bold text-white mb-2">Application Submitted!</h2>
                     <p className="text-gray-300 mb-6">
-                        Thank you for your vendor application. We'll review your submission and get back to you within 5-7 business days.
+                        Thank you for your vendor application. We&apos;ll review your submission and get back to you within 5-7 business days.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <button
@@ -148,7 +148,7 @@ export default function VendorApplicationForm({
                         <h3 className="text-lg font-bold text-white mb-2">Applying for:</h3>
                         <p className="text-pink-400 font-medium">{currentShow.title}</p>
                         <p className="text-gray-300 text-sm">
-                            {new Date(currentShow.date).toLocaleDateString()} • {currentShow.venue}
+                            {new Date(currentShow.date).toLocaleDateString()}
                         </p>
                     </div>
                 )}

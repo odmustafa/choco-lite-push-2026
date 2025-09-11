@@ -31,7 +31,7 @@ export default function FileUpload({
   maxFiles = 5,
   maxFileSize = 10, // 10MB default
   acceptedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
-  uploadType,
+  uploadType, // eslint-disable-line @typescript-eslint/no-unused-vars
   className = '',
   disabled = false,
 }: FileUploadProps) {
@@ -60,7 +60,7 @@ export default function FileUpload({
   const uploadFile = useCallback(async (file: File, index: number) => {
     try {
       // Update status to uploading
-      setUploadedFiles(prev => prev.map((f, i) => 
+      setUploadedFiles(prev => prev.map((f, i) =>
         i === index ? { ...f, status: 'uploading' as const, progress: 0 } : f
       ));
 
@@ -81,10 +81,10 @@ export default function FileUpload({
       const { storageId } = await result.json();
 
       // Update status to success
-      setUploadedFiles(prev => prev.map((f, i) => 
-        i === index ? { 
-          ...f, 
-          status: 'success' as const, 
+      setUploadedFiles(prev => prev.map((f, i) =>
+        i === index ? {
+          ...f,
+          status: 'success' as const,
           progress: 100,
           fileId: storageId,
           fileUrl: `${process.env.NEXT_PUBLIC_CONVEX_URL}/api/storage/${storageId}`
@@ -98,9 +98,9 @@ export default function FileUpload({
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Upload failed';
-      
+
       // Update status to error
-      setUploadedFiles(prev => prev.map((f, i) => 
+      setUploadedFiles(prev => prev.map((f, i) =>
         i === index ? { ...f, status: 'error' as const, error: errorMessage } : f
       ));
 
@@ -112,7 +112,7 @@ export default function FileUpload({
 
   const handleFiles = useCallback((files: FileList) => {
     const fileArray = Array.from(files);
-    
+
     // Check if adding these files would exceed maxFiles
     if (uploadedFiles.length + fileArray.length > maxFiles) {
       if (onUploadError) {
@@ -143,7 +143,7 @@ export default function FileUpload({
 
     if (newFiles.length > 0) {
       setUploadedFiles(prev => [...prev, ...newFiles]);
-      
+
       // Start uploading files
       newFiles.forEach((_, index) => {
         const fileIndex = uploadedFiles.length + index;
@@ -155,9 +155,9 @@ export default function FileUpload({
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    
+
     if (disabled) return;
-    
+
     const files = e.dataTransfer.files;
     if (files.length > 0) {
       handleFiles(files);
@@ -225,16 +225,16 @@ export default function FileUpload({
           className="file-input-hidden"
           disabled={disabled}
         />
-        
+
         <div className="upload-icon">
           <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
         </div>
-        
+
         <div className="upload-text">
           <p className="text-lg font-medium text-white">
-            {uploadedFiles.length >= maxFiles 
+            {uploadedFiles.length >= maxFiles
               ? `Maximum ${maxFiles} files reached`
               : 'Drop files here or click to upload'
             }
@@ -257,23 +257,23 @@ export default function FileUpload({
                   className="preview-image"
                 />
               </div>
-              
+
               <div className="file-info">
                 <p className="file-name">{uploadedFile.file.name}</p>
                 <p className="file-size">
                   {(uploadedFile.file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
-                
+
                 {/* Progress Bar */}
                 {uploadedFile.status === 'uploading' && (
                   <div className="progress-bar">
-                    <div 
+                    <div
                       className="progress-fill"
                       style={{ width: `${uploadedFile.progress}%` }}
                     />
                   </div>
                 )}
-                
+
                 {/* Status */}
                 <div className={`file-status status-${uploadedFile.status}`}>
                   {uploadedFile.status === 'pending' && 'Pending...'}
@@ -282,7 +282,7 @@ export default function FileUpload({
                   {uploadedFile.status === 'error' && `✗ ${uploadedFile.error}`}
                 </div>
               </div>
-              
+
               <button
                 onClick={() => removeFile(index)}
                 className="remove-file-btn"

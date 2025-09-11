@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { useRoleAccess } from '@/hooks/useRoleAccess';
-import { Id } from '@/convex/_generated/dataModel';
+// import { Id } from '@/convex/_generated/dataModel';
 import BadgeDisplay from '@/components/badges/BadgeDisplay';
 
 export default function UserProfile() {
@@ -29,7 +29,7 @@ export default function UserProfile() {
   );
 
   // Mutations
-  const updateUser = useMutation(api.users.updateUser);
+  const updateUser = useMutation(api.users.updateUserProfile);
 
   // Initialize form data when convex user loads
   useEffect(() => {

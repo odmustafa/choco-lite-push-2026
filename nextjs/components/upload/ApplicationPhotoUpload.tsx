@@ -29,6 +29,11 @@ export default function ApplicationPhotoUpload({
     artistApplicationId,
   })?.find(photo => photo.uploadOrder === uploadOrder);
 
+  // Get the application to access userId
+  const application = useQuery(api.artistApplications.getArtistApplicationById, {
+    applicationId: artistApplicationId,
+  });
+
   // Convex mutations
   const addApplicationPhoto = useMutation(api.applicationPhotos.addApplicationPhoto);
   const replaceApplicationPhoto = useMutation(api.applicationPhotos.replaceApplicationPhoto);
@@ -42,7 +47,7 @@ export default function ApplicationPhotoUpload({
       const fileSize = 0; // This would need to be passed from FileUpload component
       const mimeType = 'image/jpeg'; // This would need to be passed from FileUpload component
 
-      if (existingPhoto) {
+      if (existingPhoto && application?.userId) {
         // Replace existing photo
         await replaceApplicationPhoto({
           artistApplicationId,
@@ -52,7 +57,7 @@ export default function ApplicationPhotoUpload({
           fileSize,
           mimeType,
           caption: caption.trim() || undefined,
-          userId: existingPhoto.artistApplicationId, // This needs to be the actual user ID
+          userId: application.userId, // Get userId from the application
         });
       } else {
         // Add new photo
@@ -82,12 +87,13 @@ export default function ApplicationPhotoUpload({
   };
 
   const handleDeletePhoto = async () => {
-    if (!existingPhoto) return;
+    if (!existingPhoto || !application?.userId) return;
 
     if (confirm('Are you sure you want to delete this photo?')) {
       try {
         await deleteApplicationPhoto({
           photoId: existingPhoto._id,
+          userId: application.userId,
         });
 
         if (onUploadComplete) {
@@ -137,7 +143,7 @@ export default function ApplicationPhotoUpload({
               </button>
             </div>
           </div>
-          
+
           {existingPhoto.caption && (
             <div className="existing-caption">
               <p className="text-sm text-gray-300 mt-2">

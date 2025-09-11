@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { Id } from "./_generated/dataModel";
 
 // Submit contact form
 export const submitContactForm = mutation({
@@ -42,15 +43,16 @@ export const getAllContactSubmissions = query({
     handler: async (ctx, args) => {
         const limit = args.limit || 100;
 
-        let query = ctx.db.query("contactForms");
-
-        if (args.status) {
-            query = query.withIndex("by_status", (q) => q.eq("status", args.status));
-        }
-
-        return await query
-            .order("desc")
-            .take(limit);
+        return args.status
+            ? await ctx.db
+                .query("contactForms")
+                .withIndex("by_status", (q) => q.eq("status", args.status!))
+                .order("desc")
+                .take(limit)
+            : await ctx.db
+                .query("contactForms")
+                .order("desc")
+                .take(limit);
     },
 });
 
@@ -83,7 +85,11 @@ export const updateContactStatus = mutation({
         respondedBy: v.optional(v.id("users")),
     },
     handler: async (ctx, args) => {
-        const updateData: any = {
+        const updateData: {
+            status: "new" | "read" | "responded";
+            respondedAt?: number;
+            respondedBy?: Id<"users">;
+        } = {
             status: args.status,
         };
 

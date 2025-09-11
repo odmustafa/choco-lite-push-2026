@@ -23,7 +23,7 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !selectedCityId || (!isArtist && !isVendor)) {
       setSubmitMessage('Please fill in all fields and select at least one application type.');
       return;
@@ -41,7 +41,7 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
       });
 
       setSubmitMessage('Success! We\'ll notify you when applications open.');
-      
+
       // Reset form after success
       setTimeout(() => {
         setEmail('');
@@ -76,7 +76,7 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
         {/* Modal content */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Don't miss out!
+            Don&apos;t miss out!
           </h2>
           <p className="text-gray-600">
             We can let you know when applications open in your city.
@@ -151,8 +151,8 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
           {/* Submit message */}
           {submitMessage && (
             <div className={`text-sm p-3 rounded ${
-              submitMessage.includes('Success') 
-                ? 'bg-green-100 text-green-700' 
+              submitMessage.includes('Success')
+                ? 'bg-green-100 text-green-700'
                 : 'bg-red-100 text-red-700'
             }`}>
               {submitMessage}

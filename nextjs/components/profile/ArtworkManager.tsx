@@ -17,8 +17,8 @@ export default function ArtworkManager() {
   );
 
   // Mutations
-  const updateArtwork = useMutation(api.userArtwork.updateArtwork);
-  const deleteArtwork = useMutation(api.userArtwork.deleteArtwork);
+  const updateArtwork = useMutation(api.userArtwork.updateUserArtwork);
+  const deleteArtwork = useMutation(api.userArtwork.deleteUserArtwork);
 
   const handleDelete = async (artworkId: Id<'userArtwork'>) => {
     if (confirm('Are you sure you want to delete this artwork?')) {
@@ -126,7 +126,6 @@ export default function ArtworkManager() {
 
               <div className="flex justify-between items-center text-xs text-gray-500">
                 {artwork.dimensions && <span>{artwork.dimensions}</span>}
-                {artwork.price && <span>${artwork.price}</span>}
               </div>
             </div>
           ))}

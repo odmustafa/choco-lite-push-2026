@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { api } from "./_generated/api";
 
 // Submit vendor application
 export const submitVendorApplication = mutation({
@@ -212,12 +212,12 @@ export const updateVendorApplicationStatus = mutation({
           });
 
           // Award vendor badge for this show
-          await ctx.runAction(internal.badgeSystem.checkAndAwardBadges, {
-            userId: application.userId,
-            applicationType: "vendor",
-            showId: application.showId,
-            newStatus: updates.status,
-          });
+          if (updates.status === "approved") {
+            await ctx.runMutation(api.badgeSystem.awardVendorBadge, {
+              userId: application.userId,
+              showId: application.showId,
+            });
+          }
         }
       }
     }
