@@ -186,3 +186,134 @@ export const syncEventbriteShow = mutation({
     return { ok: true, patched: Object.keys(patch) } as const;
   },
 });
+
+// List recent events for the configured organization (masked)
+export const listEventbriteOrgEvents = action({
+  args: { status: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    await ensureAdmin(ctx);
+    const tokenRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.token" });
+    const orgRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.organizationId" });
+    if (!tokenRow || !orgRow) throw new Error("Eventbrite token and organizationId must be configured");
+
+    const token = tokenRow.value as string;
+    const orgId = orgRow.value as string;
+    const status = args.status ?? "live,started,ended,completed";
+
+    const res = await fetch(`https://www.eventbriteapi.com/v3/organizations/${orgId}/events/?expand=venue&status=${encodeURIComponent(status)}&order_by=start_asc&page_size=50`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Eventbrite API error (${res.status}): ${text}`);
+    }
+    const body = await res.json();
+    const events = (body.events ?? []).map((ev: any) => ({
+      id: ev.id,
+      name: ev.name?.text ?? null,
+      url: ev.url ?? null,
+      startUtc: ev.start?.utc ?? null,
+      endUtc: ev.end?.utc ?? null,
+      timezone: ev.start?.timezone ?? null,
+      status: ev.status ?? null,
+      venue: ev.venue ? {
+        id: ev.venue.id,
+        name: ev.venue.name,
+        address: ev.venue.address?.localized_address_display ?? null,
+        city: ev.venue.address?.city ?? null,
+        region: ev.venue.address?.region ?? null,
+        country: ev.venue.address?.country ?? null,
+      } : null,
+    }));
+    return { count: events.length, events } as const;
+  },
+});
+
+// Sync: create Shows (and City/Venue if needed) for new Eventbrite events not yet in Convex
+export const syncEventbriteNewEvents = action({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const admin = await ensureAdmin(ctx);
+    const tokenRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.token" });
+    const orgRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.organizationId" });
+    if (!tokenRow || !orgRow) throw new Error("Eventbrite token and organizationId must be configured");
+
+    const { events } = await ctx.runAction(api.integrations.listEventbriteOrgEvents, {});
+    const limit = args.limit ?? events.length;
+
+    const created: string[] = [];
+
+    const pad = (n: number) => n.toString().padStart(2, '0');
+
+    for (const ev of events.slice(0, limit)) {
+      // Skip if already imported
+      const existing = await ctx.runQuery(api.shows.getShowByEventbriteId, { eventbriteEventId: ev.id });
+      if (existing) continue;
+
+      const venue = ev.venue;
+      if (!venue || !venue.city || !venue.region) {
+        // Skip if essential location data missing
+        continue;
+      }
+
+      // Ensure City
+      let city = await ctx.runQuery(api.cities.getCityByNameState, { name: venue.city, state: venue.region });
+      if (!city) {
+        const cityId = await ctx.runMutation(api.cities.createCity, {
+          name: venue.city,
+          state: venue.region,
+          country: venue.country ?? 'USA',
+          showsPerYear: 0,
+          notes: `Created via Eventbrite sync by ${admin._id}`,
+        });
+        city = await ctx.runQuery(api.cities.getCityById, { cityId });
+      }
+      if (!city) continue;
+
+      // Ensure Venue
+      let venueDoc = await ctx.runQuery(api.venues.getVenueByNameInCity, { cityId: city._id, name: venue.name });
+      if (!venueDoc) {
+        const venueId = await ctx.runMutation(api.venues.createVenue, {
+          cityId: city._id,
+          name: venue.name,
+          address: venue.address ?? '',
+        });
+        venueDoc = await ctx.runQuery(api.venues.getVenueById, { venueId });
+      }
+      if (!venueDoc) continue;
+
+      // Times
+      const startMs = ev.startUtc ? Date.parse(ev.startUtc) : Date.now();
+      const endMs = ev.endUtc ? Date.parse(ev.endUtc) : undefined;
+      const startD = new Date(startMs);
+      const endD = endMs ? new Date(endMs) : undefined;
+      const startTime = `${pad(startD.getUTCHours())}:${pad(startD.getUTCMinutes())}`;
+      const endTime = endD ? `${pad(endD.getUTCHours())}:${pad(endD.getUTCMinutes())}` : '23:59';
+
+      // Create Show (uses createShow to compute slug fields)
+      const showId = await ctx.runMutation(api.shows.createShow, {
+        cityId: city._id,
+        venueId: venueDoc._id,
+        title: ev.name ?? `Chocolate & Art Show - ${city.name}`,
+        description: undefined,
+        date: startMs,
+        endDate: endMs,
+        startTime,
+        endTime,
+        ticketPrice: { regular: 0 },
+        earlyBirdStartDate: undefined,
+        earlyBirdEndDate: undefined,
+        regularSaleStartDate: startMs,
+        regularSaleEndDate: endMs ?? startMs,
+        isAcceptingApplications: false,
+        maxAttendees: undefined,
+        eventbriteEventId: ev.id,
+        eventbriteUrl: ev.url ?? undefined,
+      });
+
+      created.push(showId as unknown as string);
+    }
+
+    return { createdCount: created.length, created } as const;
+  },
+});

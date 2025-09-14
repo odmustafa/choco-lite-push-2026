@@ -20,6 +20,7 @@ export const createCity = mutation({
       )
       .unique();
 
+
     if (existingCity) {
       throw new Error(`City ${args.name}, ${args.state} already exists`);
     }
@@ -47,6 +48,18 @@ export const getActiveCities = query({
       .collect();
   },
 });
+
+// Lookup: city by name+state
+export const getCityByNameState = query({
+  args: { name: v.string(), state: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("cities")
+      .withIndex("by_name_state", (q) => q.eq("name", args.name).eq("state", args.state))
+      .unique();
+  },
+});
+
 
 // Get all cities (admin function)
 export const getAllCities = query({

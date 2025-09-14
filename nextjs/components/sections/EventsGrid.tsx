@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { TicketIcon } from '@heroicons/react/24/outline';
 
 export default function EventsGrid() {
@@ -151,12 +152,12 @@ export default function EventsGrid() {
             >
               Get Tickets
             </a>
-            <button
-              onClick={() => openDetailsModal('Dallas, TX')}
+            <Link
+              href="/shows/2025/dallas/september-18-19"
               className="btn btn-secondary"
             >
               DETAILS
-            </button>
+            </Link>
           </div>
         </article>
 
@@ -194,12 +195,12 @@ export default function EventsGrid() {
             >
               Get Tickets
             </a>
-            <button
-              onClick={() => openDetailsModal('Houston, TX')}
+            <Link
+              href="/shows/2025/houston/october-10-11"
               className="btn btn-secondary"
             >
               DETAILS
-            </button>
+            </Link>
           </div>
         </article>
       </section>

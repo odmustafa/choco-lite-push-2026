@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useMutation } from 'convex/react';
+import { useQuery, useMutation, useAction } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { useState } from 'react';
 import { Id } from '@/convex/_generated/dataModel';
@@ -13,7 +13,7 @@ import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
 
 
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'settings'>('overview');
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'sync' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -33,6 +33,12 @@ export default function AdminDashboard() {
     const setEventbriteSettings = useMutation(api.integrations.setEventbriteSettings);
     const [ebToken, setEbToken] = useState('');
     const [ebOrgId, setEbOrgId] = useState('');
+
+    const listOrgEvents = useAction(api.integrations.listEventbriteOrgEvents);
+    const syncNewEvents = useAction(api.integrations.syncEventbriteNewEvents);
+    const [eventsPreview, setEventsPreview] = useState<{ id: string; name: string | null; venue: { city: string | null } | null }[] | null>(null);
+    const [checking, setChecking] = useState(false);
+    const [syncing, setSyncing] = useState(false);
 
     const updateUserRoleMutation = useMutation(api.users.updateUserRole);
 
@@ -194,6 +200,7 @@ export default function AdminDashboard() {
                                 { key: 'venues', label: 'Data: Venues' },
                                 { key: 'shows', label: 'Data: Shows' },
                                 { key: 'notifications', label: 'Notification Signups' },
+                                { key: 'sync', label: 'Sync Eventbrite' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
                                 <button
@@ -610,10 +617,69 @@ export default function AdminDashboard() {
                                                         </td>
                                                     </tr>
                                                 ))}
+
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
+                            </div>
+                        )}
+
+                        {selectedTab === 'sync' && (
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-6">Sync Eventbrite</h2>
+                                {!integrationStatus?.configured && (
+                                    <p className="text-yellow-400 text-sm mb-4">Add your Eventbrite token in Settings first.</p>
+                                )}
+                                <div className="flex items-center gap-3 mb-6">
+                                    <button
+                                        disabled={!integrationStatus?.configured || checking}
+                                        onClick={async () => {
+                                            try {
+                                                setChecking(true);
+                                                const data = await listOrgEvents({});
+                                                setEventsPreview(data.events ?? []);
+                                            } finally {
+                                                setChecking(false);
+                                            }
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium ${checking ? 'bg-gray-700' : 'bg-blue-600 hover:bg-blue-700'} text-white`}
+                                    >
+                                        {checking ? 'Checking…' : 'Check for Org Events'}
+                                    </button>
+                                    <button
+                                        disabled={!integrationStatus?.configured || syncing}
+                                        onClick={async () => {
+                                            try {
+                                                setSyncing(true);
+                                                const res = await syncNewEvents({});
+                                                alert(`Imported ${res.createdCount} new events`);
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('Sync failed');
+                                            } finally {
+                                                setSyncing(false);
+                                            }
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium ${syncing ? 'bg-gray-700' : 'bg-green-600 hover:bg-green-700'} text-white`}
+                                    >
+                                        {syncing ? 'Syncing…' : 'Import New Events'}
+                                    </button>
+                                </div>
+                                {eventsPreview && (
+                                    <div className="bg-gray-800 rounded-lg p-4">
+                                        <h3 className="text-white font-medium mb-2">Organization Events Preview</h3>
+                                        <p className="text-gray-400 text-sm mb-3">Found {eventsPreview.length} events from Eventbrite.</p>
+                                        <ul className="space-y-2 max-h-64 overflow-auto pr-2">
+                                            {eventsPreview.map((ev: { id: string; name: string | null; venue: { city: string | null } | null }) => (
+                                                <li key={ev.id} className="text-sm text-gray-300 flex justify-between gap-4">
+                                                    <span className="truncate">{ev.name || ev.id}</span>
+                                                    <span className="text-gray-500">{ev.venue?.city ?? 'Unknown City'}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                             </div>
                         )}
 

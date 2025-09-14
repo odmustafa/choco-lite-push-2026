@@ -54,6 +54,19 @@ export const getVenuesByCity = query({
   },
 });
 
+// Lookup: venue by name in a city
+export const getVenueByNameInCity = query({
+  args: { cityId: v.id("cities"), name: v.string() },
+  handler: async (ctx, args) => {
+    const venues = await ctx.db
+      .query("venues")
+      .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+      .collect();
+    return venues.find(v => v.name.toLowerCase() === args.name.toLowerCase()) ?? null;
+  },
+});
+
+
 // Get active venues by city
 export const getActiveVenuesByCity = query({
   args: { cityId: v.id("cities") },

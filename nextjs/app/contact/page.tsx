@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import ContactHeader from '@/components/sections/ContactHeader';
 import ContactGrid from '@/components/sections/ContactGrid';
-import ContactCta from '@/components/sections/ContactCta';
 
 export const metadata: Metadata = {
   title: 'Contact — Chocolate & Art Show Dallas | September 18-19, 2025',
@@ -19,7 +18,6 @@ export default function ContactPage() {
       <div className="container">
         <ContactHeader />
         <ContactGrid />
-        {/* <ContactCta /> */}
       </div>
     </main>
   );

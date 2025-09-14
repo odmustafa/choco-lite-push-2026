@@ -41,6 +41,20 @@ export const createShow = mutation({
 
     const now = Date.now();
 
+    // Slug fields for SEO-friendly routing
+    const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const start = new Date(args.date);
+    const end = args.endDate ? new Date(args.endDate) : undefined;
+    const monthNames = [
+      'january','february','march','april','may','june','july','august','september','october','november','december'
+    ];
+    const year = start.getUTCFullYear();
+    const month = monthNames[start.getUTCMonth()];
+    const day1 = start.getUTCDate();
+    const sameMonth = end && end.getUTCFullYear() === year && end.getUTCMonth() === start.getUTCMonth();
+    const dateSlug = end && sameMonth ? `${month}-${day1}-${end.getUTCDate()}` : `${month}-${day1}`;
+    const citySlug = slugify(city.name);
+
     return await ctx.db.insert("shows", {
       cityId: args.cityId,
       venueId: args.venueId,
@@ -60,6 +74,10 @@ export const createShow = mutation({
       status: "coming_soon",
       eventbriteEventId: args.eventbriteEventId,
       eventbriteUrl: args.eventbriteUrl,
+      // New slug fields
+      slugYear: year,
+      slugCity: citySlug,
+      slugDate: dateSlug,
       createdAt: now,
       updatedAt: now,
     });
@@ -269,6 +287,23 @@ export const getShowsByDateRange = query({
     return allShows.filter(show =>
       show.date >= args.startDate && show.date <= args.endDate
     );
+  },
+});
+
+// Get show by SEO slug
+export const getShowBySlug = query({
+  args: {
+    year: v.number(),
+    city: v.string(),
+    dateSlug: v.string(),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("shows")
+      .withIndex("by_slug", (q) =>
+        q.eq("slugYear", args.year).eq("slugCity", args.city).eq("slugDate", args.dateSlug)
+      )
+      .unique();
   },
 });
 

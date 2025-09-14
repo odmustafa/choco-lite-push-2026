@@ -138,6 +138,11 @@ export default defineSchema({
         eventbriteEventId: v.optional(v.string()),
         eventbriteUrl: v.optional(v.string()),
 
+        // Slug routing
+        slugYear: v.optional(v.number()),
+        slugCity: v.optional(v.string()),
+        slugDate: v.optional(v.string()),
+
         // Metadata
         createdAt: v.number(),
         updatedAt: v.number(),
@@ -147,7 +152,8 @@ export default defineSchema({
         .index("by_date", ["date"])
         .index("by_status", ["status"])
         .index("by_eventbrite_id", ["eventbriteEventId"])
-        .index("by_accepting_applications", ["isAcceptingApplications"]),
+        .index("by_accepting_applications", ["isAcceptingApplications"])
+        .index("by_slug", ["slugYear", "slugCity", "slugDate"]),
 
     // Admin users with special permissions
     adminUsers: defineTable({
