@@ -21,12 +21,14 @@ import type * as badgeSystem from "../badgeSystem.js";
 import type * as cities from "../cities.js";
 import type * as contactForms from "../contactForms.js";
 import type * as files from "../files.js";
+import type * as integrations from "../integrations.js";
 import type * as shows from "../shows.js";
 import type * as userArtwork from "../userArtwork.js";
 import type * as userBadges from "../userBadges.js";
 import type * as users from "../users.js";
 import type * as vendorApplications from "../vendorApplications.js";
 import type * as venues from "../venues.js";
+import type * as wittyMessages from "../wittyMessages.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -45,12 +47,14 @@ declare const fullApi: ApiFromModules<{
   cities: typeof cities;
   contactForms: typeof contactForms;
   files: typeof files;
+  integrations: typeof integrations;
   shows: typeof shows;
   userArtwork: typeof userArtwork;
   userBadges: typeof userBadges;
   users: typeof users;
   vendorApplications: typeof vendorApplications;
   venues: typeof venues;
+  wittyMessages: typeof wittyMessages;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

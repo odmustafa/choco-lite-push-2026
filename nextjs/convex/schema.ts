@@ -103,7 +103,8 @@ export default defineSchema({
         description: v.optional(v.string()),
 
         // Date and time
-        date: v.number(), // Unix timestamp for the date
+        date: v.number(), // Unix timestamp for the start date
+        endDate: v.optional(v.number()), // Unix timestamp for the end date (optional, for multi-day shows)
         startTime: v.string(), // Time in HH:MM format
         endTime: v.string(), // Time in HH:MM format
 
@@ -121,6 +122,7 @@ export default defineSchema({
         regularSaleEndDate: v.number(),
 
         // Show management
+        isAcceptingApplications: v.optional(v.boolean()), // Whether applications are currently open for this show
         maxAttendees: v.optional(v.number()),
         status: v.union(
             v.literal("coming_soon"),
@@ -144,7 +146,8 @@ export default defineSchema({
         .index("by_venue", ["venueId"])
         .index("by_date", ["date"])
         .index("by_status", ["status"])
-        .index("by_eventbrite_id", ["eventbriteEventId"]),
+        .index("by_eventbrite_id", ["eventbriteEventId"])
+        .index("by_accepting_applications", ["isAcceptingApplications"]),
 
     // Admin users with special permissions
     adminUsers: defineTable({
@@ -179,6 +182,14 @@ export default defineSchema({
     artistApplications: defineTable({
         userId: v.id("users"),
         showId: v.id("shows"),
+
+        // Applicant snapshot (prefilled from profile but editable per application)
+        firstName: v.optional(v.string()),
+        lastName: v.optional(v.string()),
+        email: v.optional(v.string()),
+        location: v.optional(v.string()),
+        artistAlias: v.optional(v.string()),
+        hasParticipatedBefore: v.optional(v.boolean()),
 
         // Application content
         artistStatement: v.string(),
@@ -222,6 +233,13 @@ export default defineSchema({
     vendorApplications: defineTable({
         userId: v.id("users"),
         showId: v.id("shows"),
+
+        // Applicant contact snapshot
+        firstName: v.optional(v.string()),
+        lastName: v.optional(v.string()),
+        email: v.optional(v.string()),
+        location: v.optional(v.string()),
+        hasParticipatedBefore: v.optional(v.boolean()),
 
         // Business information
         businessName: v.string(),
@@ -430,4 +448,27 @@ export default defineSchema({
         .index("by_email_city", ["email", "cityId"])
         .index("by_notified", ["notified"])
         .index("by_submitted_at", ["submittedAt"]),
+
+    // Integration settings and secrets (admin-managed)
+    integrationSettings: defineTable({
+        key: v.string(), // e.g., "eventbrite.token", "eventbrite.organizationId"
+        value: v.string(), // stored securely (never returned to clients)
+        createdAt: v.number(),
+        updatedAt: v.number(),
+        updatedBy: v.id("users"),
+    })
+        .index("by_key", ["key"]),
+
+
+    // Witty banter message pools for error screens
+    wittyMessages: defineTable({
+        errorType: v.string(), // e.g., "global", "not_found", "server_error"
+        message: v.string(),
+        isActive: v.boolean(),
+        createdAt: v.number(),
+        createdBy: v.id("users"),
+    })
+        .index("by_type", ["errorType"])
+        .index("by_active", ["isActive"]),
+
 });

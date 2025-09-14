@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 
@@ -250,11 +251,14 @@ export default function FileUpload({
         <div className="uploaded-files-list">
           {uploadedFiles.map((uploadedFile, index) => (
             <div key={index} className="uploaded-file-item">
-              <div className="file-preview">
-                <img
+              <div className="file-preview relative">
+                <Image
                   src={uploadedFile.preview}
                   alt={`Preview ${index + 1}`}
-                  className="preview-image"
+                  fill
+                  className="preview-image object-cover"
+                  sizes="150px"
+                  unoptimized
                 />
               </div>
 

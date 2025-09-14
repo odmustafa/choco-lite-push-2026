@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+
 
 // Create a new show
 export const createShow = mutation({
@@ -9,6 +11,7 @@ export const createShow = mutation({
     title: v.string(),
     description: v.optional(v.string()),
     date: v.number(),
+    endDate: v.optional(v.number()),
     startTime: v.string(),
     endTime: v.string(),
     ticketPrice: v.object({
@@ -20,6 +23,7 @@ export const createShow = mutation({
     earlyBirdEndDate: v.optional(v.number()),
     regularSaleStartDate: v.number(),
     regularSaleEndDate: v.number(),
+    isAcceptingApplications: v.optional(v.boolean()),
     maxAttendees: v.optional(v.number()),
     eventbriteEventId: v.optional(v.string()),
     eventbriteUrl: v.optional(v.string()),
@@ -43,6 +47,7 @@ export const createShow = mutation({
       title: args.title,
       description: args.description,
       date: args.date,
+      endDate: args.endDate,
       startTime: args.startTime,
       endTime: args.endTime,
       ticketPrice: args.ticketPrice,
@@ -50,6 +55,7 @@ export const createShow = mutation({
       earlyBirdEndDate: args.earlyBirdEndDate,
       regularSaleStartDate: args.regularSaleStartDate,
       regularSaleEndDate: args.regularSaleEndDate,
+      isAcceptingApplications: args.isAcceptingApplications,
       maxAttendees: args.maxAttendees,
       status: "coming_soon",
       eventbriteEventId: args.eventbriteEventId,
@@ -276,5 +282,75 @@ export const getShowByEventbriteId = query({
         q.eq("eventbriteEventId", args.eventbriteEventId)
       )
       .unique();
+  },
+});
+
+// Get shows currently accepting applications, with city and venue details
+export const getShowsAcceptingApplicationsWithDetails = query({
+  args: {},
+  handler: async (ctx) => {
+    const shows = await ctx.db
+      .query("shows")
+      .withIndex("by_accepting_applications", (q) => q.eq("isAcceptingApplications", true))
+      .collect();
+
+    // Sort by date ascending
+    const sorted = shows.sort((a, b) => a.date - b.date);
+
+    // Attach city and venue
+    const withDetails = await Promise.all(
+      sorted.map(async (show) => {
+        const city = await ctx.db.get(show.cityId);
+        const venue = await ctx.db.get(show.venueId);
+        return { ...show, city, venue };
+      })
+    );
+
+    return withDetails;
+  },
+});
+
+
+// Get approved artists and vendors for a show (for "Featuring" section)
+export const getApprovedParticipantsForShow = query({
+  args: { showId: v.id("shows") },
+  handler: async (ctx, args) => {
+    const artistApps = await ctx.db
+      .query("artistApplications")
+      .withIndex("by_show", (q) => q.eq("showId", args.showId))
+      .collect();
+    const vendorApps = await ctx.db
+      .query("vendorApplications")
+      .withIndex("by_show", (q) => q.eq("showId", args.showId))
+      .collect();
+
+    const approvedArtists = artistApps.filter((a) => a.status === "approved");
+    const approvedVendors = vendorApps.filter((v) => v.status === "approved");
+
+    // Attach basic user info for display and link
+    const enrich = async (
+      items: (Doc<"artistApplications"> | Doc<"vendorApplications">)[]
+    ) =>
+      Promise.all(
+        items.map(async (item: Doc<"artistApplications"> | Doc<"vendorApplications">) => {
+          const user = await ctx.db.get(item.userId);
+          const artistAlias = (item as Doc<"artistApplications">).artistAlias as
+            | string
+            | undefined;
+          const base = item as unknown as { firstName?: string; lastName?: string };
+          return {
+            applicationId: item._id,
+            userId: item.userId,
+            firstName: base.firstName ?? user?.firstName ?? '',
+            lastName: base.lastName ?? user?.lastName ?? '',
+            alias: artistAlias,
+          };
+        })
+      );
+
+    return {
+      artists: await enrich(approvedArtists),
+      vendors: await enrich(approvedVendors),
+    };
   },
 });

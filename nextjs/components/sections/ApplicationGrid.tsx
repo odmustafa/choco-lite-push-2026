@@ -30,7 +30,7 @@ function CityApplicationCard({ cityName, state, showsPerYear }: CityApplicationC
       </div>
       <div className="city-card__actions">
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/submit-art" className="btn btn-primary">
+          <Link href="/artist-application" className="btn btn-primary">
             Apply as Artist
           </Link>
           <Link href="/vendor-application" className="btn btn-secondary">

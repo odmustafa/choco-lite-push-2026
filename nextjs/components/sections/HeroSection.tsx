@@ -36,11 +36,6 @@ export default function HeroSection() {
               Dallas Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.
             </a>
           </div>
-          <div className="cta-secondary">
-            <a href="#subscribe" aria-label="Join the Insider List">
-              Join the Insider List — early‑bird drops + lineup first.
-            </a>
-          </div>
         </div>
       </div>
     </section>

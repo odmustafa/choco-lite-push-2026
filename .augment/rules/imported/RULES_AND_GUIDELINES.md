@@ -29,28 +29,28 @@ description: "Rules and guidelines for the Chocolate & Art Show website developm
 - **SCREEN READERS**: Test with screen reader compatibility
 
 ### 4. Technology Stack Constraints
-- **NEXT.JS**: Use Next.js 14+ with App Router (not Pages Router)
+- **NEXT.JS**: Use Next.js 14+ with App Router (NOT Pages Router)
 - **CONVEX**: Use Convex for all database operations and real-time features
 - **CLERK**: Use Clerk for all authentication and user management
 - **VERCEL**: Optimize for Vercel deployment
-- **CSS**: Preserve existing CSS, migrate gradually to CSS Modules if needed
+- **TAILWIND CSS**: Use Tailwind CSS for styling
 
 ## Development Guidelines
 
 ### Code Organization
-- Keep Next.js files in separate `nextjs/` directory during conversion
+- Files for this Next.js website will be housed in the `nextjs/` directory
 - Maintain clear separation between components, pages, and utilities
-- Use TypeScript for new code (gradually migrate existing JavaScript)
+- Use TypeScript (we are no longer using JavaScript (.js) for this Next.js website, .tsx all the way!)
 - Follow Next.js file-based routing conventions
 
 ### Component Development
-- Convert existing partials to React components with same functionality
 - Maintain component reusability and single responsibility principle
 - Use proper prop types and default values
 - Implement error boundaries for robust error handling
 
 ### Performance Requirements
 - Optimize images using Next.js Image component
+- Use proper <Link>
 - Implement proper loading states and skeleton screens
 - Use React.memo() for expensive components
 - Minimize bundle size and implement code splitting

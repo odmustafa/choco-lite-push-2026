@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import FileUpload from './FileUpload';
+import Image from 'next/image';
 
 interface ApplicationPhotoUploadProps {
   artistApplicationId: Id<'artistApplications'>;
@@ -124,11 +125,14 @@ export default function ApplicationPhotoUpload({
 
       {existingPhoto ? (
         <div className="existing-photo-container">
-          <div className="existing-photo-preview">
-            <img
+          <div className="existing-photo-preview relative h-48">
+            <Image
               src={existingPhoto.filePath}
               alt={`Artwork photo ${uploadOrder}`}
-              className="w-full h-48 object-cover rounded-lg"
+              fill
+              sizes="(max-width: 768px) 100vw, 600px"
+              className="object-cover rounded-lg"
+              unoptimized
             />
             <div className="photo-overlay">
               <button

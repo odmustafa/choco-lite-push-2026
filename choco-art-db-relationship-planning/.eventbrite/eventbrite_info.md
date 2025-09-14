@@ -10,6 +10,7 @@ eventbrite account {
 }
 Eventbrite API Key {
     Name: Chocolate and Art Show
+    Organization ID: 35202746280
     API key:3BABJHZPIXD37QJ5KM
     Client secret: R5ZBBZ2CTK2QS645ZYAXDFROV4DT5NOC4NZJFRSX4UJUWJ53QP
     Private token: XI3ORIIH2YHKD2NKT3J6
@@ -18,6 +19,3 @@ Eventbrite API Key {
 
 
 https://www.eventbrite.com/oauth/authorize?response_type=token&client_id=3BABJHZPIXD37QJ5KM&redirect_uri=YOUR_REDIRECT_URI
-
-
-

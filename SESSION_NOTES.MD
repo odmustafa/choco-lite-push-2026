@@ -1,13 +1,15 @@
 # Deployment Fix Session - [20250911]
 
 ## ✅ Issues Resolved
+
 - Fixed Vercel deployment errors (MIDDLEWARE_INVOCATION_FAILED)
 - Resolved TypeScript/ESLint compilation errors
 - Corrected authentication setup (Clerk vs Convex Auth confusion)
 - Fixed Convex API mutation calls and imports
-- Successfully deployed to: https://choco-art-next-h5cbpyk5h-omnet.vercel.app
+- Successfully deployed to: <https://choco-art-next-h5cbpyk5h-omnet.vercel.app>
 
 ## 🔧 Key Technical Changes
+
 - Fixed middleware.ts: Changed to async clerkMiddleware
 - Fixed ApplicationPhotoUpload.tsx: Removed non-null assertions, added proper type checking
 - Fixed badgeSystem.ts: Resolved query reassignment issues, fixed API imports
@@ -15,19 +17,21 @@
 - Fixed vendorApplications.ts: Changed from runAction to runMutation calls
 
 ## 🌐 Environment & Deployment
+
 - All Clerk environment variables configured in Vercel
 - Convex integration working correctly
 - Authentication: Using @clerk/nextjs with ConvexProviderWithClerk
 - Build: Next.js 15.5.3 with Turbopack, successful compilation
 
 ## 📋 Current Status
+
 - Local build: ✅ Passing
 - Vercel deployment: ✅ Live
 - Authentication: ✅ Working
 - Database: ✅ Convex connected
 
-
 ## Commit Your Changes
+
 ```bash
 git add .
 git commit -m "fix: resolve deployment issues and TypeScript errors
@@ -44,4 +48,5 @@ git push origin features/nextjs-conversion
 ```
 
 ## 🚀 Next Steps
+
 - [Add any planned next steps here]

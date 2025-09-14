@@ -6,6 +6,14 @@ export const submitArtistApplication = mutation({
   args: {
     userId: v.id("users"),
     showId: v.id("shows"),
+    // General info (snapshot)
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    email: v.optional(v.string()),
+    location: v.optional(v.string()),
+    artistAlias: v.optional(v.string()),
+    hasParticipatedBefore: v.optional(v.boolean()),
+    // Application content
     artistStatement: v.string(),
     medium: v.string(),
     experienceLevel: v.union(
@@ -45,6 +53,14 @@ export const submitArtistApplication = mutation({
     return await ctx.db.insert("artistApplications", {
       userId: args.userId,
       showId: args.showId,
+      // snapshot fields
+      firstName: args.firstName,
+      lastName: args.lastName,
+      email: args.email,
+      location: args.location,
+      artistAlias: args.artistAlias,
+      hasParticipatedBefore: args.hasParticipatedBefore,
+      // content
       artistStatement: args.artistStatement,
       medium: args.medium,
       experienceLevel: args.experienceLevel,
@@ -226,6 +242,49 @@ export const updateApplicationStatus = mutation({
         }
       }
     }
+  },
+});
+
+// Allow user to update their own application while it's not finalized
+export const updateArtistApplication = mutation({
+  args: {
+    applicationId: v.id("artistApplications"),
+    userId: v.id("users"),
+    artistStatement: v.optional(v.string()),
+    medium: v.optional(v.string()),
+    experienceLevel: v.optional(
+      v.union(
+        v.literal("beginner"),
+        v.literal("intermediate"),
+        v.literal("advanced"),
+        v.literal("professional")
+      )
+    ),
+    specialRequirements: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const { applicationId, userId, ...updates } = args;
+    const application = await ctx.db.get(applicationId);
+    if (!application) throw new Error("Application not found");
+
+    // Authorization: user must own the application
+    if (application.userId !== userId) {
+      throw new Error("You can only edit your own application");
+    }
+
+    // Only editable while pending or under review
+    if (!(application.status === "pending" || application.status === "under_review")) {
+      throw new Error("This application can no longer be edited");
+    }
+
+    // Filter undefined values
+    const filtered = Object.fromEntries(
+      Object.entries(updates).filter(([, v]) => v !== undefined)
+    );
+
+    await ctx.db.patch(applicationId, {
+      ...filtered,
+    });
   },
 });
 

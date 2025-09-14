@@ -1,8 +1,9 @@
-Great question! Here are several strategies to preserve the context we've built up during this session:
+# Great question! Here are several strategies to preserve the context we've built up during this session
 
 ## 1. **Immediate Actions (Do This Now)**
 
 ### Create a Session Summary Document
+
 Create a `SESSION_NOTES.md` file in your project root with:
 
 ```markdown
@@ -39,6 +40,7 @@ Create a `SESSION_NOTES.md` file in your project root with:
 ```
 
 ### Commit Your Changes
+
 ```bash
 git add .
 git commit -m "fix: resolve deployment issues and TypeScript errors
@@ -57,19 +59,24 @@ git push origin features/nextjs-conversion
 ## 2. **Context Preservation Strategies**
 
 ### A. Use Git Effectively
+
 - **Descriptive commit messages** with context about what was fixed and why
 - **Branch naming** that reflects the work (`features/nextjs-conversion`)
 - **PR descriptions** that explain the full context when merging
 
 ### B. Maintain a Project Journal
+
 Keep a running `DEVELOPMENT_LOG.md` with:
+
 - Daily progress notes
 - Issues encountered and solutions
 - Architecture decisions
 - Environment setup instructions
 
 ### C. Document Your Environment
+
 Create a `SETUP.md` with:
+
 - Required environment variables
 - Development setup steps
 - Deployment process
@@ -78,9 +85,10 @@ Create a `SETUP.md` with:
 ## 3. **For Future AI Assistant Sessions**
 
 ### Quick Context Sharing
+
 When starting a new session, provide:
 
-```
+```txt
 I'm working on a Next.js 15 Chocolate & Art Show website with:
 - Tech stack: Next.js 15 + Turbopack, Tailwind CSS, Convex (database), Clerk (auth), Vercel (deploy)
 - Current status: Successfully deployed to https://choco-art-next-h5cbpyk5h-omnet.vercel.app
@@ -92,7 +100,9 @@ Please check the SESSION_NOTES.md and recent git commits for full context.
 ```
 
 ### Use the Memory Feature
+
 The AI assistant has a memory feature - key information from this session has been stored:
+
 - Current authentication setup (Clerk + ConvexProviderWithClerk)
 - Successful deployment resolution
 - Common patterns for fixing TypeScript/Convex issues
@@ -100,17 +110,21 @@ The AI assistant has a memory feature - key information from this session has be
 ## 4. **Automated Context Preservation**
 
 ### Git Hooks
+
 Consider setting up git hooks to automatically:
+
 - Run tests before commits
 - Generate deployment summaries
 - Update documentation
 
 ### Documentation as Code
+
 Keep technical decisions in code comments and README files that travel with the codebase.
 
 ## 5. **Immediate Next Session Workflow**
 
 When you return:
+
 1. **Pull latest changes**: `git pull origin features/nextjs-conversion`
 2. **Check deployment status**: Visit the Vercel URL
 3. **Review SESSION_NOTES.md**: Understand what was accomplished

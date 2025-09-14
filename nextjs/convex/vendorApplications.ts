@@ -7,6 +7,13 @@ export const submitVendorApplication = mutation({
   args: {
     userId: v.id("users"),
     showId: v.id("shows"),
+    // General contact info (snapshot)
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    email: v.optional(v.string()),
+    location: v.optional(v.string()),
+    hasParticipatedBefore: v.optional(v.boolean()),
+    // Business information
     businessName: v.string(),
     productDescription: v.string(),
     boothSizeNeeded: v.union(
@@ -47,6 +54,13 @@ export const submitVendorApplication = mutation({
     return await ctx.db.insert("vendorApplications", {
       userId: args.userId,
       showId: args.showId,
+      // snapshot fields
+      firstName: args.firstName,
+      lastName: args.lastName,
+      email: args.email,
+      location: args.location,
+      hasParticipatedBefore: args.hasParticipatedBefore,
+      // business
       businessName: args.businessName,
       productDescription: args.productDescription,
       boothSizeNeeded: args.boothSizeNeeded,

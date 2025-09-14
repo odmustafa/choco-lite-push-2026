@@ -74,7 +74,7 @@ export default function UserDashboard() {
                                 </div>
                             </div>
                             <div className="city-card__actions">
-                                <Link href="/my-submissions" className="btn btn-primary">
+                                <Link href="/my-applications" className="btn btn-primary">
                                     View Applications
                                 </Link>
                             </div>
@@ -122,7 +122,7 @@ export default function UserDashboard() {
                         <h2 className="text-2xl font-bold text-white mb-6">Quick Actions</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <Link
-                                href="/submit-art"
+                                href="/artist-application"
                                 className="bg-gray-900 border-2 border-pink-500 rounded-lg p-6 hover:bg-gray-800 transition-all duration-300 group"
                             >
                                 <div className="flex items-center mb-4">

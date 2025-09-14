@@ -8,7 +8,7 @@ import { useRoleAccess } from '@/hooks/useRoleAccess';
 import { BadgeStats, BadgeLeaderboard } from '@/components/badges/BadgeDisplay';
 
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'notifications'>('overview');
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'notifications' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -22,6 +22,12 @@ export default function AdminDashboard() {
     const allCities = useQuery(api.cities.getAll);
     const notificationSignups = useQuery(api.applicationNotifications.getAll);
     const notificationStats = useQuery(api.applicationNotifications.getCountByCity);
+
+    // Integrations
+    const integrationStatus = useQuery(api.integrations.getEventbriteStatus, {});
+    const setEventbriteSettings = useMutation(api.integrations.setEventbriteSettings);
+    const [ebToken, setEbToken] = useState('');
+    const [ebOrgId, setEbOrgId] = useState('');
 
     // Mutations for updating application status
     const updateArtistStatus = useMutation(api.artistApplications.updateApplicationStatus);
@@ -178,7 +184,8 @@ export default function AdminDashboard() {
                                 { key: 'users', label: 'Users' },
                                 { key: 'badges', label: 'Badges' },
                                 { key: 'cities', label: 'Manage Cities' },
-                                { key: 'notifications', label: 'Notification Signups' }
+                                { key: 'notifications', label: 'Notification Signups' },
+                                { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
@@ -565,6 +572,70 @@ export default function AdminDashboard() {
                                             </tbody>
                                         </table>
                                     </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {selectedTab === 'settings' && (
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-6">Settings</h2>
+                                <div className="bg-gray-800 rounded-lg p-6 max-w-2xl">
+                                    <h3 className="text-white font-medium mb-2">Eventbrite Integration</h3>
+                                    <p className="text-gray-400 text-sm mb-4">Configure your Eventbrite Personal OAuth token for server-side syncing. The token is stored securely and never sent back to clients.</p>
+
+                                    <div className="mb-4">
+                                        <span className="text-sm text-gray-300">Status: </span>
+                                        <span className={`text-sm font-medium ${integrationStatus?.configured ? 'text-green-400' : 'text-red-400'}`}>
+                                            {integrationStatus?.configured ? 'Configured' : 'Not Configured'}
+                                        </span>
+                                        {integrationStatus?.updatedAt && (
+                                            <span className="text-xs text-gray-400 ml-2">(updated {new Date(integrationStatus.updatedAt).toLocaleString()})</span>
+                                        )}
+                                    </div>
+
+                                    <form
+                                        onSubmit={async (e) => {
+                                            e.preventDefault();
+                                            try {
+                                                await setEventbriteSettings({ token: ebToken, organizationId: ebOrgId || undefined });
+                                                setEbToken('');
+                                                setEbOrgId('');
+                                                alert('Eventbrite settings saved');
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('Failed to save settings');
+                                            }
+                                        }}
+                                        className="space-y-4"
+                                    >
+                                        <div>
+                                            <label className="block text-sm text-gray-300 mb-1">Personal OAuth Token</label>
+                                            <input
+                                                type="password"
+                                                className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white"
+                                                placeholder="EB Personal OAuth token"
+                                                value={ebToken}
+                                                onChange={(e) => setEbToken(e.target.value)}
+                                                required
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm text-gray-300 mb-1">Organization ID (optional)</label>
+                                            <input
+                                                type="text"
+                                                className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white"
+                                                placeholder="e.g. 1234567890"
+                                                value={ebOrgId}
+                                                onChange={(e) => setEbOrgId(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <button type="submit" className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-medium">Save</button>
+                                            {integrationStatus?.configured && (
+                                                <span className="text-xs text-gray-400">A token is already configured; saving will replace it.</span>
+                                            )}
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
                         )}

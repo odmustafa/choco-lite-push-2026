@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { useUser } from '@clerk/nextjs';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import ApplicationPhotoUpload from '@/components/upload/ApplicationPhotoUpload';
+import Link from 'next/link';
+
 
 interface ArtistApplicationFormProps {
     showId?: Id<"shows">;
@@ -24,15 +26,28 @@ export default function ArtistApplicationForm({
         user?.id ? { clerkId: user.id } : "skip"
     );
 
-    // Get available shows if no showId provided
-    const shows = useQuery(api.shows.getAllShows, {});
-    const currentShow = shows?.page?.find(show => show.status === "early_bird" || show.status === "regular_sale") || shows?.page?.[0];
+    // Get shows accepting applications
+    const acceptingShows = useQuery(api.shows.getShowsAcceptingApplicationsWithDetails, {});
+
+    // User badges to prefill previous participation
+    const userBadges = useQuery(api.userBadges.getUserBadges, convexUser?._id ? { userId: convexUser._id } : "skip");
+
+    const [selectedShowId, setSelectedShowId] = useState<Id<'shows'> | undefined>(showId);
 
     const [formData, setFormData] = useState({
+        // General info
+        firstName: '',
+        lastName: '',
+        email: '',
+        location: '',
+        artistAlias: '',
+        hasParticipatedBefore: false,
+        // Application content
         artistStatement: '',
         medium: '',
         experienceLevel: 'intermediate' as 'beginner' | 'intermediate' | 'advanced' | 'professional',
         specialRequirements: '',
+        // Optional extras kept for future use
         portfolioUrl: '',
         instagramHandle: '',
         artworkTitle: '',
@@ -40,6 +55,37 @@ export default function ArtistApplicationForm({
         dimensions: '',
         priceRange: '',
     });
+
+    // Prefill general info from Clerk/Convex profile and badges
+    useEffect(() => {
+        if (user && convexUser && !formData.firstName && !formData.lastName) {
+            setFormData(prev => ({
+                ...prev,
+                firstName: convexUser.firstName || user.firstName || '',
+                lastName: convexUser.lastName || user.lastName || '',
+                email: convexUser.email || user.emailAddresses?.[0]?.emailAddress || '',
+                location: convexUser.location || '',
+            }));
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user, convexUser]);
+
+    useEffect(() => {
+        if (userBadges && userBadges.length > 0) {
+            const hasArtistBadge = userBadges.some(b => b.badgeType === 'artist');
+            if (hasArtistBadge) {
+                setFormData(prev => ({ ...prev, hasParticipatedBefore: true }));
+            }
+        }
+    }, [userBadges]);
+
+    // Default show selection
+    useEffect(() => {
+        if (!selectedShowId && acceptingShows && acceptingShows.length > 0) {
+            setSelectedShowId(acceptingShows[0]._id as Id<'shows'>);
+        }
+    }, [acceptingShows, selectedShowId]);
+
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -63,7 +109,7 @@ export default function ArtistApplicationForm({
             return;
         }
 
-        const targetShowId = showId || currentShow?._id;
+        const targetShowId = selectedShowId || showId;
         if (!targetShowId) {
             setErrorMessage('No show available for applications.');
             setSubmitStatus('error');
@@ -78,6 +124,14 @@ export default function ArtistApplicationForm({
             const applicationId = await submitApplication({
                 userId: convexUser._id,
                 showId: targetShowId,
+                // general info
+                firstName: formData.firstName || undefined,
+                lastName: formData.lastName || undefined,
+                email: formData.email || undefined,
+                location: formData.location || undefined,
+                artistAlias: formData.artistAlias || undefined,
+                hasParticipatedBefore: formData.hasParticipatedBefore || undefined,
+                // content
                 artistStatement: formData.artistStatement,
                 medium: formData.medium,
                 experienceLevel: formData.experienceLevel,
@@ -87,8 +141,9 @@ export default function ArtistApplicationForm({
             setSubmittedApplicationId(applicationId);
             setSubmitStatus('success');
 
-            // Reset form
-            setFormData({
+            // Reset form (keep general info)
+            setFormData(prev => ({
+                ...prev,
                 artistStatement: '',
                 medium: '',
                 experienceLevel: 'intermediate',
@@ -99,7 +154,7 @@ export default function ArtistApplicationForm({
                 artworkDescription: '',
                 dimensions: '',
                 priceRange: '',
-            });
+            }));
 
         } catch (error) {
             console.error('Artist application submission error:', error);
@@ -168,12 +223,12 @@ export default function ArtistApplicationForm({
                         >
                             Submit Another Application
                         </button>
-                        <a
-                            href="/my-submissions"
+                        <Link
+                            href="/my-applications"
                             className="inline-flex items-center px-6 py-3 border-2 border-gray-600 text-gray-300 hover:text-white hover:border-gray-500 rounded-lg transition-all duration-300"
                         >
-                            View My Submissions
-                        </a>
+                            View My Applications
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -183,16 +238,110 @@ export default function ArtistApplicationForm({
     return (
         <div className={`artist-application-form ${className}`}>
             <form onSubmit={handleSubmit} className="space-y-8">
-                {/* Show Information */}
-                {currentShow && (
-                    <div className="bg-gray-800 border border-gray-600 rounded-lg p-6">
-                        <h3 className="text-lg font-bold text-white mb-2">Applying for:</h3>
-                        <p className="text-pink-400 font-medium">{currentShow.title}</p>
-                        <p className="text-gray-300 text-sm">
-                            {new Date(currentShow.date).toLocaleDateString()}
-                        </p>
+                {/* Show Selection */}
+                <div className="bg-gray-800 border border-gray-600 rounded-lg p-6">
+                    <h3 className="text-lg font-bold text-white mb-4">Select Show</h3>
+                    <p className="text-gray-300 text-sm mb-3">Choose which show you are applying for.</p>
+                    <select
+                        value={selectedShowId || ''}
+                        onChange={(e) => setSelectedShowId(e.target.value as Id<'shows'>)}
+                        required
+                        className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                    >
+                        <option value="" disabled>
+                            {acceptingShows && acceptingShows.length > 0 ? 'Select a show...' : 'No shows currently accepting applications'}
+                        </option>
+                        {acceptingShows?.map((s) => {
+                            const start = new Date(s.date);
+                            const end = s.endDate ? new Date(s.endDate) : undefined;
+                            const monthName = start.toLocaleString('default', { month: 'long' });
+                            const dayPart = end && end.getMonth() === start.getMonth()
+                                ? `${start.getDate()}-${end.getDate()}`
+                                : `${start.getDate()}${end ? '-' + end.getDate() : ''}`;
+                            const year = start.getFullYear();
+                            const label = `${s.city?.name ?? ''} - ${monthName} ${dayPart}, ${year} @ ${s.venue?.name ?? ''}`;
+                            return (
+                                <option key={s._id} value={s._id as unknown as string}>
+                                    {label}
+                                </option>
+                            );
+                        })}
+                    </select>
+                </div>
+
+                {/* General Information */}
+                <div className="bg-gray-800 border border-gray-600 rounded-lg p-6">
+                    <h3 className="text-xl font-bold text-white mb-4">General Information</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label htmlFor="firstName" className="block text-gray-300 font-medium mb-2">First Name *</label>
+                            <input
+                                id="firstName"
+                                name="firstName"
+                                value={formData.firstName}
+                                onChange={handleChange}
+                                required
+                                className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="lastName" className="block text-gray-300 font-medium mb-2">Last Name *</label>
+                            <input
+                                id="lastName"
+                                name="lastName"
+                                value={formData.lastName}
+                                onChange={handleChange}
+                                required
+                                className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="email" className="block text-gray-300 font-medium mb-2">Email *</label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                required
+                                className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="location" className="block text-gray-300 font-medium mb-2">Location (City, State)</label>
+                            <input
+                                id="location"
+                                name="location"
+                                value={formData.location}
+                                onChange={handleChange}
+                                placeholder="e.g., Dallas, TX"
+                                className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                            />
+                        </div>
+                        <div className="md:col-span-2">
+                            <label htmlFor="artistAlias" className="block text-gray-300 font-medium mb-2">Artist Alias (optional)</label>
+                            <input
+                                id="artistAlias"
+                                name="artistAlias"
+                                value={formData.artistAlias}
+                                onChange={handleChange}
+                                placeholder="Your artist name, if different from your legal name"
+                                className="w-full bg-gray-800 border-2 border-gray-600 text-white rounded-lg p-3 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all duration-300"
+                            />
+                        </div>
+                        <div className="md:col-span-2">
+                            <label className="inline-flex items-center gap-3 text-gray-300">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.hasParticipatedBefore}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, hasParticipatedBefore: e.target.checked }))}
+                                    className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-pink-500 focus:ring-pink-500"
+                                />
+                                <span>I have participated in a previous Chocolate & Art Show</span>
+                            </label>
+                        </div>
                     </div>
-                )}
+                </div>
 
                 {/* Artist Statement */}
                 <div>

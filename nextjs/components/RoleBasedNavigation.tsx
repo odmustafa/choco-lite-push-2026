@@ -39,8 +39,8 @@ export default function RoleBasedNavigation() {
             </RoleGate>
 
             <RoleGate requiredPermission={PERMISSIONS.VIEW_OWN_SUBMISSIONS}>
-              <Link href="/my-submissions" className="text-white hover:text-pink-500 transition-colors">
-                My Submissions
+              <Link href="/my-applications" className="text-white hover:text-pink-500 transition-colors">
+                My Applications
               </Link>
             </RoleGate>
 

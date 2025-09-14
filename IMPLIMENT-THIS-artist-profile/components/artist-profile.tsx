@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { ChevronLeft, ChevronRight, MapPin, ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -121,10 +122,13 @@ export function ArtistProfile({ artist }: ArtistProfileProps) {
 
         {/* Image container */}
         <div className="relative w-full h-full">
-          <img
+          <Image
             src={artist.artworkImages[currentImageIndex] || "/placeholder.svg"}
             alt={`Artwork by ${artist.name}`}
-            className="w-full h-full object-cover"
+            fill
+            className="object-cover"
+            priority
+            unoptimized
           />
 
           {/* Navigation arrows */}

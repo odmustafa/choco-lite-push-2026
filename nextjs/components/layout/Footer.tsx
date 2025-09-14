@@ -163,10 +163,10 @@ export default function Footer() {
           <div className="footer-section">
             <h3>Quick Links</h3>
             <nav className="footer-nav" aria-label="Footer navigation">
-              <Link href="/events/dallas-tx-2025-09-18-19">Buy Tickets</Link>
-              <Link href="/apply">Meet Artists</Link>
-              <Link href="/shows">Event Schedule</Link>
-              <Link href="/#gallery">Photo Gallery</Link>
+              <Link href="/shows">Buy Tickets</Link>
+              <Link href="/faq">FAQ</Link>
+              <Link href="/gallery">Gallery</Link>
+              <Link href="/contact">Contact Us</Link>
             </nav>
           </div>
 
@@ -174,17 +174,9 @@ export default function Footer() {
           <div className="footer-section">
             <h3>Get Involved</h3>
             <nav className="footer-nav" aria-label="Get involved navigation">
-              <Link
-                href="mailto:info@chocolateandartshow.com?subject=Artist%20Submission%20—%20Dallas/September&body=Links%20+%20portfolio%20+%20dimensions"
-              >
-                Apply as Artist
-              </Link>
-              <Link
-                href="mailto:info@chocolateandartshow.com?subject=Vendor%20Application%20—%20Dallas/September&body=Line%20sheet%20+%20power%20needs"
-              >
-                Apply as Vendor
-              </Link>
-              <Link href="/contact">Contact Us</Link>
+              <Link href="/artist-application">Apply as Artist</Link>
+              <Link href="/vendor-application">Apply as Vendor</Link>
+              <Link href="/exhibitors">Meet our Exhibitors</Link>
             </nav>
           </div>
 
@@ -234,9 +226,10 @@ export default function Footer() {
                 rel="noopener" aria-label="Eventbrite">
                 <Image src="/images/brand/ico/eventbrite-white.svg" alt="Eventbrite" width={24} height={24} />
               </a>
-              <a href="mailto:info@chocolateandartshow.com" aria-label="Email">
-                <Image src="/images/brand/ico/mail-white.svg" alt="Email" width={24} height={24} />
-              </a>
+              <Link href="/contact" aria-label="Email">
+              <Image src="/images/brand/ico/mail-white.svg" alt="Email" width={24} height={24} />
+              </Link>
+
             </nav>
 
             {/* Celebrate button */}

@@ -1,7 +1,5 @@
 import {
   HeroSection,
-  AboutSection,
-  CtaBar,
   GallerySection
 } from "@/components/sections";
 
@@ -16,10 +14,10 @@ export default function Home() {
       {/* <RgbWall /> */}
 
       {/* About Section */}
-      <AboutSection />
+      {/* <AboutSection /> */}
 
       {/* CTA Bar Component */}
-      <CtaBar />
+      {/* <CtaBar /> */}
 
       {/* Gallery Section */}
       <GallerySection />
