@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { fetchQuery } from 'convex/nextjs';
+import { api } from '@/convex/_generated/api';
+import ShowDetailsClient from './ShowDetailsClient';
 
 export const revalidate = 3600; // ISR: 1 hour
 
@@ -8,11 +11,13 @@ function toTitleCase(s: string) {
 }
 
 export async function generateMetadata({ params }: { params: { year: string; city: string; dateSlug: string } }): Promise<Metadata> {
-  const cityTitle = toTitleCase(params.city);
-  const dateTitle = toTitleCase(params.dateSlug);
-  const title = `${cityTitle} — ${dateTitle} — Chocolate & Art Show`;
-  const url = `https://chocolateandartshow.com/shows/${params.year}/${params.city}/${params.dateSlug}`;
-  const description = `Details for the Chocolate & Art Show in ${cityTitle} (${dateTitle}). Tickets, venue, lineup and more.`;
+  const { year, city, dateSlug } = params;
+  const show = await fetchQuery(api.shows.getShowBySlug, { year: Number(year), city, dateSlug });
+  const cityTitle = toTitleCase(city);
+  const dateTitle = toTitleCase(dateSlug);
+  const title = show?.title ? `${show.title} — ${cityTitle}` : `${cityTitle} — ${dateTitle} — Chocolate & Art Show`;
+  const url = `https://chocolateandartshow.com/shows/${year}/${city}/${dateSlug}`;
+  const description = show?.description ?? `Details for the Chocolate & Art Show in ${cityTitle} (${dateTitle}). Tickets, venue, lineup and more.`;
   return {
     title,
     description,
@@ -32,8 +37,35 @@ export async function generateMetadata({ params }: { params: { year: string; cit
   };
 }
 
-export default function ShowPage({ params }: { params: { year: string; city: string; dateSlug: string } }) {
+export async function generateStaticParams() {
+  const slugs = await fetchQuery(api.shows.listShowSlugs, {});
+  return slugs.map((s: { year: number; city: string; dateSlug: string }) => ({
+    year: String(s.year),
+    city: s.city,
+    dateSlug: s.dateSlug,
+  }));
+}
+
+export default async function ShowPage({ params }: { params: { year: string; city: string; dateSlug: string } }) {
   const { year, city, dateSlug } = params;
+  const show = await fetchQuery(api.shows.getShowBySlug, { year: Number(year), city, dateSlug });
+  const venue = show ? await fetchQuery(api.venues.getVenueById, { venueId: show.venueId }) : null;
+  const jsonLd = show ? {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: show.title,
+    startDate: new Date(show.date).toISOString(),
+    endDate: show.endDate ? new Date(show.endDate).toISOString() : undefined,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: venue ? {
+      '@type': 'Place',
+      name: venue.name,
+      address: venue.address,
+    } : undefined,
+    url: `https://chocolateandartshow.com/shows/${year}/${city}/${dateSlug}`,
+  } : null;
+
   return (
     <main id="main-content" className="container py-8">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm">
@@ -47,6 +79,9 @@ export default function ShowPage({ params }: { params: { year: string; city: str
           <li>{toTitleCase(dateSlug)}</li>
         </ol>
       </nav>
+      {jsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      )}
       <h1 className="text-3xl font-semibold mb-2">Chocolate & Art Show — {toTitleCase(city)}</h1>
       <p className="text-muted-foreground mb-8">{toTitleCase(dateSlug)} • Full details, venue info, and tickets.</p>
       {/* Client-fetched details (Convex) */}
@@ -54,5 +89,3 @@ export default function ShowPage({ params }: { params: { year: string; city: str
     </main>
   );
 }
-
-import ShowDetailsClient from './ShowDetailsClient';

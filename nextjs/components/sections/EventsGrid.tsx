@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { TicketIcon } from '@heroicons/react/24/outline';
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
 
 export default function EventsGrid() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -87,6 +89,16 @@ export default function EventsGrid() {
     }
   }, [isDetailsModalOpen]);
 
+  // Upcoming shows from Convex (for canonical slug URLs)
+  type ShowSlugInfo = { slugCity?: string; slugYear?: number; slugDate?: string };
+  const shows = useQuery(api.shows.getUpcomingShows, { limit: 10 }) as (ShowSlugInfo[] | undefined);
+  const urlForCity = (slugCity: string) => {
+    const s = shows?.find(x => x.slugCity === slugCity && !!x.slugYear && !!x.slugDate);
+    return s && s.slugYear && s.slugCity && s.slugDate
+      ? `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`
+      : '#';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -152,10 +164,7 @@ export default function EventsGrid() {
             >
               Get Tickets
             </a>
-            <Link
-              href="/shows/2025/dallas/september-18-19"
-              className="btn btn-secondary"
-            >
+            <Link href={urlForCity('dallas')} className="btn btn-secondary">
               DETAILS
             </Link>
           </div>
@@ -195,10 +204,7 @@ export default function EventsGrid() {
             >
               Get Tickets
             </a>
-            <Link
-              href="/shows/2025/houston/october-10-11"
-              className="btn btn-secondary"
-            >
+            <Link href={urlForCity('houston')} className="btn btn-secondary">
               DETAILS
             </Link>
           </div>

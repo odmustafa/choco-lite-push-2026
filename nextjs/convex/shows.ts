@@ -46,7 +46,7 @@ export const createShow = mutation({
     const start = new Date(args.date);
     const end = args.endDate ? new Date(args.endDate) : undefined;
     const monthNames = [
-      'january','february','march','april','may','june','july','august','september','october','november','december'
+      'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'
     ];
     const year = start.getUTCFullYear();
     const month = monthNames[start.getUTCMonth()];
@@ -387,5 +387,18 @@ export const getApprovedParticipantsForShow = query({
       artists: await enrich(approvedArtists),
       vendors: await enrich(approvedVendors),
     };
+  },
+});
+
+
+
+// List all show slugs for static generation
+export const listShowSlugs = query({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("shows").withIndex("by_slug").collect();
+    return docs
+      .filter((s) => s.slugYear && s.slugCity && s.slugDate)
+      .map((s) => ({ year: s.slugYear as number, city: s.slugCity as string, dateSlug: s.slugDate as string }));
   },
 });
