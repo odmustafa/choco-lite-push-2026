@@ -6,9 +6,14 @@ import { useState } from 'react';
 import { Id } from '@/convex/_generated/dataModel';
 import { useRoleAccess } from '@/hooks/useRoleAccess';
 import { BadgeStats, BadgeLeaderboard } from '@/components/badges/BadgeDisplay';
+import DataManagerCitiesForm from '@/components/admin/DataManagerCitiesForm';
+import DataManagerVenues from '@/components/admin/DataManagerVenues';
+import DataManagerShows from '@/components/admin/DataManagerShows';
+import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
+
 
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'notifications' | 'settings'>('overview');
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -28,6 +33,8 @@ export default function AdminDashboard() {
     const setEventbriteSettings = useMutation(api.integrations.setEventbriteSettings);
     const [ebToken, setEbToken] = useState('');
     const [ebOrgId, setEbOrgId] = useState('');
+
+    const updateUserRoleMutation = useMutation(api.users.updateUserRole);
 
     // Mutations for updating application status
     const updateArtistStatus = useMutation(api.artistApplications.updateApplicationStatus);
@@ -183,7 +190,9 @@ export default function AdminDashboard() {
                                 { key: 'contacts', label: 'Contact Messages' },
                                 { key: 'users', label: 'Users' },
                                 { key: 'badges', label: 'Badges' },
-                                { key: 'cities', label: 'Manage Cities' },
+                                { key: 'cities', label: 'Data: Cities' },
+                                { key: 'venues', label: 'Data: Venues' },
+                                { key: 'shows', label: 'Data: Shows' },
                                 { key: 'notifications', label: 'Notification Signups' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
@@ -426,13 +435,19 @@ export default function AdminDashboard() {
                                                         <td className="py-3 text-white">{user.fullName}</td>
                                                         <td className="py-3 text-gray-300">{user.email}</td>
                                                         <td className="py-3">
-                                                            <span className={`px-2 py-1 text-xs rounded-full ${user.role === 'admin' ? 'bg-red-100 text-red-800' :
-                                                                user.role === 'artist' ? 'bg-purple-100 text-purple-800' :
-                                                                    user.role === 'vendor' ? 'bg-blue-100 text-blue-800' :
-                                                                        'bg-gray-100 text-gray-800'
-                                                                }`}>
-                                                                {user.role}
-                                                            </span>
+                                                            <select
+                                                                value={user.role}
+                                                                onChange={(e) => updateUserRoleMutation({ userId: user._id, newRole: e.target.value as 'user' | 'attendee' | 'artist' | 'vendor' | 'crew' | 'staff' | 'admin' })}
+                                                                className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
+                                                            >
+                                                                <option value="user">user</option>
+                                                                <option value="attendee">attendee</option>
+                                                                <option value="artist">artist</option>
+                                                                <option value="vendor">vendor</option>
+                                                                <option value="crew">crew</option>
+                                                                <option value="staff">staff</option>
+                                                                <option value="admin">admin</option>
+                                                            </select>
                                                         </td>
                                                         <td className="py-3 text-gray-300">
                                                             {new Date(user._creationTime).toLocaleDateString()}
@@ -451,11 +466,19 @@ export default function AdminDashboard() {
 
                         {selectedTab === 'badges' && (
                             <div>
+
+
+
                                 <h2 className="text-2xl font-bold text-white mb-6">Badge Management</h2>
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <BadgeStats />
                                     <BadgeLeaderboard limit={15} />
                                 </div>
+
+	                                <div className="mt-6">
+	                                    <BadgesManagerPanel />
+	                                </div>
+
                             </div>
                         )}
 
@@ -465,6 +488,9 @@ export default function AdminDashboard() {
                                 <p className="text-gray-300 mb-6">
                                     Control which cities are currently accepting applications. When enabled, the city will appear on the Apply page.
                                 </p>
+
+
+                                <DataManagerCitiesForm />
 
                                 <div className="bg-gray-800 rounded-lg p-6">
                                     <div className="grid gap-4">
@@ -504,6 +530,21 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
                         )}
+
+
+                            {selectedTab === 'venues' && (
+                                <div>
+                                    <h2 className="text-2xl font-bold text-white mb-6">Manage Venues</h2>
+                                    <DataManagerVenues />
+                                </div>
+                            )}
+
+                            {selectedTab === 'shows' && (
+                                <div>
+                                    <h2 className="text-2xl font-bold text-white mb-6">Manage Shows</h2>
+                                    <DataManagerShows />
+                                </div>
+                            )}
 
                         {selectedTab === 'notifications' && (
                             <div>
