@@ -43,6 +43,63 @@ export const createVenue = mutation({
   },
 });
 
+// Upsert venue in a city by normalized name (case-insensitive) to avoid duplicates.
+export const upsertVenueInCityNormalized = mutation({
+  args: {
+    cityId: v.id("cities"),
+    name: v.string(),
+    address: v.string(),
+    capacity: v.optional(v.number()),
+    contactPerson: v.optional(v.string()),
+    contactEmail: v.optional(v.string()),
+    contactPhone: v.optional(v.string()),
+    notes: v.optional(v.string()),
+    parkingOptions: v.optional(v.array(v.union(
+      v.literal("free"),
+      v.literal("paid"),
+      v.literal("lot"),
+      v.literal("street"),
+      v.literal("valet"),
+      v.literal("rideshare_area")
+    ))),
+  },
+  handler: async (ctx, args) => {
+    const nameLc = args.name.trim().toLowerCase();
+    const existing = (await ctx.db
+      .query("venues")
+      .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
+      .collect()).find(v => v.name.trim().toLowerCase() === nameLc);
+
+    if (existing) {
+      // Patch missing fields if provided
+      const patch: Record<string, unknown> = {};
+      if (args.address && existing.address !== args.address) patch.address = args.address;
+      if (args.capacity && existing.capacity !== args.capacity) patch.capacity = args.capacity;
+      if (args.contactPerson) patch.contactPerson = args.contactPerson;
+      if (args.contactEmail) patch.contactEmail = args.contactEmail;
+      if (args.contactPhone) patch.contactPhone = args.contactPhone;
+      if (args.notes) patch.notes = args.notes;
+      if (args.parkingOptions) patch.parkingOptions = args.parkingOptions;
+      if (Object.keys(patch).length) await ctx.db.patch(existing._id, patch);
+      return existing._id;
+    }
+
+    return await ctx.db.insert("venues", {
+      cityId: args.cityId,
+      name: args.name,
+      address: args.address,
+      capacity: args.capacity,
+      contactPerson: args.contactPerson,
+      contactEmail: args.contactEmail,
+      contactPhone: args.contactPhone,
+      notes: args.notes,
+      isActive: true,
+      parkingOptions: args.parkingOptions,
+    });
+  }
+});
+
+
 // Get venues by city
 export const getVenuesByCity = query({
   args: { cityId: v.id("cities") },

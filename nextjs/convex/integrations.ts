@@ -12,9 +12,9 @@ async function ensureAdmin(ctx: any) {
   // In actions, ctx.db is not available; fall back to runQuery
   const user = ctx.db
     ? await ctx.db
-        .query("users")
-        .withIndex("by_clerk_id", (q: any) => q.eq("clerkId", clerkId))
-        .unique()
+      .query("users")
+      .withIndex("by_clerk_id", (q: any) => q.eq("clerkId", clerkId))
+      .unique()
     : await ctx.runQuery(api.users.getUserByClerkId, { clerkId });
 
   if (!user) throw new Error("User not found");
@@ -127,14 +127,14 @@ export const fetchEventbriteEvent = action({
       status: event.status ?? null,
       venue: event.venue
         ? {
-            id: event.venue.id,
-            name: event.venue.name,
-            address: event.venue.address?.localized_address_display ?? null,
-            city: event.venue.address?.city ?? null,
-            region: event.venue.address?.region ?? null,
-            postal_code: event.venue.address?.postal_code ?? null,
-            country: event.venue.address?.country ?? null,
-          }
+          id: event.venue.id,
+          name: event.venue.name,
+          address: event.venue.address?.localized_address_display ?? null,
+          city: event.venue.address?.city ?? null,
+          region: event.venue.address?.region ?? null,
+          postal_code: event.venue.address?.postal_code ?? null,
+          country: event.venue.address?.country ?? null,
+        }
         : null,
     } as const;
   },
@@ -256,30 +256,25 @@ export const syncEventbriteNewEvents = action({
         continue;
       }
 
-      // Ensure City
-      let city = await ctx.runQuery(api.cities.getCityByNameState, { name: venue.city, state: venue.region });
-      if (!city) {
-        const cityId = await ctx.runMutation(api.cities.createCity, {
-          name: venue.city,
-          state: venue.region,
-          country: venue.country ?? 'USA',
-          showsPerYear: 0,
-          notes: `Created via Eventbrite sync by ${admin._id}`,
-        });
-        city = await ctx.runQuery(api.cities.getCityById, { cityId });
-      }
+      // Ensure City (normalized)
+      const cityId = await ctx.runMutation(api.cities.upsertCityNormalized, {
+        name: venue.city,
+        state: venue.region,
+        country: venue.country ?? 'US',
+        showsPerYear: 0,
+        notes: `Created via Eventbrite sync by ${admin._id}`,
+      });
+      const city = await ctx.runQuery(api.cities.getCityById, { cityId });
       if (!city) continue;
 
-      // Ensure Venue
-      let venueDoc = await ctx.runQuery(api.venues.getVenueByNameInCity, { cityId: city._id, name: venue.name });
-      if (!venueDoc) {
-        const venueId = await ctx.runMutation(api.venues.createVenue, {
-          cityId: city._id,
-          name: venue.name,
-          address: venue.address ?? '',
-        });
-        venueDoc = await ctx.runQuery(api.venues.getVenueById, { venueId });
-      }
+      // Ensure Venue (normalized within city)
+      const venueId = await ctx.runMutation(api.venues.upsertVenueInCityNormalized, {
+        cityId: city._id,
+        name: venue.name ?? 'Unknown Venue',
+        address: venue.address ?? '',
+        notes: `Created via Eventbrite sync by ${admin._id}`,
+      });
+      const venueDoc = await ctx.runQuery(api.venues.getVenueById, { venueId });
       if (!venueDoc) continue;
 
       // Times

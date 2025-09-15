@@ -43,6 +43,34 @@ export default defineSchema({
         .index("by_role", ["role"])
         .index("by_created_at", ["createdAt"]),
 
+
+    // Public-facing user profiles (artists/vendors)
+    publicProfiles: defineTable({
+        userId: v.id("users"),
+        role: v.union(v.literal("artist"), v.literal("vendor")),
+        usernameSlug: v.string(), // unique per role
+        displayName: v.optional(v.string()),
+        bio: v.optional(v.string()),
+        avatarUrl: v.optional(v.string()),
+        coverUrl: v.optional(v.string()),
+        locationCityId: v.optional(v.id("cities")),
+        links: v.optional(v.object({
+            website: v.optional(v.string()),
+            instagram: v.optional(v.string()),
+            facebook: v.optional(v.string()),
+            twitter: v.optional(v.string()),
+            youtube: v.optional(v.string()),
+            tiktok: v.optional(v.string()),
+        })),
+        gallery: v.optional(v.array(v.string())),
+        isPublic: v.boolean(),
+        createdAt: v.number(),
+        updatedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_role", ["role"])
+        .index("by_slug", ["role", "usernameSlug"]),
+
     // Cities where shows are held
     cities: defineTable({
         name: v.string(),
