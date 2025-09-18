@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { normalizeAddress, normalizeVenueName } from "./utils/normalize";
 
 // Create a new venue
 export const createVenue = mutation({
@@ -28,10 +29,13 @@ export const createVenue = mutation({
       throw new Error("City not found");
     }
 
+    const name = normalizeVenueName(args.name);
+    const address = normalizeAddress(args.address);
+
     return await ctx.db.insert("venues", {
       cityId: args.cityId,
-      name: args.name,
-      address: args.address,
+      name,
+      address,
       capacity: args.capacity,
       contactPerson: args.contactPerson,
       contactEmail: args.contactEmail,
@@ -64,16 +68,21 @@ export const upsertVenueInCityNormalized = mutation({
     ))),
   },
   handler: async (ctx, args) => {
-    const nameLc = args.name.trim().toLowerCase();
+    const normName = normalizeVenueName(args.name);
+    const normAddress = normalizeAddress(args.address);
+
     const existing = (await ctx.db
       .query("venues")
       .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
-      .collect()).find(v => v.name.trim().toLowerCase() === nameLc);
+      .collect()).find(v => normalizeVenueName(v.name) === normName);
 
     if (existing) {
-      // Patch missing fields if provided
+      // Patch missing fields if provided (normalized)
       const patch: Record<string, unknown> = {};
-      if (args.address && existing.address !== args.address) patch.address = args.address;
+      if (args.address) {
+        const eAddr = normalizeAddress(existing.address);
+        if (eAddr !== normAddress) patch.address = normAddress;
+      }
       if (args.capacity && existing.capacity !== args.capacity) patch.capacity = args.capacity;
       if (args.contactPerson) patch.contactPerson = args.contactPerson;
       if (args.contactEmail) patch.contactEmail = args.contactEmail;
@@ -86,8 +95,8 @@ export const upsertVenueInCityNormalized = mutation({
 
     return await ctx.db.insert("venues", {
       cityId: args.cityId,
-      name: args.name,
-      address: args.address,
+      name: normName,
+      address: normAddress,
       capacity: args.capacity,
       contactPerson: args.contactPerson,
       contactEmail: args.contactEmail,
@@ -115,11 +124,12 @@ export const getVenuesByCity = query({
 export const getVenueByNameInCity = query({
   args: { cityId: v.id("cities"), name: v.string() },
   handler: async (ctx, args) => {
+    const target = normalizeVenueName(args.name);
     const venues = await ctx.db
       .query("venues")
       .withIndex("by_city", (q) => q.eq("cityId", args.cityId))
       .collect();
-    return venues.find(v => v.name.toLowerCase() === args.name.toLowerCase()) ?? null;
+    return venues.find(v => normalizeVenueName(v.name) === target) ?? null;
   },
 });
 
@@ -192,10 +202,17 @@ export const updateVenue = mutation({
   handler: async (ctx, args) => {
     const { venueId, ...updates } = args;
 
-    // Filter out undefined values
+    // Normalize provided fields
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([, value]) => value !== undefined)
-    );
+    ) as Record<string, unknown>;
+
+    if (filteredUpdates.name && typeof filteredUpdates.name === 'string') {
+      filteredUpdates.name = normalizeVenueName(filteredUpdates.name as string);
+    }
+    if (filteredUpdates.address && typeof filteredUpdates.address === 'string') {
+      filteredUpdates.address = normalizeAddress(filteredUpdates.address as string);
+    }
 
     await ctx.db.patch(venueId, filteredUpdates);
   },
@@ -267,6 +284,7 @@ export const searchVenues = query({
     let venues;
 
     if (args.cityId) {
+
       venues = await ctx.db
         .query("venues")
         .withIndex("by_city", (q) => q.eq("cityId", args.cityId!))
@@ -282,4 +300,70 @@ export const searchVenues = query({
         venue.address.toLowerCase().includes(searchTerm);
     });
   },
+});
+
+
+// Admin: normalize names/addresses and deduplicate venues within each city
+export const adminNormalizeAndDeduplicateVenues = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const allVenues = await ctx.db.query("venues").collect();
+
+    // Group by city
+    const byCity = new Map<string, Array<typeof allVenues[number]>>();
+    for (const v of allVenues) {
+      const key = String(v.cityId);
+      const arr = byCity.get(key) ?? [];
+      arr.push(v);
+      byCity.set(key, arr);
+    }
+
+    let normalized = 0;
+    let reassignedShows = 0;
+    let removedDuplicates = 0;
+
+    for (const [, venues] of byCity) {
+      // Build groups by normalized name+address
+      const groups = new Map<string, Array<typeof allVenues[number]>>();
+      for (const v of venues) {
+        const normName = normalizeVenueName(v.name);
+        const normAddr = normalizeAddress(v.address);
+        if (v.name !== normName || v.address !== normAddr) {
+          await ctx.db.patch(v._id, { name: normName, address: normAddr });
+          normalized++;
+        }
+        const gkey = `${normName}::${normAddr}`;
+        const list = groups.get(gkey) ?? [];
+        list.push(v);
+        groups.set(gkey, list);
+      }
+
+      // Deduplicate within each group
+      for (const [, list] of groups) {
+        if (list.length <= 1) continue;
+        // Keep the oldest as canonical
+        list.sort((a, b) => a._creationTime - b._creationTime);
+        const canonical = await ctx.db.get(list[0]._id);
+        if (!canonical) continue;
+
+        for (let i = 1; i < list.length; i++) {
+          const dup = list[i];
+          // Reassign shows
+          const shows = await ctx.db
+            .query("shows")
+            .withIndex("by_venue", (q) => q.eq("venueId", dup._id))
+            .collect();
+          for (const s of shows) {
+            await ctx.db.patch(s._id, { venueId: canonical._id });
+            reassignedShows++;
+          }
+          // Remove duplicate venue
+          await ctx.db.delete(dup._id);
+          removedDuplicates++;
+        }
+      }
+    }
+
+    return { normalized, reassignedShows, removedDuplicates };
+  }
 });

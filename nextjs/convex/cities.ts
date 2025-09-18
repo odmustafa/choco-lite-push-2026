@@ -13,23 +13,22 @@ export const createCity = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    // Check if city already exists
+    // Normalize to enforce 2-letter states and de-dup by name+state
+    const canon = normalizeCity({ name: args.name, state: args.state, country: args.country });
+
     const existingCity = await ctx.db
       .query("cities")
-      .withIndex("by_name_state", (q) =>
-        q.eq("name", args.name).eq("state", args.state)
-      )
+      .withIndex("by_name_state", (q) => q.eq("name", canon.name).eq("state", canon.state))
       .unique();
 
-
     if (existingCity) {
-      throw new Error(`City ${args.name}, ${args.state} already exists`);
+      throw new Error(`City ${canon.name}, ${canon.state} already exists`);
     }
 
     return await ctx.db.insert("cities", {
-      name: args.name,
-      state: args.state,
-      country: args.country,
+      name: canon.name,
+      state: canon.state,
+      country: canon.country,
       showsPerYear: args.showsPerYear,
       isActive: true,
       addedDate: Date.now(),

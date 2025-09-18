@@ -402,3 +402,23 @@ export const listShowSlugs = query({
       .map((s) => ({ year: s.slugYear as number, city: s.slugCity as string, dateSlug: s.slugDate as string }));
   },
 });
+
+
+// Get the next upcoming (or ongoing) show with city & venue details.
+// A show is considered "upcoming/ongoing" if (endDate ?? date+24h) >= now.
+export const getNextUpcomingShowWithDetails = query({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const all = await ctx.db.query("shows").collect();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const candidates = all
+      .filter((s) => (s.endDate ?? (s.date + dayMs - 1)) >= now)
+      .sort((a, b) => a.date - b.date);
+    const next = candidates[0];
+    if (!next) return null;
+    const city = await ctx.db.get(next.cityId);
+    const venue = await ctx.db.get(next.venueId);
+    return { ...next, city, venue } as const;
+  },
+});

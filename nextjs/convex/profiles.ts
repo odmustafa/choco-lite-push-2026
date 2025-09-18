@@ -18,6 +18,20 @@ export const getPublicProfileBySlug = query({
   },
 });
 
+// Fetch a user's public profile (optionally by role) for dashboard/profile UIs
+export const getPublicProfileForUser = query({
+  args: { userId: v.id("users"), role: v.optional(v.union(v.literal("artist"), v.literal("vendor"))) },
+  handler: async (ctx, args) => {
+    const byUser = await ctx.db
+      .query("publicProfiles")
+      .withIndex("by_user", q => q.eq("userId", args.userId))
+      .collect();
+    const prof = args.role ? byUser.find(p => p.role === args.role) ?? null : (byUser[0] ?? null);
+    if (!prof) return null;
+    return { profile: prof } as const;
+  },
+});
+
 export const upsertMyProfile = mutation({
   args: {
     role: v.union(v.literal("artist"), v.literal("vendor")),
@@ -78,4 +92,3 @@ export const upsertMyProfile = mutation({
     return await ctx.db.insert("publicProfiles", { ...base, createdAt: now });
   }
 });
-

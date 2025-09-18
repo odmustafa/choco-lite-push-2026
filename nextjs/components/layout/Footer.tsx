@@ -3,7 +3,81 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect } from 'react';
-import { SparklesIcon } from '@heroicons/react/24/outline';
+import { SparklesIcon, TicketIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
+
+
+function formatDateRange(startMs: number, endMs?: number) {
+  const start = new Date(startMs);
+  const end = endMs ? new Date(endMs) : undefined;
+  const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(start);
+  const day = start.getUTCDate();
+  const year = start.getUTCFullYear();
+  if (end) {
+    const sameMonth = end.getUTCFullYear() === year && end.getUTCMonth() === start.getUTCMonth();
+    if (sameMonth) {
+      return `${monthLong} ${day}-${end.getUTCDate()}, ${year}`;
+    }
+    const endFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(end);
+    const startFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(start);
+    return `${startFmt} – ${endFmt}`;
+  }
+  return `${monthLong} ${day}, ${year}`;
+}
+
+function UpcomingShowFooterCard() {
+  const show = useQuery(api.shows.getNextUpcomingShowWithDetails, {});
+
+  if (show === undefined) {
+    return (
+      <div className="show-details" aria-busy="true">
+        <div className="show-city">Loading…</div>
+      </div>
+    );
+  }
+  if (!show) {
+    return (
+      <div className="show-details">
+        <div className="show-city">No upcoming shows at the moment.</div>
+      </div>
+    );
+  }
+
+  const cityLine = show.city ? `${show.city.name}, ${show.city.state}` : '';
+  const dateLine = formatDateRange(show.date, show.endDate);
+  const venueName = show.venue?.name ?? 'TBA Venue';
+  const venueAddress = show.venue?.address ?? '';
+  const doors = show.startTime ? `Doors: ${show.startTime}` : undefined;
+  const detailsUrl = show.slugYear && show.slugCity && show.slugDate
+    ? `/shows/${show.slugYear}/${show.slugCity}/${show.slugDate}`
+    : '/shows';
+  const ticketUrl = show.eventbriteUrl ?? detailsUrl;
+  const ticketTarget = show.eventbriteUrl ? '_blank' : undefined;
+  const ticketRel = show.eventbriteUrl ? 'noopener' : undefined;
+
+  return (
+    <div className="show-details">
+      {cityLine ? <div className="show-city">{cityLine}</div> : null}
+      <ul className="show-info">
+        <li>{dateLine}</li>
+        <li>{venueName}</li>
+        {venueAddress ? <li>{venueAddress}</li> : null}
+        {doors ? <li>{doors}</li> : null}
+      </ul>
+      <div className="show-cta flex items-center gap-2 mt-2">
+        <a href={ticketUrl} target={ticketTarget} rel={ticketRel} className="btn btn-primary !py-1 !px-2 text-sm inline-flex items-center gap-1">
+          <TicketIcon className="h-4 w-4 md:hidden" aria-hidden="true" />
+          <span className="hidden md:inline">Tickets</span>
+        </a>
+        <Link href={detailsUrl} className="btn btn-secondary !py-1 !px-2 text-sm inline-flex items-center gap-1">
+          <InformationCircleIcon className="h-4 w-4 md:hidden" aria-hidden="true" />
+          <span className="hidden md:inline">Details</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function Footer() {
   useEffect(() => {
@@ -157,6 +231,47 @@ export default function Footer() {
               <span>Chocolate & Art Show</span>
             </Link>
             <p className="footer-tagline">Where art meets chocolate, and creativity flows.</p>
+
+            {/* Newsletter Signup (Mailchimp embedded form) */}
+            <div className="footer-newsletter" aria-labelledby="newsletter-title">
+              <h3 id="newsletter-title" className="sr-only">Subscribe to our newsletter</h3>
+              <form
+                action={process.env.NEXT_PUBLIC_MAILCHIMP_FORM_ACTION || '#'}
+                method="post"
+                target="_blank"
+                noValidate
+                className="newsletter-form"
+                aria-describedby="newsletter-help"
+              >
+                <label htmlFor="newsletter-email" className="newsletter-label">Get show updates in your inbox</label>
+                <div className="newsletter-controls">
+                  <input
+                    id="newsletter-email"
+                    name="EMAIL"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    className="newsletter-input"
+                    aria-required="true"
+                    aria-label="Email address"
+                  />
+                  <button type="submit" className="btn btn-primary">Subscribe</button>
+                </div>
+                {/* Honeypot to prevent bots (Mailchimp recommends a hidden field) */}
+                <div style={{ position: 'absolute', left: '-5000px' }} aria-hidden="true">
+                  <input type="text" name={process.env.NEXT_PUBLIC_MAILCHIMP_HONEYPOT_NAME || 'b_fake_fake'} tabIndex={-1} defaultValue="" />
+                </div>
+                <p id="newsletter-help" className="newsletter-help text-sm text-muted-foreground">
+                  We use Mailchimp. You can unsubscribe at any time.
+                </p>
+                {process.env.NEXT_PUBLIC_MAILCHIMP_FORM_ACTION ? null : (
+                  <p className="text-xs text-yellow-400 mt-2">
+                    Mailchimp form action not configured. Set NEXT_PUBLIC_MAILCHIMP_FORM_ACTION in .env.local.
+                  </p>
+                )}
+              </form>
+            </div>
+
           </div>
 
           {/* Quick Links Section */}
@@ -164,9 +279,8 @@ export default function Footer() {
             <h3>Quick Links</h3>
             <nav className="footer-nav" aria-label="Footer navigation">
               <Link href="/shows">Buy Tickets</Link>
-              <Link href="/faq">FAQ</Link>
               <Link href="/gallery">Gallery</Link>
-              <Link href="/contact">Contact Us</Link>
+              <Link href="/faq">FAQ</Link>
             </nav>
           </div>
 
@@ -177,25 +291,14 @@ export default function Footer() {
               <Link href="/artist-application">Apply as Artist</Link>
               <Link href="/vendor-application">Apply as Vendor</Link>
               <Link href="/exhibitors">Meet our Exhibitors</Link>
+              <Link href="/contact">Contact Us</Link>
             </nav>
           </div>
 
           {/* Upcoming Show Section */}
           <div className="footer-section upcoming-show-card">
             <h3>Upcoming Show:</h3>
-            <div className="show-details">
-              <div className="show-city">Dallas, TX</div>
-              <ul className="show-info">
-                <li>September 18-19, 2025</li>
-                <li>Lofty Spaces</li>
-                <li>21+ Event</li>
-                <li>Doors: 7:00 PM</li>
-              </ul>
-            </div>
-            {/* <div className="show-expand">
-              <span className="expand-icon">+</span>
-              <span className="expand-text">see more</span>
-            </div> */}
+            <UpcomingShowFooterCard />
           </div>
         </div>
 
@@ -227,7 +330,7 @@ export default function Footer() {
                 <Image src="/images/brand/ico/eventbrite-white.svg" alt="Eventbrite" width={24} height={24} />
               </a>
               <Link href="/contact" aria-label="Email">
-              <Image src="/images/brand/ico/mail-white.svg" alt="Email" width={24} height={24} />
+                <Image src="/images/brand/ico/mail-white.svg" alt="Email" width={24} height={24} />
               </Link>
 
             </nav>

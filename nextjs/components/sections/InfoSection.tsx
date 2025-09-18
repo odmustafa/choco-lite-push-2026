@@ -12,17 +12,17 @@ export default function InfoSection() {
         <h2>Application Information</h2>
         <div className="info-grid">
           <div className="info-card">
-            <h3>📅 Important Dates</h3>
+            <h3 className="underline">Important Dates</h3>
             <p>
-              <strong>Event:</strong> September 18-19, 2025<br />
               <strong>Application Deadline:</strong> August 15, 2025<br />
               <strong>Artist Notifications:</strong> August 25, 2025<br />
-              <strong>Setup:</strong> September 17, 2025
+              <strong>Setup:</strong> September 17, 2025<br />
+              <strong>Event:</strong> September 18-19, 2025
             </p>
           </div>
 
           <div className="info-card">
-            <h3>💰 Compensation & Sales</h3>
+            <h3>Compensation & Sales</h3>
             <p>
               Selected artists receive performance fees plus the opportunity to sell work
               directly to attendees. We provide payment processing and handle all transactions
@@ -31,7 +31,7 @@ export default function InfoSection() {
           </div>
 
           <div className="info-card">
-            <h3>📍 Venue Details</h3>
+            <h3>Venue Details</h3>
             <p>
               <strong>Lofty Spaces</strong><br />
               816 Montgomery St, Dallas, TX<br />
@@ -41,7 +41,7 @@ export default function InfoSection() {
           </div>
 
           <div className="info-card">
-            <h3>🎯 What We&apos;re Looking For</h3>
+            <h3>What We&apos;re Looking For</h3>
             <p>
               Original, engaging artwork that complements our immersive chocolate and art theme.
               We prioritize local Dallas artists and unique, interactive experiences.
@@ -49,7 +49,7 @@ export default function InfoSection() {
           </div>
 
           <div className="info-card">
-            <h3>📋 Application Requirements</h3>
+            <h3>Application Requirements</h3>
             <p>
               Portfolio samples, artist statement, availability confirmation, and social media
               links. Professional references preferred but not required.
@@ -57,7 +57,7 @@ export default function InfoSection() {
           </div>
 
           <div className="info-card">
-            <h3>❓ Questions?</h3>
+            <h3>Questions?</h3>
             <p>
               <button className="btn btn-secondary" onClick={openCompose}>
                 Contact Artist Coordinator

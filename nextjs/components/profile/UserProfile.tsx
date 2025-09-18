@@ -28,6 +28,12 @@ export default function UserProfile() {
     convexUser ? { userId: convexUser._id } : "skip"
   );
 
+  // Public profile (for URL)
+  const effectiveRole: 'artist' | 'vendor' = (convexUser?.role === 'admin' ? 'artist' : (convexUser?.role as 'artist' | 'vendor')) || 'artist';
+  const myPublicProfile = useQuery(api.profiles.getPublicProfileForUser,
+    convexUser ? { userId: convexUser._id, role: effectiveRole } : "skip"
+  );
+
   // Mutations
   const updateUser = useMutation(api.users.updateUserProfile);
 
@@ -43,6 +49,13 @@ export default function UserProfile() {
       });
     }
   }, [convexUser]);
+
+  // Copy-to-clipboard UI state (must be declared before any conditional returns)
+  const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState('');
+  useEffect(() => {
+    if (typeof window !== 'undefined') setOrigin(window.location.origin);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +94,7 @@ export default function UserProfile() {
     );
   }
 
+
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="container mx-auto px-4 py-8">
@@ -111,6 +125,56 @@ export default function UserProfile() {
 
                 {isEditing ? (
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Public Profile URL (read-only) */}
+                    <div>
+                      <label className="block text-gray-300 text-sm font-medium mb-2">Public Profile URL</label>
+                      <div className="flex items-center gap-3">
+                        {(() => {
+                          const slug = myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.usernameSlug : null;
+                          const path = slug ? `/public/${effectiveRole}/${slug}` : '';
+                          const value = slug ? `${origin}${path}` : 'No public profile yet';
+                          return (
+                            <>
+                              <input
+                                type="text"
+                                readOnly
+                                value={value}
+                                className="flex-1 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none"
+                              />
+                              {slug && (
+                                <>
+                                  <a
+                                    href={path}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm"
+                                  >
+                                    Open
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      try {
+                                        await navigator.clipboard.writeText(value);
+                                        setCopied(true);
+                                        setTimeout(() => setCopied(false), 750);
+                                      } catch (e) {
+                                        console.error(e);
+                                      }
+                                    }}
+                                    className={`px-3 py-2 rounded-lg text-white text-sm ${copied ? 'bg-green-600' : 'bg-gray-700 hover:bg-gray-600'}`}
+                                    aria-live="polite"
+                                  >
+                                    {copied ? 'Copied!' : 'Copy'}
+                                  </button>
+                                </>
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-gray-300 text-sm font-medium mb-2">

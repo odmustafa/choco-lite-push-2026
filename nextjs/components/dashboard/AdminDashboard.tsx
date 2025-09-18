@@ -13,7 +13,7 @@ import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
 
 
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'sync' | 'settings'>('overview');
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'sync' | 'maintenance' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -39,6 +39,12 @@ export default function AdminDashboard() {
     const [eventsPreview, setEventsPreview] = useState<{ id: string; name: string | null; venue: { city: string | null } | null }[] | null>(null);
     const [checking, setChecking] = useState(false);
     const [syncing, setSyncing] = useState(false);
+
+    // Maintenance mutations
+    const normalizeCities = useMutation(api.cities.adminNormalizeAndDeduplicateCities);
+    const normalizeVenues = useMutation(api.venues.adminNormalizeAndDeduplicateVenues);
+    const [maintainingCities, setMaintainingCities] = useState(false);
+    const [maintainingVenues, setMaintainingVenues] = useState(false);
 
     const updateUserRoleMutation = useMutation(api.users.updateUserRole);
 
@@ -201,6 +207,7 @@ export default function AdminDashboard() {
                                 { key: 'shows', label: 'Data: Shows' },
                                 { key: 'notifications', label: 'Notification Signups' },
                                 { key: 'sync', label: 'Sync Eventbrite' },
+                                { key: 'maintenance', label: 'Maintenance' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
                                 <button
@@ -482,9 +489,9 @@ export default function AdminDashboard() {
                                     <BadgeLeaderboard limit={15} />
                                 </div>
 
-	                                <div className="mt-6">
-	                                    <BadgesManagerPanel />
-	                                </div>
+                                <div className="mt-6">
+                                    <BadgesManagerPanel />
+                                </div>
 
                             </div>
                         )}
@@ -510,11 +517,10 @@ export default function AdminDashboard() {
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center space-x-4">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                                        city.acceptingApplications
-                                                            ? 'bg-green-100 text-green-800'
-                                                            : 'bg-red-100 text-red-800'
-                                                    }`}>
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${city.acceptingApplications
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-red-100 text-red-800'
+                                                        }`}>
                                                         {city.acceptingApplications ? 'Accepting Applications' : 'Not Accepting'}
                                                     </span>
                                                     <button
@@ -522,11 +528,10 @@ export default function AdminDashboard() {
                                                             cityId: city._id,
                                                             acceptingApplications: !city.acceptingApplications
                                                         })}
-                                                        className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                                                            city.acceptingApplications
-                                                                ? 'bg-red-600 hover:bg-red-700 text-white'
-                                                                : 'bg-green-600 hover:bg-green-700 text-white'
-                                                        }`}
+                                                        className={`px-4 py-2 rounded-lg font-medium transition-colors ${city.acceptingApplications
+                                                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                                                            : 'bg-green-600 hover:bg-green-700 text-white'
+                                                            }`}
                                                     >
                                                         {city.acceptingApplications ? 'Disable' : 'Enable'}
                                                     </button>
@@ -539,19 +544,19 @@ export default function AdminDashboard() {
                         )}
 
 
-                            {selectedTab === 'venues' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-white mb-6">Manage Venues</h2>
-                                    <DataManagerVenues />
-                                </div>
-                            )}
+                        {selectedTab === 'venues' && (
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-6">Manage Venues</h2>
+                                <DataManagerVenues />
+                            </div>
+                        )}
 
-                            {selectedTab === 'shows' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-white mb-6">Manage Shows</h2>
-                                    <DataManagerShows />
-                                </div>
-                            )}
+                        {selectedTab === 'shows' && (
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-6">Manage Shows</h2>
+                                <DataManagerShows />
+                            </div>
+                        )}
 
                         {selectedTab === 'notifications' && (
                             <div>
@@ -607,11 +612,10 @@ export default function AdminDashboard() {
                                                             {new Date(signup.submittedAt).toLocaleDateString()}
                                                         </td>
                                                         <td className="py-3 px-4">
-                                                            <span className={`px-2 py-1 text-xs rounded ${
-                                                                signup.notified
-                                                                    ? 'bg-green-100 text-green-800'
-                                                                    : 'bg-yellow-100 text-yellow-800'
-                                                            }`}>
+                                                            <span className={`px-2 py-1 text-xs rounded ${signup.notified
+                                                                ? 'bg-green-100 text-green-800'
+                                                                : 'bg-yellow-100 text-yellow-800'
+                                                                }`}>
                                                                 {signup.notified ? 'Notified' : 'Pending'}
                                                             </span>
                                                         </td>
@@ -680,6 +684,54 @@ export default function AdminDashboard() {
                                         </ul>
                                     </div>
                                 )}
+                            </div>
+                        )}
+
+                        {selectedTab === 'maintenance' && (
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-6">Maintenance</h2>
+                                <p className="text-gray-400 text-sm mb-4">Normalize and merge duplicate Cities and Venues. This operation reassigns references safely before deleting duplicates.</p>
+                                <div className="flex items-center gap-3 mb-6">
+                                    <button
+                                        disabled={maintainingCities}
+                                        onClick={async () => {
+                                            if (!confirm('Normalize & deduplicate Cities? This will merge duplicates and update references.')) return;
+                                            try {
+                                                setMaintainingCities(true);
+                                                const res = await normalizeCities({});
+                                                alert(`Cities: patched=${res.patched ?? 0}, reassigned=${res.reassigned ?? 0}, removed=${res.removed ?? 0}`);
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('City maintenance failed');
+                                            } finally {
+                                                setMaintainingCities(false);
+                                            }
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium ${maintainingCities ? 'bg-gray-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white`}
+                                    >
+                                        {maintainingCities ? 'Working…' : 'Normalize & Deduplicate Cities'}
+                                    </button>
+
+                                    <button
+                                        disabled={maintainingVenues}
+                                        onClick={async () => {
+                                            if (!confirm('Normalize & deduplicate Venues? This will merge duplicates and update references.')) return;
+                                            try {
+                                                setMaintainingVenues(true);
+                                                const res = await normalizeVenues({});
+                                                alert(`Venues: normalized=${res.normalized ?? 0}, reassignedShows=${res.reassignedShows ?? 0}, removedDuplicates=${res.removedDuplicates ?? 0}`);
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('Venue maintenance failed');
+                                            } finally {
+                                                setMaintainingVenues(false);
+                                            }
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium ${maintainingVenues ? 'bg-gray-700' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
+                                    >
+                                        {maintainingVenues ? 'Working…' : 'Normalize & Deduplicate Venues'}
+                                    </button>
+                                </div>
                             </div>
                         )}
 
