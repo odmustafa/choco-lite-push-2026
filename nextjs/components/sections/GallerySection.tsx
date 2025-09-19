@@ -9,12 +9,12 @@ interface GalleryImage {
 }
 
 const galleryImages: GalleryImage[] = [
-  { src: '/images/gallery/01.jpg', alt: 'Chocolate & Art Show gallery image 1' },
-  { src: '/images/gallery/02.jpg', alt: 'Chocolate & Art Show gallery image 2' },
-  { src: '/images/gallery/03.jpg', alt: 'Chocolate & Art Show gallery image 3' },
-  { src: '/images/gallery/04.jpg', alt: 'Chocolate & Art Show gallery image 4' },
-  { src: '/images/gallery/05.jpg', alt: 'Chocolate & Art Show gallery image 5' },
-  { src: '/images/gallery/06.jpg', alt: 'Chocolate & Art Show gallery image 6' },
+  { src: '/images/gallery/01.jpg', alt: 'Chocolate and Art Show gallery image 1' },
+  { src: '/images/gallery/02.jpg', alt: 'Chocolate and Art Show gallery image 2' },
+  { src: '/images/gallery/03.jpg', alt: 'Chocolate and Art Show gallery image 3' },
+  { src: '/images/gallery/04.jpg', alt: 'Chocolate and Art Show gallery image 4' },
+  { src: '/images/gallery/05.jpg', alt: 'Chocolate and Art Show gallery image 5' },
+  { src: '/images/gallery/06.jpg', alt: 'Chocolate and Art Show gallery image 6' },
 ];
 
 export default function GallerySection() {

@@ -47,7 +47,7 @@ export default function EventDetails() {
         <p>
           <strong>Questions:</strong>{' '}
           <button
-            onClick={() => openCompose('info@chocolateandartshow.com', 'Dallas Event Question', 'I have a question about the Dallas Chocolate & Art Show...')}
+            onClick={() => openCompose('info@chocolateandartshow.com', 'Dallas Event Question', 'I have a question about the Dallas Chocolate and Art Show...')}
             style={{
               background: 'none',
               border: 'none',

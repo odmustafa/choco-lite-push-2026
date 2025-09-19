@@ -83,14 +83,14 @@ export default function ContactGrid() {
       </div>
 
       {/* Quick Links */}
-      <div className="mt-8 text-center">
+      <div className="mt-12 text-center">
         <p className="text-gray-300 mb-4">
           Looking to apply as an artist or vendor? Use our dedicated application forms:
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/submit-art"
-            className="inline-flex items-center px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/50"
+            className="btn btn-primary btn-with-icon"
           >
             Artist Application
             <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ export default function ContactGrid() {
           </Link>
           <Link
             href="/vendor-application"
-            className="inline-flex items-center px-6 py-3 border-2 border-pink-500 text-pink-500 hover:bg-pink-500 hover:text-white font-bold rounded-lg transition-all duration-300"
+            className="btn btn-secondary btn-with-icon"
           >
             Vendor Application
             <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

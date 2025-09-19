@@ -221,14 +221,14 @@ export default function Footer() {
         <div className="footer-content">
           {/* Brand Section */}
           <div className="footer-brand">
-            <Link className="brand-ft" href="/" aria-label="Chocolate & Art Show home">
+            <Link className="brand-ft" href="/" aria-label="Chocolate and Art Show home">
               <Image
                 src="/images/brand/choco-logo.png"
                 width={32}
                 height={32}
-                alt="Chocolate & Art Show"
+                alt="Chocolate and Art Show"
               />
-              <span>Chocolate & Art Show</span>
+              <span>Chocolate and Art Show</span>
             </Link>
             <p className="footer-tagline">Where art meets chocolate, and creativity flows.</p>
 
@@ -306,7 +306,7 @@ export default function Footer() {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <div className="footer-legal">
-              <small>© 2025 Chocolate & Art Show. All rights reserved.</small>
+              <small>© 2025 Chocolate and Art Show. All rights reserved.</small>
               <small>An immersive experience celebrating art, music, and artisan chocolate.</small>
             </div>
 

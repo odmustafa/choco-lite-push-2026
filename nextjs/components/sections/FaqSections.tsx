@@ -40,8 +40,8 @@ export default function FaqSections() {
       icon: TicketIcon,
       items: [
         {
-          question: 'What is Chocolate & Art Show?',
-          answer: 'Chocolate & Art Show is an immersive experience combining visual art, live music, body painting, and artisan chocolate. It\'s a 21+ event featuring local artists, live performances, and interactive art experiences in an intimate gallery setting.'
+          question: 'What is Chocolate and Art Show?',
+          answer: 'Chocolate and Art Show is an immersive experience combining visual art, live music, body painting, and artisan chocolate. It\'s a 21+ event featuring local artists, live performances, and interactive art experiences in an intimate gallery setting.'
         },
         {
           question: 'When and where is the Dallas event?',

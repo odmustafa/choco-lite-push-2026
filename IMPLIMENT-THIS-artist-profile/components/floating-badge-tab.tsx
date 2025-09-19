@@ -37,9 +37,8 @@ export function FloatingBadgeTab({ badges, artistName }: FloatingBadgeTabProps) 
     <>
       {/* Floating Badge Tab */}
       <div
-        className={`fixed top-1/2 -translate-y-1/2 z-40 transition-transform duration-300 ease-in-out ${
-          isHovered ? "right-1" : "right-1 translate-x-16"
-        }`}
+        className={`fixed top-1/2 -translate-y-1/2 z-40 transition-transform duration-300 ease-in-out ${isHovered ? "right-1" : "right-1 translate-x-16"
+          }`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={() => setIsModalOpen(true)}
@@ -47,9 +46,8 @@ export function FloatingBadgeTab({ badges, artistName }: FloatingBadgeTabProps) 
         <div className="flex items-center bg-card border border-border rounded-l-lg shadow-lg cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
           {/* Badges Text - slides in on hover */}
           <div
-            className={`overflow-hidden transition-all duration-300 ease-in-out ${
-              isHovered ? "w-20 opacity-100" : "w-0 opacity-0"
-            }`}
+            className={`overflow-hidden transition-all duration-300 ease-in-out ${isHovered ? "w-20 opacity-100" : "w-0 opacity-0"
+              }`}
           >
             <span className="text-sm font-medium whitespace-nowrap pl-3">Badges</span>
           </div>
@@ -74,7 +72,7 @@ export function FloatingBadgeTab({ badges, artistName }: FloatingBadgeTabProps) 
           >
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-border">
-              <h2 className="text-2xl font-bold text-foreground">{artistName}'s Chocolate & Art Show Badges</h2>
+              <h2 className="text-2xl font-bold text-foreground">{artistName}'s Chocolate and Art Show Badges</h2>
               <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-muted rounded-lg transition-colors">
                 <X className="w-5 h-5" />
               </button>
@@ -95,7 +93,7 @@ export function FloatingBadgeTab({ badges, artistName }: FloatingBadgeTabProps) 
                   <BadgeIcon />
                   <p className="text-muted-foreground mt-4">No badges earned yet.</p>
                   <p className="text-sm text-muted-foreground mt-2">
-                    Badges are awarded for participating in Chocolate & Art Show events.
+                    Badges are awarded for participating in Chocolate and Art Show events.
                   </p>
                 </div>
               )}

@@ -1,9 +1,11 @@
 # Clerk Authentication & Convex Database Integration Guide
 
 ## Overview
-This guide provides step-by-step instructions for integrating Clerk authentication and Convex serverless database with your Next.js Chocolate & Art Show website. This setup will enable user management, form submissions, real-time data synchronization, and dynamic show data management.
+
+This guide provides step-by-step instructions for integrating Clerk authentication and Convex serverless database with your Next.js Chocolate and Art Show website. This setup will enable user management, form submissions, real-time data synchronization, and dynamic show data management.
 
 ## Prerequisites
+
 - Next.js 14+ application (already set up)
 - Convex account (free tier available)
 - Node.js 18+ installed locally
@@ -24,7 +26,7 @@ This guide provides step-by-step instructions for integrating Clerk authenticati
 
 2. **Configure Application Settings**
    - In Clerk Dashboard → Settings → General
-   - Set Application Name: "Chocolate & Art Show"
+   - Set Application Name: "Chocolate and Art Show"
    - Upload your logo (choco-logo.png)
    - Set Primary Color: `#ff2ebd` (your neon pink)
 
@@ -54,6 +56,7 @@ NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/
 ```
 
 **Get your keys from:**
+
 - Clerk Dashboard → API Keys
 - Copy "Publishable key" and "Secret key"
 
@@ -394,6 +397,7 @@ npx convex dev
    - Navigate to "Data" tab to see your tables
 
 2. **Test with sample data (optional):**
+
    ```bash
    # You can add sample data through the dashboard or via mutations
    ```
@@ -1103,6 +1107,7 @@ export default function EventDetails() {
 ### Step 1: Local Testing
 
 1. **Test database connection:**
+
    ```bash
    cd nextjs
    npm run dev
@@ -1148,6 +1153,7 @@ NODE_ENV=production
    - Ensure database connection works from Vercel IPs
 
 3. **Deploy:**
+
    ```bash
    git add .
    git commit -m "Add Clerk auth and Convex database integration"
@@ -1362,7 +1368,7 @@ git push origin main
 
 ## Conclusion
 
-You now have a fully functional Chocolate & Art Show website with:
+You now have a fully functional Chocolate and Art Show website with:
 
 ✅ **Convex Database Integration** - Real-time, serverless database
 ✅ **Clerk Authentication** - Secure user management
@@ -1373,6 +1379,7 @@ You now have a fully functional Chocolate & Art Show website with:
 ✅ **Production Ready** - Deployed and scalable
 
 The Convex integration provides significant advantages over traditional PostgreSQL:
+
 - **Real-time updates** without additional setup
 - **Serverless scaling** with no database management
 - **Type-safe queries** with full TypeScript support

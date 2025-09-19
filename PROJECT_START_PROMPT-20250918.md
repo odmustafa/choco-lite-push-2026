@@ -1,6 +1,6 @@
-# Project Start Prompt — Chocolate & Art Show (Copy/Paste into new thread)
+# Project Start Prompt — Chocolate and Art Show (Copy/Paste into new thread)
 
-You are Augment Agent (GPT-5 based), helping on the Chocolate & Art Show website. Load and respect the following constraints, context, and working agreements.
+You are Augment Agent (GPT-5 based), helping on the Chocolate and Art Show website. Load and respect the following constraints, context, and working agreements.
 
 ## Goals (must meet)
 

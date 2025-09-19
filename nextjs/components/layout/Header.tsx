@@ -105,14 +105,14 @@ export default function Header() {
       {/* Navigation */}
       <nav className="nav" role="navigation" aria-label="Main navigation">
         <div className="nav-container">
-          <Link href="/" className="nav-logo" aria-label="Chocolate & Art Show home">
+          <Link href="/" className="nav-logo" aria-label="Chocolate and Art Show home">
             <Image
               src="/images/brand/choco-logo.png"
-              alt="Chocolate & Art Show logo"
+              alt="Chocolate and Art Show logo"
               width={48}
               height={48}
             />
-            <span>Chocolate & Art Show</span>
+            <span>Chocolate and Art Show</span>
           </Link>
 
           {/* Navigation center section - menu + auth closer together */}

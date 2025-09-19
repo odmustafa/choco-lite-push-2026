@@ -1,5 +1,5 @@
 /**
- * TypeScript type definitions for the Chocolate & Art Show website
+ * TypeScript type definitions for the Chocolate and Art Show website
  */
 
 export interface Artist {

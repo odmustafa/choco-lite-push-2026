@@ -59,7 +59,7 @@ export default function VendorApplicationForm({
                 location: convexUser.location || '',
             }));
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, convexUser]);
 
     useEffect(() => {
@@ -282,7 +282,7 @@ export default function VendorApplicationForm({
                                     onChange={(e) => setFormData(prev => ({ ...prev, hasParticipatedBefore: e.target.checked }))}
                                     className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-pink-500 focus:ring-pink-500"
                                 />
-                                <span>I have participated in a previous Chocolate & Art Show</span>
+                                <span>I have participated in a previous Chocolate and Art Show</span>
                             </label>
                         </div>
                     </div>

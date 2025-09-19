@@ -1,8 +1,8 @@
-# Chocolate & Art Show - Development Log
+# Chocolate and Art Show - Development Log
 
 ## Project Overview
 
-Next.js 15 conversion of the Chocolate & Art Show website with modern React architecture, real-time database integration, and user authentication.
+Next.js 15 conversion of the Chocolate and Art Show website with modern React architecture, real-time database integration, and user authentication.
 
 **Live Deployment**: <https://choco-art-next-h5cbpyk5h-omnet.vercel.app>
 **Repository**: <https://github.com/odmustafa/choco-instructions-sept3.git>

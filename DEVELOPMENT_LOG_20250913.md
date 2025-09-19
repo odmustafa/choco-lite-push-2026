@@ -1,8 +1,9 @@
-# Chocolate & Art Show - Development Log
+# Chocolate and Art Show - Development Log
 
 ## 📅 September 13, 2025 - Navigation, Error UX, and Polish
 
 ### Summary
+
 Focused on site-wide navigation consistency, improved resilience with a global error boundary featuring randomized witty banter (Convex-backed), and performance polish by replacing remaining <img> usages with Next.js <Image /> where appropriate. Verified with a clean production build.
 
 ---
@@ -24,6 +25,7 @@ Focused on site-wide navigation consistency, improved resilience with a global e
     - `/my-applications(.*)`, `/my-submissions(.*)`
 
 Files touched (high level):
+
 - nextjs/components/layout/Footer.tsx (use `Link` for internal nav)
 - nextjs/components/layout/Layout.tsx (kept a11y hash link as `<a>`)
 - nextjs/app/my-applications/page.tsx (+ child routes)
@@ -32,6 +34,7 @@ Files touched (high level):
 - nextjs/middleware.ts (protected routes update)
 
 Notes:
+
 - Optional Next.js config redirects can be added later for stronger guarantees:
   - `/submit-art` → `/artist-application`
   - `/my-submissions` → `/my-applications`
@@ -43,12 +46,14 @@ Notes:
 - Safe fallback pools included for resiliency if the API is down
 
 Files added/updated:
+
 - nextjs/app/global-error.tsx (client error boundary UI)
 - nextjs/app/api/witty-message/route.ts (API route to fetch random witty message per type)
 - nextjs/convex/schema.ts (added wittyMessages table + indices)
 - nextjs/convex/wittyMessages.ts (query/mutation helpers, getRandomMessageByType)
 
 Behavior highlights:
+
 - Derives a coarse error type (e.g., `global`, `runtime`, `not_found`) and fetches a random message per render
 - Provides actions: "Try again" (calls `reset()`) + "Go to homepage"
 - Dev-only debug panel shows error details (hidden in production)
@@ -64,6 +69,7 @@ Behavior highlights:
     - Carousel image switched to `<Image />` with `fill`
 
 Rationale:
+
 - Improves LCP and bandwidth when possible while keeping previews robust. `unoptimized` avoids requiring remotePatterns/loader for dynamic blob/Convex URLs.
 
 ### 4) Dev Stability Note
@@ -97,6 +103,7 @@ Rationale:
 - ESLint: Only minor unused-var warnings in API/global-error; image warnings resolved
 
 Build summary (key routes):
+
 - Static pages prerendered; dynamic routes for dashboard, profile, applications
 - Middleware active and sized appropriately
 
@@ -112,4 +119,3 @@ Build summary (key routes):
 ---
 
 > Last Updated: September 13, 2025
-

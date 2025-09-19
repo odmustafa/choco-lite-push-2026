@@ -15,9 +15,9 @@ export async function generateMetadata({ params }: { params: { year: string; cit
   const show = await fetchQuery(api.shows.getShowBySlug, { year: Number(year), city, dateSlug });
   const cityTitle = toTitleCase(city);
   const dateTitle = toTitleCase(dateSlug);
-  const title = show?.title ? `${show.title} — ${cityTitle}` : `${cityTitle} — ${dateTitle} — Chocolate & Art Show`;
+  const title = show?.title ? `${show.title} — ${cityTitle}` : `${cityTitle} — ${dateTitle} — Chocolate and Art Show`;
   const url = `https://chocolateandartshow.com/shows/${year}/${city}/${dateSlug}`;
-  const description = show?.description ?? `Details for the Chocolate & Art Show in ${cityTitle} (${dateTitle}). Tickets, venue, lineup and more.`;
+  const description = show?.description ?? `Details for the Chocolate and Art Show in ${cityTitle} (${dateTitle}). Tickets, venue, lineup and more.`;
   return {
     title,
     description,
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { year: string; cit
       description,
       url,
       type: 'article',
-      siteName: 'Chocolate & Art Show',
+      siteName: 'Chocolate and Art Show',
     },
     twitter: {
       card: 'summary_large_image',
@@ -82,7 +82,7 @@ export default async function ShowPage({ params }: { params: { year: string; cit
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
-      <h1 className="text-3xl font-semibold mb-2">Chocolate & Art Show — {toTitleCase(city)}</h1>
+      <h1 className="text-3xl font-semibold mb-2">Chocolate and Art Show — {toTitleCase(city)}</h1>
       <p className="text-muted-foreground mb-8">{toTitleCase(dateSlug)} • Full details, venue info, and tickets.</p>
       {/* Client-fetched details (Convex) */}
       <ShowDetailsClient year={Number(year)} city={city} dateSlug={dateSlug} />

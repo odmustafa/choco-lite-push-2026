@@ -324,11 +324,11 @@ export default function EventsGrid() {
             {selectedCity === 'Dallas, TX' && (
               <>
                 <div className="modal-header">
-                  <h3 className="modal-title">Chocolate & Art Show Dallas</h3>
+                  <h3 className="modal-title">Chocolate and Art Show Dallas</h3>
                   <div className="modal-image">
                     <Image
                       src="/images/gallery/dallas/webp/BEST of BEST.webp"
-                      alt="Dallas Chocolate & Art Show"
+                      alt="Dallas Chocolate and Art Show"
                       width={600}
                       height={200}
                       style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px' }}
@@ -447,11 +447,11 @@ export default function EventsGrid() {
             {selectedCity === 'Houston, TX' && (
               <>
                 <div className="modal-header">
-                  <h3 className="modal-title">Chocolate & Art Show Houston</h3>
+                  <h3 className="modal-title">Chocolate and Art Show Houston</h3>
                   <div className="modal-image">
                     <Image
                       src="/images/gallery/dallas/webp/amazinggg.webp"
-                      alt="Houston Chocolate & Art Show"
+                      alt="Houston Chocolate and Art Show"
                       width={600}
                       height={200}
                       style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px' }}

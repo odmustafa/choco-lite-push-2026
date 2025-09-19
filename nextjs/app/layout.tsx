@@ -8,12 +8,12 @@ import "./globals.css";
 import "../styles/file-upload.css";
 
 export const metadata: Metadata = {
-  title: "Chocolate & Art Show — Dallas | September 18-19, 2025",
+  title: "Chocolate and Art Show — Dallas | September 18-19, 2025",
   description: "Immersive art, live music, body painting, and artisan chocolate. Two nights in Dallas at Lofty Spaces. 21+ event featuring local artists and DJs.",
   keywords: ["art show", "Dallas events", "chocolate tasting", "body painting", "live music", "21+ event", "local artists", "immersive experience", "gallery night", "cultural event"],
-  authors: [{ name: "Chocolate & Art Show" }],
+  authors: [{ name: "Chocolate and Art Show" }],
   openGraph: {
-    title: "Chocolate & Art Show — Dallas | September 18-19, 2025",
+    title: "Chocolate and Art Show — Dallas | September 18-19, 2025",
     description: "Immersive art, live music, body painting, and artisan chocolate. Two nights in Dallas at Lofty Spaces. 21+ event featuring local artists and DJs.",
     type: "website",
     url: "https://chocolateandartshow.com/",
@@ -22,17 +22,17 @@ export const metadata: Metadata = {
         url: "https://chocolateandartshow.com/images/gallery/hero-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Chocolate & Art Show Dallas - Immersive art experience",
+        alt: "Chocolate and Art Show Dallas - Immersive art experience",
       },
     ],
-    siteName: "Chocolate & Art Show",
+    siteName: "Chocolate and Art Show",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     site: "@chocolateandartshow",
     creator: "@chocolateandartshow",
-    title: "Chocolate & Art Show — Dallas | September 18-19, 2025",
+    title: "Chocolate and Art Show — Dallas | September 18-19, 2025",
     description: "Immersive art, live music, body painting, and artisan chocolate. Two nights in Dallas at Lofty Spaces. 21+ event featuring local artists and DJs.",
     images: ["https://chocolateandartshow.com/images/gallery/hero-image.jpg"],
   },

@@ -1,5 +1,5 @@
 /**
- * Font configuration for Chocolate & Art Show
+ * Font configuration for Chocolate and Art Show
  * Using Next.js font optimization for performance
  */
 

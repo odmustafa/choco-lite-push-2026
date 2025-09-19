@@ -22,13 +22,36 @@ export default async function Page({ params }: { params: { role: string; usernam
   const role = params.role === "vendor" ? "vendor" : "artist";
   const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username: params.username });
   if (!data) notFound();
-  return <ArtistProfileTemplate profile={{
-    displayName: data.profile.displayName ?? data.user?.fullName,
-    bio: data.profile.bio,
-    avatarUrl: data.profile.avatarUrl,
-    coverUrl: data.profile.coverUrl,
-    links: data.profile.links ?? undefined,
-    gallery: data.profile.gallery ?? undefined,
-  }} />;
-}
 
+  const userId = data.user?._id;
+  let gallery: string[] | undefined = data.profile.gallery ?? undefined;
+  let badges: { badgeType: string; earnedAt: number }[] | undefined = undefined;
+
+  if (userId) {
+    const [artwork, userBadges] = await Promise.all([
+      fetchQuery(api.userArtwork.getUserArtwork, { userId, publicOnly: true }),
+      fetchQuery(api.userBadges.getUserBadges, { userId, visibleOnly: true }),
+    ]);
+    if (!gallery || gallery.length === 0) {
+      gallery = artwork.filter(a => a.isPublic).sort((a, b) => a.displayOrder - b.displayOrder).map(a => a.filePath);
+    }
+    badges = userBadges?.map(b => ({ badgeType: b.badgeType, earnedAt: b.earnedAt }));
+  }
+
+  const locationText = data.city ? `${data.city.name}, ${data.city.state}` : null;
+
+  return (
+    <ArtistProfileTemplate
+      profile={{
+        displayName: data.profile.displayName ?? data.user?.fullName,
+        bio: data.profile.bio,
+        avatarUrl: data.profile.avatarUrl,
+        coverUrl: data.profile.coverUrl,
+        links: data.profile.links ?? undefined,
+        gallery,
+        locationText,
+        badges,
+      }}
+    />
+  );
+}

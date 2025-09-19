@@ -1,6 +1,7 @@
 import {
   HeroSection,
-  GallerySection
+  GallerySection,
+  ExperienceHighlights
 } from "@/components/sections";
 
 
@@ -18,6 +19,9 @@ export default function Home() {
 
       {/* CTA Bar Component */}
       {/* <CtaBar /> */}
+      {/* Experience Highlights */}
+      <ExperienceHighlights />
+
 
       {/* Gallery Section */}
       <GallerySection />

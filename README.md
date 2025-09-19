@@ -1,6 +1,6 @@
 # Next.js Conversion Branch
 
-This branch contains the Next.js conversion workspace for the Chocolate & Art Show website.
+This branch contains the Next.js conversion workspace for the Chocolate and Art Show website.
 
 ## Branch Purpose
 

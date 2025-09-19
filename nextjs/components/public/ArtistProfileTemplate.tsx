@@ -15,6 +15,8 @@ export type PublicProfile = {
     tiktok?: string;
   };
   gallery?: string[];
+  locationText?: string | null;
+  badges?: { badgeType: string; earnedAt: number }[];
 };
 
 export default function ArtistProfileTemplate({ profile }: { profile: PublicProfile }) {
@@ -37,18 +39,35 @@ export default function ArtistProfileTemplate({ profile }: { profile: PublicProf
           </div>
           <div className="pb-2">
             <h1 className="text-2xl font-semibold">{profile.displayName ?? "Artist"}</h1>
-            {profile.bio && <p className="text-neutral-300 mt-1 max-w-2xl">{profile.bio}</p>}
+            {profile.locationText && (
+              <p className="text-neutral-400 text-sm mt-0.5">{profile.locationText}</p>
+            )}
+            {profile.bio && <p className="text-neutral-300 mt-2 max-w-2xl">{profile.bio}</p>}
           </div>
         </div>
 
         {/* Links */}
         {profile.links && (
           <div className="mt-6 flex flex-wrap gap-3 text-sm text-neutral-300">
-            {Object.entries(profile.links).filter(([,v]) => !!v).map(([k, v]) => (
+            {Object.entries(profile.links).filter(([, v]) => !!v).map(([k, v]) => (
               <a key={k} href={v as string} target="_blank" rel="noreferrer" className="rounded-md bg-neutral-800 px-3 py-1 hover:bg-neutral-700">
                 {k}
               </a>
             ))}
+          </div>
+        )}
+
+        {/* Badges */}
+        {profile.badges && profile.badges.length > 0 && (
+          <div className="mt-6">
+            <h2 className="text-sm uppercase tracking-wide text-neutral-400 mb-2">Badges</h2>
+            <div className="flex flex-wrap gap-2">
+              {profile.badges.map((b, i) => (
+                <span key={i} className="inline-flex items-center rounded-full bg-neutral-800 px-2.5 py-1 text-xs text-neutral-200 border border-neutral-700">
+                  {b.badgeType}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
@@ -66,4 +85,3 @@ export default function ArtistProfileTemplate({ profile }: { profile: PublicProf
     </div>
   );
 }
-

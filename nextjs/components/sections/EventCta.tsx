@@ -12,10 +12,10 @@ export default function EventCta() {
         Ready to Experience Dallas?
       </h2>
       <div className="ticket-section">
-        <a 
+        <a
           href="https://www.eventbrite.com/e/chocolate-and-art-show-dallas-tickets-1354176742089"
-          className="ticket-btn" 
-          target="_blank" 
+          className="ticket-btn"
+          target="_blank"
           rel="noopener"
         >
           Get Your Tickets Now
@@ -24,7 +24,7 @@ export default function EventCta() {
       <p style={{ color: 'var(--fg)', marginTop: '1rem' }}>
         Questions?{' '}
         <button
-          onClick={() => openCompose('info@chocolateandartshow.com', 'Dallas Event Question', 'I have a question about the Dallas Chocolate & Art Show...')}
+          onClick={() => openCompose('info@chocolateandartshow.com', 'Dallas Event Question', 'I have a question about the Dallas Chocolate and Art Show...')}
           style={{
             background: 'none',
             border: 'none',

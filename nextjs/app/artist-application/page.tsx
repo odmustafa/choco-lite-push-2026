@@ -14,7 +14,7 @@ export default async function ArtistApplicationPage() {
           <div className="mb-8">
             <h1 className="text-4xl font-bold text-white mb-2">Artist Application</h1>
             <p className="text-gray-300">
-              Submit your artwork for consideration in upcoming Chocolate & Art Shows
+              Submit your artwork for consideration in upcoming Chocolate and Art Shows
             </p>
           </div>
 
@@ -36,4 +36,3 @@ export default async function ArtistApplicationPage() {
     </div>
   )
 }
-

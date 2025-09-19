@@ -1,4 +1,4 @@
-# Chocolate & Art Show - Development Log
+# Chocolate and Art Show - Development Log
 
 ## 📅 September 18, 2025 - Footer “Upcoming Show”, Data Cleanup, Profiles UX
 

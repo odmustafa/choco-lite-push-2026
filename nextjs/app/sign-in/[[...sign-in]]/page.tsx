@@ -6,7 +6,7 @@ export default function SignInPage() {
             <div className="w-full max-w-md">
                 <div className="text-center mb-8">
                     <h1 className="text-4xl font-bold text-white mb-2">Welcome Back</h1>
-                    <p className="text-gray-300">Sign in to your Chocolate & Art Show account</p>
+                    <p className="text-gray-300">Sign in to your Chocolate and Art Show account</p>
                 </div>
 
                 <SignIn

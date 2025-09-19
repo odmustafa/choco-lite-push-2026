@@ -92,7 +92,7 @@ export function BadgePin({ badge, artistName }: BadgePinProps) {
                       : "attending"}
               </p>
 
-              <div className="text-foreground font-semibold mb-1">Chocolate & Art Show • {badge.city}</div>
+              <div className="text-foreground font-semibold mb-1">Chocolate and Art Show • {badge.city}</div>
 
               <div className="text-sm text-muted-foreground">
                 {formatDate(badge.showDates.night1)} • {formatDate(badge.showDates.night2)}

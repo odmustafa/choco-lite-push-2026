@@ -2,7 +2,7 @@ export default function StructuredData() {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Chocolate & Art Show",
+    "name": "Chocolate and Art Show",
     "description": "An immersive experience combining visual art, live music, body painting, and artisan chocolate. A 21+ event featuring local artists, live performances, and interactive art experiences.",
     "url": "https://chocolateandartshow.com",
     "logo": {
@@ -21,7 +21,7 @@ export default function StructuredData() {
     },
     "event": {
       "@type": "Event",
-      "name": "Chocolate & Art Show Dallas",
+      "name": "Chocolate and Art Show Dallas",
       "startDate": "2025-09-18T19:00:00-05:00",
       "endDate": "2025-09-20T01:00:00-05:00",
       "location": {
@@ -48,7 +48,7 @@ export default function StructuredData() {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "Chocolate & Art Show",
+    "name": "Chocolate and Art Show",
     "url": "https://chocolateandartshow.com",
     "potentialAction": {
       "@type": "SearchAction",

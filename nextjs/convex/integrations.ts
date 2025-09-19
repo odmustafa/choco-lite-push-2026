@@ -289,7 +289,7 @@ export const syncEventbriteNewEvents = action({
       const showId = await ctx.runMutation(api.shows.createShow, {
         cityId: city._id,
         venueId: venueDoc._id,
-        title: ev.name ?? `Chocolate & Art Show - ${city.name}`,
+        title: ev.name ?? `Chocolate and Art Show - ${city.name}`,
         description: undefined,
         date: startMs,
         endDate: endMs,

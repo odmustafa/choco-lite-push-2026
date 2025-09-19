@@ -2,16 +2,16 @@ export default function FaqStructuredData() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "name": "Chocolate & Art Show FAQ",
-    "description": "Frequently asked questions about Chocolate & Art Show Dallas - event details, tickets, venue information, and more.",
+    "name": "Chocolate and Art Show FAQ",
+    "description": "Frequently asked questions about Chocolate and Art Show Dallas - event details, tickets, venue information, and more.",
     "url": "https://chocolateandartshow.com/faq",
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "What is Chocolate & Art Show?",
+        "name": "What is Chocolate and Art Show?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Chocolate & Art Show is an immersive 21+ experience combining visual art, live music, body painting, and artisan chocolate. It's a curated event featuring local Dallas artists, live performances, and interactive art experiences in a gallery-style setting."
+          "text": "Chocolate and Art Show is an immersive 21+ experience combining visual art, live music, body painting, and artisan chocolate. It's a curated event featuring local Dallas artists, live performances, and interactive art experiences in a gallery-style setting."
         }
       },
       {

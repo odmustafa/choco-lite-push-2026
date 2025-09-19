@@ -413,7 +413,7 @@ export const getNextUpcomingShowWithDetails = query({
     const all = await ctx.db.query("shows").collect();
     const dayMs = 24 * 60 * 60 * 1000;
     const candidates = all
-      .filter((s) => (s.endDate ?? (s.date + dayMs - 1)) >= now)
+      .filter((s) => ((s.endDate ?? s.date) + dayMs - 1) >= now)
       .sort((a, b) => a.date - b.date);
     const next = candidates[0];
     if (!next) return null;

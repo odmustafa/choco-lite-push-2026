@@ -6,11 +6,11 @@ import InfoSection from '@/components/sections/InfoSection';
 import { CtaBar } from '@/components/sections';
 
 export const metadata: Metadata = {
-  title: 'Apply — Chocolate & Art Show | Artists & Vendors',
-  description: 'Apply to participate in Chocolate & Art Show as an artist or vendor. Join our immersive art experience in cities across the country.',
+  title: 'Apply — Chocolate and Art Show | Artists & Vendors',
+  description: 'Apply to participate in Chocolate and Art Show as an artist or vendor. Join our immersive art experience in cities across the country.',
   openGraph: {
-    title: 'Apply — Chocolate & Art Show | Artists & Vendors',
-    description: 'Apply to participate in Chocolate & Art Show as an artist or vendor. Join our immersive art experience in cities across the country.',
+    title: 'Apply — Chocolate and Art Show | Artists & Vendors',
+    description: 'Apply to participate in Chocolate and Art Show as an artist or vendor. Join our immersive art experience in cities across the country.',
     url: 'https://chocolateandartshow.com/apply',
   },
 };

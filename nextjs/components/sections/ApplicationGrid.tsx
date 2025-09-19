@@ -29,11 +29,11 @@ function CityApplicationCard({ cityName, state, showsPerYear }: CityApplicationC
         </ul>
       </div>
       <div className="city-card__actions">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/artist-application" className="btn btn-primary">
+        <div className="flex flex-col gap-3">
+          <Link href="/artist-application" className="btn btn-primary btn-block">
             Apply as Artist
           </Link>
-          <Link href="/vendor-application" className="btn btn-secondary">
+          <Link href="/vendor-application" className="btn btn-secondary btn-block">
             Apply as Vendor
           </Link>
         </div>

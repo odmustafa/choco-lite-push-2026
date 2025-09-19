@@ -1,10 +1,10 @@
 /**
- * Event constants for the Chocolate & Art Show Dallas
+ * Event constants for the Chocolate and Art Show Dallas
  * These details must remain accurate and consistent
  */
 
 export const EVENT_DETAILS = {
-  name: 'Chocolate & Art Show Dallas',
+  name: 'Chocolate and Art Show Dallas',
   dates: 'September 18-19, 2025',
   days: ['Thursday', 'Friday'],
   venue: {

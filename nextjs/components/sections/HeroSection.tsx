@@ -1,15 +1,50 @@
 'use client';
 
 import { monoton } from "@/lib/fonts";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+
+function formatDateRange(startMs: number, endMs?: number) {
+  const start = new Date(startMs);
+  const end = endMs ? new Date(endMs) : undefined;
+  const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(start);
+  const day = start.getUTCDate();
+  const year = start.getUTCFullYear();
+  if (end) {
+    const sameMonth = end.getUTCFullYear() === year && end.getUTCMonth() === start.getUTCMonth();
+    if (sameMonth) {
+      return `${monthLong} ${day}-${end.getUTCDate()}, ${year}`;
+    }
+    const endFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(end);
+    const startFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(start);
+    return `${startFmt} – ${endFmt}`;
+  }
+  return `${monthLong} ${day}, ${year}`;
+}
 
 export default function HeroSection() {
+  const show = useQuery(api.shows.getNextUpcomingShowWithDetails, {});
+
+  const cityName = show?.city?.name ?? "";
+  const state = show?.city?.state ?? "";
+  const cityLine = show ? `${cityName}${state ? ", " + state : ""}` : "";
+  const dateLine = show ? formatDateRange(show.date, show.endDate) : "";
+  const detailsUrl = show && show.slugYear && show.slugCity && show.slugDate
+    ? `/shows/${show.slugYear}/${show.slugCity}/${show.slugDate}`
+    : "/shows";
+  const ticketUrl = show?.eventbriteUrl ?? detailsUrl;
+
   return (
-    <section className="hero" aria-label="Dallas Hero">
+    <section className="hero" aria-label={`${cityName || 'Loading'} Hero`}>
       <div className="overlay" aria-hidden="true"></div>
 
       <div className="hero-content">
         {/* Hidden h1 for accessibility */}
-        <h1 className="sr-only">Chocolate & Art Show Dallas - September 18-19, 2025</h1>
+        <h1 className="sr-only">
+          {show
+            ? `Chocolate and Art Show ${cityLine} - ${dateLine}`
+            : 'Chocolate and Art Show — Upcoming Show'}
+        </h1>
 
         {/* Neon Sign */}
         <div className="neon-sign" role="img" aria-label="Chocolate and Art Show neon sign">
@@ -26,14 +61,16 @@ export default function HeroSection() {
 
         {/* Cialdini-framed CTAs */}
         <div className="hero-cta">
-          <h2 className="cta-title">Dallas — September 18-19, 2025</h2>
+          <h2 className="cta-title">{show ? `${cityLine} — ${dateLine}` : 'Loading…'}</h2>
           <div className="ticket-buttons">
             <a
               className="btn-textured"
-              href="/events/dallas-tx-2025-09-18-19/"
-              aria-label="Dallas Tickets - 2 nights only"
+              href={ticketUrl}
+              target={show?.eventbriteUrl ? '_blank' : undefined}
+              rel={show?.eventbriteUrl ? 'noopener' : undefined}
+              aria-label={`${cityName || 'City'} Tickets - 2 nights only`}
             >
-              Dallas Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.
+              {show ? `${cityName} Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.` : 'Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.'}
             </a>
           </div>
         </div>

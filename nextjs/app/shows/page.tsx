@@ -3,26 +3,26 @@ import EventsHeader from '@/components/sections/EventsHeader';
 import EventsGrid from '@/components/sections/EventsGrid';
 
 export const metadata: Metadata = {
-  title: 'Shows — Chocolate & Art Show',
-  description: 'Chocolate & Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
+  title: 'Shows — Chocolate and Art Show',
+  description: 'Chocolate and Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
   openGraph: {
-    title: 'Shows — Chocolate & Art Show',
-    description: 'Chocolate & Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
+    title: 'Shows — Chocolate and Art Show',
+    description: 'Chocolate and Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
     type: 'website',
     url: 'https://chocolateandartshow.com/shows/',
     images: [
       {
         url: 'https://chocolateandartshow.com/images/gallery/hero-image.jpg',
-        alt: 'Chocolate & Art Show Events',
+        alt: 'Chocolate and Art Show Events',
       },
     ],
-    siteName: 'Chocolate & Art Show',
+    siteName: 'Chocolate and Art Show',
   },
   twitter: {
     card: 'summary_large_image',
     site: '@chocolateandartshow',
-    title: 'Shows — Chocolate & Art Show',
-    description: 'Chocolate & Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
+    title: 'Shows — Chocolate and Art Show',
+    description: 'Chocolate and Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
     images: ['https://chocolateandartshow.com/images/gallery/hero-image.jpg'],
   },
 };

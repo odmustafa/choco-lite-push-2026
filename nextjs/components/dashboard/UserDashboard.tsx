@@ -63,12 +63,12 @@ export default function UserDashboard() {
 
                     {/* User Stats */}
                     <section className="cities-grid mb-8">
-                        <article className="city-card">
+                        <article className="city-card flex flex-col h-full">
                             <div className="city-card__header">
                                 <h2 className="city-card__title">My Applications</h2>
                                 <span className="city-card__status">{totalApplications}</span>
                             </div>
-                            <div className="city-card__details">
+                            <div className="city-card__details" style={{ flexGrow: 1 }}>
                                 <div className="city-card__detail">
                                     {pendingApplications} pending • {approvedApplications} approved
                                 </div>
@@ -80,14 +80,14 @@ export default function UserDashboard() {
                             </div>
                         </article>
 
-                        <article className="city-card">
+                        <article className="city-card flex flex-col h-full">
                             <div className="city-card__header">
                                 <h2 className="city-card__title">Profile</h2>
                                 <span className={`city-card__status ${convexUser.bio ? 'bg-success' : 'bg-warning'}`}>
                                     {convexUser.bio ? 'Complete' : 'Incomplete'}
                                 </span>
                             </div>
-                            <div className="city-card__details">
+                            <div className="city-card__details" style={{ flexGrow: 1 }}>
                                 <div className="city-card__detail">
                                     Manage your profile and preferences
                                 </div>
@@ -99,12 +99,12 @@ export default function UserDashboard() {
                             </div>
                         </article>
 
-                        <article className="city-card">
+                        <article className="city-card flex flex-col h-full">
                             <div className="city-card__header">
                                 <h2 className="city-card__title">Badges</h2>
                                 <span className="city-card__status">{userBadges?.length || 0}</span>
                             </div>
-                            <div className="city-card__details">
+                            <div className="city-card__details" style={{ flexGrow: 1 }}>
                                 <div className="city-card__detail">
                                     Achievements and participation badges
                                 </div>

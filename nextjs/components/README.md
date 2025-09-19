@@ -1,6 +1,6 @@
 # Components Directory
 
-This directory contains all React components for the Chocolate & Art Show website.
+This directory contains all React components for the Chocolate and Art Show website.
 
 ## Structure
 

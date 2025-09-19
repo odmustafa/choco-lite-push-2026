@@ -19,3 +19,5 @@ export { default as EventDetails } from './EventDetails';
 export { default as EventCta } from './EventCta';
 export { default as EventsHeader } from './EventsHeader';
 export { default as EventsGrid } from './EventsGrid';
+
+export { default as ExperienceHighlights } from './ExperienceHighlights';

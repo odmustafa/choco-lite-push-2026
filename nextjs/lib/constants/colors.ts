@@ -1,5 +1,5 @@
 /**
- * Color constants for the Chocolate & Art Show website
+ * Color constants for the Chocolate and Art Show website
  * These colors must never be changed - they define the brand identity
  */
 

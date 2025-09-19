@@ -3,11 +3,11 @@ import GalleryHeader from '@/components/sections/GalleryHeader';
 import CityAlbums from '@/components/sections/CityAlbums';
 
 export const metadata: Metadata = {
-  title: 'Gallery — Chocolate & Art Show | Event Photos',
-  description: 'Browse photos from Chocolate & Art Show events across different cities. See the immersive art experiences, performances, and community moments.',
+  title: 'Gallery — Chocolate and Art Show | Event Photos',
+  description: 'Browse photos from Chocolate and Art Show events across different cities. See the immersive art experiences, performances, and community moments.',
   openGraph: {
-    title: 'Gallery — Chocolate & Art Show',
-    description: 'Browse photos from Chocolate & Art Show events across different cities. See the immersive art experiences, performances, and community moments.',
+    title: 'Gallery — Chocolate and Art Show',
+    description: 'Browse photos from Chocolate and Art Show events across different cities. See the immersive art experiences, performances, and community moments.',
     url: 'https://chocolateandartshow.com/gallery',
   },
 };

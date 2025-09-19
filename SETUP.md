@@ -1,4 +1,4 @@
-# Chocolate & Art Show - Development Setup Guide
+# Chocolate and Art Show - Development Setup Guide
 
 ## 🚀 Quick Start
 

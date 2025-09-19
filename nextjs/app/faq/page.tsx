@@ -5,27 +5,27 @@ import FaqCta from '@/components/sections/FaqCta';
 import FaqStructuredData from '@/components/FaqStructuredData';
 
 export const metadata: Metadata = {
-  title: 'FAQ — Chocolate & Art Show Dallas | Frequently Asked Questions',
-  description: 'Get answers to frequently asked questions about Chocolate & Art Show Dallas. Age requirements, tickets, venue info, and more.',
+  title: 'FAQ — Chocolate and Art Show Dallas | Frequently Asked Questions',
+  description: 'Get answers to frequently asked questions about Chocolate and Art Show Dallas. Age requirements, tickets, venue info, and more.',
   keywords: ['FAQ', 'Chocolate Art Show', 'Dallas events', 'tickets', '21+ event', 'venue information', 'art show questions'],
   openGraph: {
-    title: 'FAQ — Chocolate & Art Show Dallas | Frequently Asked Questions',
-    description: 'Get answers to frequently asked questions about Chocolate & Art Show Dallas. Age requirements, tickets, venue info, and more.',
+    title: 'FAQ — Chocolate and Art Show Dallas | Frequently Asked Questions',
+    description: 'Get answers to frequently asked questions about Chocolate and Art Show Dallas. Age requirements, tickets, venue info, and more.',
     type: 'website',
     url: 'https://chocolateandartshow.com/faq',
     images: [
       {
         url: 'https://chocolateandartshow.com/images/gallery/hero-image.jpg',
-        alt: 'Chocolate & Art Show Dallas FAQ',
+        alt: 'Chocolate and Art Show Dallas FAQ',
       },
     ],
-    siteName: 'Chocolate & Art Show',
+    siteName: 'Chocolate and Art Show',
   },
   twitter: {
     card: 'summary',
     site: '@chocolateandartshow',
-    title: 'FAQ — Chocolate & Art Show Dallas',
-    description: 'Get answers to frequently asked questions about Chocolate & Art Show Dallas. Age requirements, tickets, venue info, and more.',
+    title: 'FAQ — Chocolate and Art Show Dallas',
+    description: 'Get answers to frequently asked questions about Chocolate and Art Show Dallas. Age requirements, tickets, venue info, and more.',
     images: ['https://chocolateandartshow.com/images/gallery/hero-image.jpg'],
   },
 };
