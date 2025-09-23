@@ -165,6 +165,7 @@ export default defineSchema({
         // Eventbrite integration
         eventbriteEventId: v.optional(v.string()),
         eventbriteUrl: v.optional(v.string()),
+        eventImageUrl: v.optional(v.string()),
 
         // Slug routing
         slugYear: v.optional(v.number()),

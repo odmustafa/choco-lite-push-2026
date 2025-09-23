@@ -5,12 +5,13 @@ import { notFound } from "next/navigation";
 
 export const revalidate = 300; // ISR: 5 minutes
 
-export async function generateMetadata({ params }: { params: { role: string; username: string } }) {
-  const role = params.role === "vendor" ? "vendor" : "artist";
+export async function generateMetadata({ params }: { params: Promise<{ role: string; username: string }> }) {
+  const { role: roleParam, username } = await params;
+  const role = roleParam === "vendor" ? "vendor" : "artist";
   try {
-    const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username: params.username });
+    const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username });
     if (!data) return { title: "Profile not found" };
-    const title = `${data.profile.displayName ?? data.user?.fullName ?? params.username} | Chocolate & Art Show`;
+    const title = `${data.profile.displayName ?? data.user?.fullName ?? username} | Chocolate & Art Show`;
     const description = data.profile.bio ?? `Public ${role} profile`;
     return { title, description };
   } catch {
@@ -18,9 +19,10 @@ export async function generateMetadata({ params }: { params: { role: string; use
   }
 }
 
-export default async function Page({ params }: { params: { role: string; username: string } }) {
-  const role = params.role === "vendor" ? "vendor" : "artist";
-  const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username: params.username });
+export default async function Page({ params }: { params: Promise<{ role: string; username: string }> }) {
+  const { role: roleParam, username } = await params;
+  const role = roleParam === "vendor" ? "vendor" : "artist";
+  const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username });
   if (!data) notFound();
 
   const userId = data.user?._id;

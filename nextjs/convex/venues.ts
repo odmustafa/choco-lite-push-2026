@@ -258,14 +258,18 @@ export const getVenuesWithShowCounts = query({
           .withIndex("by_venue", (q) => q.eq("venueId", venue._id))
           .collect();
 
-        const upcomingShows = shows.filter(s => s.date > Date.now());
-        const pastShows = shows.filter(s => s.date <= Date.now());
+        const now = Date.now();
+        const dayMs = 24 * 60 * 60 * 1000;
+        const isUpcomingOrOngoing = (s: typeof shows[number]) => ((s.endDate ?? s.date) + dayMs - 1) >= now;
+
+        const upcomingOrOngoing = shows.filter(isUpcomingOrOngoing);
+        const past = shows.filter((s) => !isUpcomingOrOngoing(s));
 
         return {
           ...venue,
           totalShows: shows.length,
-          upcomingShows: upcomingShows.length,
-          pastShows: pastShows.length,
+          upcomingShows: upcomingOrOngoing.length,
+          pastShows: past.length,
         };
       })
     );

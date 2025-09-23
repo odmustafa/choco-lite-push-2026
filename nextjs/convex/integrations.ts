@@ -125,6 +125,7 @@ export const fetchEventbriteEvent = action({
       endUtc: event.end?.utc ?? null,
       timezone: event.start?.timezone ?? null,
       status: event.status ?? null,
+      logoUrl: event.logo?.url ?? null,
       venue: event.venue
         ? {
           id: event.venue.id,
@@ -176,6 +177,7 @@ export const syncEventbriteShow = mutation({
       title: event.name?.text ?? show.title,
       description: event.description?.text ?? show.description,
       eventbriteUrl: event.url ?? show.eventbriteUrl,
+      eventImageUrl: event.logo?.url ?? (show as any).eventImageUrl,
     };
 
     if (startUtc) patch.date = startUtc; // store UTC ms; UI formats appropriately
@@ -216,6 +218,7 @@ export const listEventbriteOrgEvents = action({
       endUtc: ev.end?.utc ?? null,
       timezone: ev.start?.timezone ?? null,
       status: ev.status ?? null,
+      logoUrl: ev.logo?.url ?? null,
       venue: ev.venue ? {
         id: ev.venue.id,
         name: ev.venue.name,
@@ -305,6 +308,11 @@ export const syncEventbriteNewEvents = action({
         eventbriteEventId: ev.id,
         eventbriteUrl: ev.url ?? undefined,
       });
+
+      // Set cover image from Eventbrite logo if available
+      if (ev.logoUrl) {
+        await ctx.runMutation(api.shows.updateShow, { showId, eventImageUrl: ev.logoUrl });
+      }
 
       created.push(showId as unknown as string);
     }

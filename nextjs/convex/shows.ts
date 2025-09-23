@@ -239,6 +239,7 @@ export const updateShow = mutation({
     )),
     eventbriteEventId: v.optional(v.string()),
     eventbriteUrl: v.optional(v.string()),
+    eventImageUrl: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { showId, ...updates } = args;
@@ -402,6 +403,45 @@ export const listShowSlugs = query({
       .map((s) => ({ year: s.slugYear as number, city: s.slugCity as string, dateSlug: s.slugDate as string }));
   },
 });
+// Get shows by venue, split into past vs upcoming/ongoing
+export const getShowsByVenue = query({
+  args: { venueId: v.id("venues") },
+  handler: async (ctx, args) => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const shows = await ctx.db
+      .query("shows")
+      .withIndex("by_venue", (q) => q.eq("venueId", args.venueId))
+      .collect();
+
+    const isUpcomingOrOngoing = (s: Doc<"shows">) => ((s.endDate ?? s.date) + dayMs - 1) >= now;
+
+    const upcomingOrOngoing = shows
+      .filter(isUpcomingOrOngoing)
+      .sort((a, b) => a.date - b.date);
+
+    const past = shows
+      .filter((s) => !isUpcomingOrOngoing(s))
+      .sort((a, b) => b.date - a.date);
+
+    return { upcomingOrOngoing, past } as const;
+  },
+});
+
+// Featured image for a show from mediaGallery (fallback if no Eventbrite image)
+export const getFeaturedImageForShow = query({
+  args: { showId: v.id("shows") },
+  handler: async (ctx, args) => {
+    const media = await ctx.db
+      .query("mediaGallery")
+      .withIndex("by_show_featured", (q) => q.eq("showId", args.showId).eq("isFeatured", true))
+      .collect();
+    const images = media.filter((m) => m.fileType === "image");
+    const sorted = images.sort((a, b) => a.displayOrder - b.displayOrder);
+    return sorted[0] ?? null;
+  },
+});
+
 
 
 // Get the next upcoming (or ongoing) show with city & venue details.
