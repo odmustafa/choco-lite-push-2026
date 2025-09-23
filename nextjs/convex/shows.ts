@@ -462,3 +462,47 @@ export const getNextUpcomingShowWithDetails = query({
     return { ...next, city, venue } as const;
   },
 });
+
+// List distinct years that have shows (from slugYear)
+export const listYears = query({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("shows").withIndex("by_slug").collect();
+    const years = Array.from(new Set(docs.map((s) => s.slugYear as number))).filter(Boolean).sort((a, b) => b - a);
+    return years;
+  },
+});
+
+// Get all shows for a given year
+export const getShowsByYear = query({
+  args: { year: v.number() },
+  handler: async (ctx, args) => {
+    const docs = await ctx.db
+      .query("shows")
+      .withIndex("by_slug", (q) => q.eq("slugYear", args.year))
+      .collect();
+    return docs.sort((a, b) => a.date - b.date);
+  },
+});
+
+// Get all shows for a given year and city (by slugCity)
+export const getShowsByYearAndCity = query({
+  args: { year: v.number(), city: v.string() },
+  handler: async (ctx, args) => {
+    const docs = await ctx.db
+      .query("shows")
+      .withIndex("by_slug", (q) => q.eq("slugYear", args.year).eq("slugCity", args.city))
+      .collect();
+    return docs.sort((a, b) => a.date - b.date);
+  },
+});
+
+// List all shows (for /shows/all)
+export const listAllShows = query({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("shows").collect();
+    // Sort newest first
+    return docs.sort((a, b) => b.date - a.date);
+  },
+});
