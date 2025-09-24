@@ -4,7 +4,6 @@ import ShowsTable, { ShowRow } from "@/components/shows/ShowsTable";
 
 export const revalidate = 3600;
 
-
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }) {
   const { city } = await params;
   const titleCity = city.replaceAll("-", " ").replace(/\b\w/g, (m) => m.toUpperCase());
@@ -48,3 +47,4 @@ export default async function Page({ params }: { params: Promise<{ city: string 
     </div>
   );
 }
+

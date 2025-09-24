@@ -69,7 +69,7 @@ export default async function ShowsPage() {
                   <summary className="btn btn-secondary">by City</summary>
                   <ul className="menu dropdown-content z-10 p-2 shadow bg-gray-900 border border-gray-700 rounded-md w-48 max-h-64 overflow-y-auto">
                     {cities.map((c: string) => (
-                      <li key={c}><Link href={`/shows/${c}`}>{c.replaceAll('-', ' ')}</Link></li>
+                      <li key={c}><Link href={`/shows/city/${c}`}>{c.replaceAll('-', ' ')}</Link></li>
                     ))}
                   </ul>
                 </details>
