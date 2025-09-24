@@ -248,10 +248,47 @@ export const syncEventbriteNewEvents = action({
 
     const pad = (n: number) => n.toString().padStart(2, '0');
 
+    const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     for (const ev of events.slice(0, limit)) {
-      // Skip if already imported
       const existing = await ctx.runQuery(api.shows.getShowByEventbriteId, { eventbriteEventId: ev.id });
-      if (existing) continue;
+
+      // Times
+      const startMs = ev.startUtc ? Date.parse(ev.startUtc) : Date.now();
+      const endMs = ev.endUtc ? Date.parse(ev.endUtc) : undefined;
+      const startD = new Date(startMs);
+      const endD = endMs ? new Date(endMs) : undefined;
+      const startTime = `${pad(startD.getUTCHours())}:${pad(startD.getUTCMinutes())}`;
+      const endTime = endD ? `${pad(endD.getUTCHours())}:${pad(endD.getUTCMinutes())}` : '23:59';
+
+      if (existing) {
+        // Update existing show fields and recompute slugYear/slugDate based on new dates
+        const cityDoc = await ctx.runQuery(api.cities.getCityById, { cityId: existing.cityId });
+        const slugYear = startD.getUTCFullYear();
+        const monthNames = [
+          'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'
+        ];
+        const month = monthNames[startD.getUTCMonth()];
+        const day1 = startD.getUTCDate();
+        const sameMonth = endD && endD.getUTCFullYear() === slugYear && endD.getUTCMonth() === startD.getUTCMonth();
+        const slugDate = endD && sameMonth ? `${month}-${day1}-${endD.getUTCDate()}` : `${month}-${day1}`;
+        const slugCity = cityDoc ? slugify(cityDoc.name) : (existing.slugCity as string | undefined);
+
+        await ctx.runMutation(api.shows.updateShow, {
+          showId: existing._id,
+          title: ev.name ?? existing.title,
+          description: existing.description,
+          date: startMs,
+          endDate: endMs,
+          startTime,
+          endTime,
+          eventbriteUrl: ev.url ?? existing.eventbriteUrl,
+          eventImageUrl: ev.logoUrl ?? (existing as any).eventImageUrl,
+          slugYear,
+          slugCity,
+          slugDate,
+        });
+        continue;
+      }
 
       const venue = ev.venue;
       if (!venue || !venue.city || !venue.region) {
@@ -279,14 +316,6 @@ export const syncEventbriteNewEvents = action({
       });
       const venueDoc = await ctx.runQuery(api.venues.getVenueById, { venueId });
       if (!venueDoc) continue;
-
-      // Times
-      const startMs = ev.startUtc ? Date.parse(ev.startUtc) : Date.now();
-      const endMs = ev.endUtc ? Date.parse(ev.endUtc) : undefined;
-      const startD = new Date(startMs);
-      const endD = endMs ? new Date(endMs) : undefined;
-      const startTime = `${pad(startD.getUTCHours())}:${pad(startD.getUTCMinutes())}`;
-      const endTime = endD ? `${pad(endD.getUTCHours())}:${pad(endD.getUTCMinutes())}` : '23:59';
 
       // Create Show (uses createShow to compute slug fields)
       const showId = await ctx.runMutation(api.shows.createShow, {

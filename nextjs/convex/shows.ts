@@ -216,6 +216,7 @@ export const updateShow = mutation({
     title: v.optional(v.string()),
     description: v.optional(v.string()),
     date: v.optional(v.number()),
+    endDate: v.optional(v.number()),
     startTime: v.optional(v.string()),
     endTime: v.optional(v.string()),
     ticketPrice: v.optional(v.object({
@@ -240,6 +241,9 @@ export const updateShow = mutation({
     eventbriteEventId: v.optional(v.string()),
     eventbriteUrl: v.optional(v.string()),
     eventImageUrl: v.optional(v.string()),
+    slugYear: v.optional(v.number()),
+    slugCity: v.optional(v.string()),
+    slugDate: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { showId, ...updates } = args;
@@ -460,6 +464,26 @@ export const getNextUpcomingShowWithDetails = query({
     const city = await ctx.db.get(next.cityId);
     const venue = await ctx.db.get(next.venueId);
     return { ...next, city, venue } as const;
+  },
+});
+
+// Distinct cities (slugCity) that have shows
+export const listCitiesWithShows = query({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("shows").withIndex("by_slug").collect();
+    const cities = Array.from(new Set(docs.map((s) => (s.slugCity as string) || ""))).filter((c) => !!c);
+    return cities.sort((a, b) => a.localeCompare(b));
+  },
+});
+
+// Get all shows for a given city across all years (sorted newest first)
+export const getShowsByCityAllYears = query({
+  args: { city: v.string() },
+  handler: async (ctx, args) => {
+    const docs = await ctx.db.query("shows").collect();
+    const filtered = docs.filter((s) => (s.slugCity as string) === args.city);
+    return filtered.sort((a, b) => b.date - a.date);
   },
 });
 
