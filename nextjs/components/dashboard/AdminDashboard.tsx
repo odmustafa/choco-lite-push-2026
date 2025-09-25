@@ -3,13 +3,16 @@
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { useState } from 'react';
-import { Id } from '@/convex/_generated/dataModel';
+import { Id, Doc } from '@/convex/_generated/dataModel';
 import { useRoleAccess } from '@/hooks/useRoleAccess';
 import { BadgeStats, BadgeLeaderboard } from '@/components/badges/BadgeDisplay';
 import DataManagerCitiesForm from '@/components/admin/DataManagerCitiesForm';
 import DataManagerVenues from '@/components/admin/DataManagerVenues';
 import DataManagerShows from '@/components/admin/DataManagerShows';
 import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
+
+import WindowModal from '@/components/ui/WindowModal';
+import ModalDock from '@/components/ui/ModalDock';
 
 
 export default function AdminDashboard() {
@@ -41,6 +44,59 @@ export default function AdminDashboard() {
     const updateVendorStatus = useMutation(api.vendorApplications.updateVendorApplicationStatus);
     const updateContactStatus = useMutation(api.contactForms.updateContactStatus);
     const toggleCityApplications = useMutation(api.cities.toggleApplications);
+
+    // Modal windows state for viewing full applications
+    type ArtistAppDoc = Doc<'artistApplications'> & { user?: { fullName?: string; email?: string } | null };
+    type VendorAppDoc = Doc<'vendorApplications'> & { user?: { fullName?: string; email?: string } | null };
+    type AppWindow = { id: string; label: string; type: 'artist' | 'vendor'; app: ArtistAppDoc | VendorAppDoc; minimized: boolean };
+    const [appWindows, setAppWindows] = useState<AppWindow[]>([]);
+
+    const openAppWindow = (type: 'artist' | 'vendor', app: ArtistAppDoc | VendorAppDoc) => {
+        const id = `${type}-${app._id}`;
+        setAppWindows((prev) => {
+            const idx = prev.findIndex((w) => w.id === id);
+            if (idx >= 0) {
+                const copy = prev.slice();
+                const w = { ...copy[idx], minimized: false };
+                copy.splice(idx, 1); copy.push(w);
+                return copy;
+            }
+            const label = `${type === 'artist' ? 'Artist' : 'Vendor'}: ${app.user?.fullName || app._id}`;
+            const next = [...prev, { id, label, type, app, minimized: false }];
+            if (next.length > 10) next.shift();
+            return next;
+        });
+    };
+
+    const closeAppWindow = (id: string) => setAppWindows((prev) => prev.filter((w) => w.id !== id));
+    const minimizeAppWindow = (id: string) => setAppWindows((prev) => prev.map((w) => (w.id === id ? { ...w, minimized: true } : w)));
+    const restoreAppWindow = (id: string) => setAppWindows((prev) => prev.map((w) => (w.id === id ? { ...w, minimized: false } : w)));
+
+    const ArtistAppDetails = ({ app }: { app: ArtistAppDoc }) => (
+        <div className="space-y-2 text-sm">
+            <div><span className="text-gray-400">Name:</span> {app.user?.fullName}</div>
+            <div><span className="text-gray-400">Email:</span> {app.user?.email}</div>
+            <div><span className="text-gray-400">Medium:</span> {app.medium}</div>
+            <div><span className="text-gray-400">Experience:</span> {app.experienceLevel}</div>
+            {app.artistStatement && (
+                <div>
+                    <span className="text-gray-400">Statement:</span>
+                    <div className="whitespace-pre-wrap mt-1">{app.artistStatement}</div>
+                </div>
+            )}
+        </div>
+    );
+
+    const VendorAppDetails = ({ app }: { app: VendorAppDoc }) => (
+        <div className="space-y-2 text-sm">
+            <div><span className="text-gray-400">Name:</span> {app.user?.fullName}</div>
+            <div><span className="text-gray-400">Email:</span> {app.user?.email}</div>
+            <div><span className="text-gray-400">Business:</span> {app.businessName}</div>
+            <div><span className="text-gray-400">Products:</span> {app.productDescription}</div>
+            <div><span className="text-gray-400">Booth Size:</span> {app.boothSizeNeeded}</div>
+        </div>
+    );
+
 
     // Loading state
     if (!isLoaded || !artistApplications || !vendorApplications || !contactSubmissions || !userStats || !allCities) {
@@ -115,6 +171,7 @@ export default function AdminDashboard() {
         }
     };
 
+
     return (
         <div className="min-h-screen bg-black text-white">
             <div className="container mx-auto px-4 py-8">
@@ -166,7 +223,6 @@ export default function AdminDashboard() {
                                 </div>
                             </div>
                         </article>
-
                         <article className="city-card">
                             <div className="city-card__header">
                                 <h2 className="city-card__title">Total Users</h2>
@@ -276,7 +332,7 @@ export default function AdminDashboard() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {artistApplications.map((app: { _id: string; user?: { fullName?: string; email?: string } | null; status?: string; submittedAt?: number; medium?: string; experienceLevel?: string; artistStatement?: string }) => (
+                                            {artistApplications.map((app: ArtistAppDoc) => (
                                                 <tr key={app._id} className="border-b border-gray-800">
                                                     <td className="py-3 text-white">{app.user?.fullName}</td>
                                                     <td className="py-3 text-gray-300">{app.user?.email}</td>
@@ -292,16 +348,24 @@ export default function AdminDashboard() {
                                                         </span>
                                                     </td>
                                                     <td className="py-3">
-                                                        <select
-                                                            value={app.status}
-                                                            onChange={(e) => handleStatusUpdate('artist', app._id as Id<'artistApplications'>, e.target.value)}
-                                                            className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
-                                                        >
-                                                            <option value="pending">Pending</option>
-                                                            <option value="under_review">Under Review</option>
-                                                            <option value="approved">Approved</option>
-                                                            <option value="rejected">Rejected</option>
-                                                        </select>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                onClick={() => openAppWindow('artist', app)}
+                                                                className="px-2 py-1 text-sm rounded border border-gray-600 bg-gray-800 hover:bg-gray-700 text-white"
+                                                            >
+                                                                View
+                                                            </button>
+                                                            <select
+                                                                value={app.status}
+                                                                onChange={(e) => handleStatusUpdate('artist', app._id as Id<'artistApplications'>, e.target.value)}
+                                                                className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
+                                                            >
+                                                                <option value="pending">Pending</option>
+                                                                <option value="under_review">Under Review</option>
+                                                                <option value="approved">Approved</option>
+                                                                <option value="rejected">Rejected</option>
+                                                            </select>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -327,7 +391,7 @@ export default function AdminDashboard() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {vendorApplications.map((app: { _id: string; user?: { fullName?: string; email?: string } | null; status?: string; submittedAt?: number; businessName?: string; productDescription?: string; boothSizeNeeded?: string }) => (
+                                            {vendorApplications.map((app: VendorAppDoc) => (
                                                 <tr key={app._id} className="border-b border-gray-800">
                                                     <td className="py-3 text-white">{app.user?.fullName}</td>
                                                     <td className="py-3 text-gray-300">{app.businessName}</td>
@@ -343,16 +407,24 @@ export default function AdminDashboard() {
                                                         </span>
                                                     </td>
                                                     <td className="py-3">
-                                                        <select
-                                                            value={app.status}
-                                                            onChange={(e) => handleStatusUpdate('vendor', app._id as Id<'vendorApplications'>, e.target.value)}
-                                                            className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
-                                                        >
-                                                            <option value="pending">Pending</option>
-                                                            <option value="under_review">Under Review</option>
-                                                            <option value="approved">Approved</option>
-                                                            <option value="rejected">Rejected</option>
-                                                        </select>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                onClick={() => openAppWindow('vendor', app)}
+                                                                className="px-2 py-1 text-sm rounded border border-gray-600 bg-gray-800 hover:bg-gray-700 text-white"
+                                                            >
+                                                                View
+                                                            </button>
+                                                            <select
+                                                                value={app.status}
+                                                                onChange={(e) => handleStatusUpdate('vendor', app._id as Id<'vendorApplications'>, e.target.value)}
+                                                                className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
+                                                            >
+                                                                <option value="pending">Pending</option>
+                                                                <option value="under_review">Under Review</option>
+                                                                <option value="approved">Approved</option>
+                                                                <option value="rejected">Rejected</option>
+                                                            </select>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -678,6 +750,33 @@ export default function AdminDashboard() {
                             </div>
                         )}
                     </section>
+
+                    {/* Modal Dock */}
+                    <ModalDock
+                        items={appWindows
+                            .filter((w) => w.minimized)
+                            .map((w) => ({ id: w.id, label: w.label, onRestore: () => restoreAppWindow(w.id) }))}
+                    />
+
+                    {/* Open Modals */}
+                    {appWindows
+                        .filter((w) => !w.minimized)
+                        .map((w) => (
+                            <WindowModal
+                                key={w.id}
+                                open
+                                title={w.label}
+                                onClose={() => closeAppWindow(w.id)}
+                                onMinimize={() => minimizeAppWindow(w.id)}
+                            >
+                                {w.type === 'artist' ? (
+                                    <ArtistAppDetails app={w.app as ArtistAppDoc} />
+                                ) : (
+                                    <VendorAppDetails app={w.app as VendorAppDoc} />
+                                )}
+                            </WindowModal>
+                        ))}
+
                 </div>
             </div>
         </div>
