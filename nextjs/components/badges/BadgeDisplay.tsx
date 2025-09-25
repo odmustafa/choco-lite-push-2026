@@ -12,12 +12,12 @@ interface BadgeDisplayProps {
   visibleOnly?: boolean;
 }
 
-export default function BadgeDisplay({ 
-  userId, 
-  showId, 
-  size = 'medium', 
+export default function BadgeDisplay({
+  userId,
+  showId,
+  size = 'medium',
   showLabels = true,
-  visibleOnly = true 
+  visibleOnly = true
 }: BadgeDisplayProps) {
   const badges = useQuery(api.userBadges.getUserBadges, {
     userId,
@@ -30,19 +30,18 @@ export default function BadgeDisplay({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className={`animate-pulse bg-gray-700 rounded-full ${
-              size === 'small' ? 'w-6 h-6' :
+            className={`animate-pulse bg-gray-700 rounded-full ${size === 'small' ? 'w-6 h-6' :
               size === 'medium' ? 'w-8 h-8' :
-              'w-12 h-12'
-            }`}
+                'w-12 h-12'
+              }`}
           />
         ))}
       </div>
     );
   }
 
-  const filteredBadges = showId 
-    ? badges.filter(badge => badge.showId === showId)
+  const filteredBadges = showId
+    ? badges.filter((badge: { showId?: Id<'shows'> }) => badge.showId === showId)
     : badges;
 
   if (filteredBadges.length === 0) {
@@ -112,11 +111,11 @@ export default function BadgeDisplay({
 
   return (
     <div className="flex flex-wrap gap-2">
-      {filteredBadges.map((badge) => (
+      {filteredBadges.map((badge: { _id: Id<'userBadges'>; _creationTime: number; userId: Id<'users'>; showId: Id<'shows'>; badgeType: 'attendee' | 'artist' | 'vendor' | 'crew' | 'staff'; earnedAt: number; isVisible: boolean }) => (
         <div key={badge._id} className="flex items-center">
           <div
             className={`
-              ${sizeClasses[size]} 
+              ${sizeClasses[size]}
               ${getBadgeColor(badge.badgeType)}
               rounded-full flex items-center justify-center text-white font-bold
               shadow-lg border-2 border-white
@@ -178,13 +177,13 @@ export function BadgeStats({ showId }: BadgeStatsProps) {
   return (
     <div className="bg-gray-900 rounded-lg p-6">
       <h3 className="text-lg font-bold text-white mb-4">Badge Statistics</h3>
-      
+
       <div className="space-y-3">
         <div className="flex justify-between items-center pb-2 border-b border-gray-700">
           <span className="text-white font-medium">Total Badges</span>
           <span className="text-pink-400 font-bold text-lg">{stats.total}</span>
         </div>
-        
+
         {badgeTypes.map((badge) => (
           <div key={badge.type} className="flex justify-between items-center">
             <div className="flex items-center">
@@ -238,20 +237,20 @@ export function BadgeLeaderboard({ limit = 10 }: BadgeLeaderboardProps) {
   return (
     <div className="bg-gray-900 rounded-lg p-6">
       <h3 className="text-lg font-bold text-white mb-4">Badge Leaderboard</h3>
-      
+
       <div className="space-y-3">
-        {leaderboard.map((entry, index) => (
+        {leaderboard.map((entry: { userId: string; user?: { fullName?: string } | null; attendee: number; artist: number; vendor: number; crew: number; staff: number; totalBadges: number }, index: number) => (
           <div key={entry.userId} className="flex items-center space-x-3">
             <div className={`
               w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm
-              ${index === 0 ? 'bg-yellow-500' : 
-                index === 1 ? 'bg-gray-400' : 
-                index === 2 ? 'bg-orange-600' : 
-                'bg-gray-600'}
+              ${index === 0 ? 'bg-yellow-500' :
+                index === 1 ? 'bg-gray-400' :
+                  index === 2 ? 'bg-orange-600' :
+                    'bg-gray-600'}
             `}>
               {index + 1}
             </div>
-            
+
             <div className="flex-1">
               <p className="text-white font-medium">
                 {entry.user?.fullName || 'Unknown User'}
@@ -264,7 +263,7 @@ export function BadgeLeaderboard({ limit = 10 }: BadgeLeaderboardProps) {
                 {entry.staff > 0 && <span className="text-red-400">👑{entry.staff}</span>}
               </div>
             </div>
-            
+
             <div className="text-pink-400 font-bold">
               {entry.totalBadges}
             </div>

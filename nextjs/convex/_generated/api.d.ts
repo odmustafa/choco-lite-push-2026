@@ -20,6 +20,7 @@ import type * as artistApplications from "../artistApplications.js";
 import type * as badgeSystem from "../badgeSystem.js";
 import type * as cities from "../cities.js";
 import type * as contactForms from "../contactForms.js";
+import type * as crons from "../crons.js";
 import type * as files from "../files.js";
 import type * as integrations from "../integrations.js";
 import type * as profiles from "../profiles.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   badgeSystem: typeof badgeSystem;
   cities: typeof cities;
   contactForms: typeof contactForms;
+  crons: typeof crons;
   files: typeof files;
   integrations: typeof integrations;
   profiles: typeof profiles;

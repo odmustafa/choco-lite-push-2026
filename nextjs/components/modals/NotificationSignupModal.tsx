@@ -113,7 +113,7 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
               required
             >
               <option value="">Select a city</option>
-              {cities?.map((city) => (
+              {cities?.map((city: { _id: Id<'cities'>; name?: string; state?: string }) => (
                 <option key={city._id} value={city._id}>
                   {city.name}, {city.state}
                 </option>
@@ -150,11 +150,10 @@ export default function NotificationSignupModal({ isOpen, onClose }: Notificatio
 
           {/* Submit message */}
           {submitMessage && (
-            <div className={`text-sm p-3 rounded ${
-              submitMessage.includes('Success')
+            <div className={`text-sm p-3 rounded ${submitMessage.includes('Success')
                 ? 'bg-green-100 text-green-700'
                 : 'bg-red-100 text-red-700'
-            }`}>
+              }`}>
               {submitMessage}
             </div>
           )}

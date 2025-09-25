@@ -72,7 +72,7 @@ export default function ArtistApplicationForm({
 
     useEffect(() => {
         if (userBadges && userBadges.length > 0) {
-            const hasArtistBadge = userBadges.some(b => b.badgeType === 'artist');
+            const hasArtistBadge = userBadges.some((b: { badgeType?: string }) => b.badgeType === 'artist');
             if (hasArtistBadge) {
                 setFormData(prev => ({ ...prev, hasParticipatedBefore: true }));
             }
@@ -251,7 +251,7 @@ export default function ArtistApplicationForm({
                         <option value="" disabled>
                             {acceptingShows && acceptingShows.length > 0 ? 'Select a show...' : 'No shows currently accepting applications'}
                         </option>
-                        {acceptingShows?.map((s) => {
+                        {acceptingShows?.map((s: { _id: Id<'shows'>; date: number; endDate?: number; city?: { name?: string } | null; state?: string; venue?: { name?: string } | null }) => {
                             const start = new Date(s.date);
                             const end = s.endDate ? new Date(s.endDate) : undefined;
                             const monthName = start.toLocaleString('default', { month: 'long' });

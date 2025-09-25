@@ -82,7 +82,7 @@ export default function DataManagerVenues() {
         value={cityId ?? ""}
         onChange={(e) => setCityId(e.target.value as Id<"cities">)}
       >
-        {cities?.map((c) => (
+        {cities?.map((c: Doc<'cities'>) => (
           <option key={c._id} value={c._id as string}>
             {c.name}, {c.state}
           </option>
@@ -92,7 +92,7 @@ export default function DataManagerVenues() {
     [cities, cityId]
   );
 
-  const selectedCity = useMemo(() => cities?.find((c) => c._id === cityId) ?? null, [cities, cityId]);
+  const selectedCity = useMemo(() => cities?.find((c: Doc<'cities'>) => c._id === cityId) ?? null, [cities, cityId]);
 
   return (
     <div className="space-y-6">
@@ -232,7 +232,7 @@ function VenueDetailsModal({ venue, onClose }: { venue: Doc<'venues'>; onClose: 
           {shows === undefined && <div className="text-sm text-gray-400">Loading…</div>}
           {shows && shows.upcomingOrOngoing.length === 0 && <div className="text-sm text-gray-500">None</div>}
           <ul className="space-y-1">
-            {shows?.upcomingOrOngoing.map((s) => (
+            {shows?.upcomingOrOngoing.map((s: Doc<'shows'>) => (
               <li key={s._id} className="text-sm">
                 <a href={`/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`} className="text-pink-400 hover:text-pink-300 underline">
                   {s.title}
@@ -246,7 +246,7 @@ function VenueDetailsModal({ venue, onClose }: { venue: Doc<'venues'>; onClose: 
           <h4 className="text-white font-medium mb-2">Past Shows</h4>
           {shows && shows.past.length === 0 && <div className="text-sm text-gray-500">None</div>}
           <ul className="space-y-1 max-h-64 overflow-auto pr-2">
-            {shows?.past.map((s) => (
+            {shows?.past.map((s: Doc<'shows'>) => (
               <li key={s._id} className="text-sm">
                 <a href={`/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`} className="text-pink-400 hover:text-pink-300 underline">
                   {s.title}

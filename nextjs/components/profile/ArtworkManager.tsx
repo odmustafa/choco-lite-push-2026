@@ -93,13 +93,13 @@ export default function ArtworkManager() {
       {/* Artwork List */}
       {userArtwork && userArtwork.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {userArtwork.map((artwork) => (
+          {userArtwork.map((artwork: { _id: string; title?: string; isPublic?: boolean; medium?: string; description?: string; dimensions?: string }) => (
             <div key={artwork._id} className="bg-gray-800 rounded-lg p-4">
               <div className="flex items-start justify-between mb-3">
                 <h3 className="text-white font-medium">{artwork.title}</h3>
                 <div className="flex space-x-2">
                   <button
-                    onClick={() => toggleVisibility(artwork._id, artwork.isPublic)}
+                    onClick={() => toggleVisibility(artwork._id as Id<'userArtwork'>, artwork.isPublic ?? false)}
                     className={`text-xs px-2 py-1 rounded ${artwork.isPublic
                       ? 'bg-green-600 text-white'
                       : 'bg-gray-600 text-gray-300'
@@ -108,7 +108,7 @@ export default function ArtworkManager() {
                     {artwork.isPublic ? 'Public' : 'Private'}
                   </button>
                   <button
-                    onClick={() => handleDelete(artwork._id)}
+                    onClick={() => handleDelete(artwork._id as Id<'userArtwork'>)}
                     className="text-red-400 hover:text-red-300"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

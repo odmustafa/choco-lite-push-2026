@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { Doc } from "@/convex/_generated/dataModel";
+
 
 export default function DataManagerShows() {
   const cities = useQuery(api.cities.getAll);
@@ -44,7 +46,7 @@ export default function DataManagerShows() {
         value={cityId ?? ""}
         onChange={(e) => setCityId(e.target.value as Id<"cities">)}
       >
-        {cities?.map((c) => (
+        {cities?.map((c: { _id: Id<'cities'>; name: string; state: string }) => (
           <option key={c._id} value={c._id as string}>
             {c.name}, {c.state}
           </option>
@@ -61,7 +63,7 @@ export default function DataManagerShows() {
         value={venueId ?? ""}
         onChange={(e) => setVenueId(e.target.value as Id<"venues">)}
       >
-        {venues?.map((v) => (
+        {venues?.map((v: { _id: Id<'venues'>; name: string }) => (
           <option key={v._id} value={v._id as string}>
             {v.name}
           </option>

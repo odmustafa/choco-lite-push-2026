@@ -35,9 +35,12 @@ export default async function Page({ params }: { params: Promise<{ role: string;
       fetchQuery(api.userBadges.getUserBadges, { userId, visibleOnly: true }),
     ]);
     if (!gallery || gallery.length === 0) {
-      gallery = artwork.filter(a => a.isPublic).sort((a, b) => a.displayOrder - b.displayOrder).map(a => a.filePath);
+      gallery = artwork
+        .filter((a: { isPublic?: boolean }) => !!a.isPublic)
+        .sort((a: { displayOrder?: number }, b: { displayOrder?: number }) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+        .map((a: { filePath: string }) => a.filePath);
     }
-    badges = userBadges?.map(b => ({ badgeType: b.badgeType, earnedAt: b.earnedAt }));
+    badges = userBadges?.map((b: { badgeType: string; earnedAt: number }) => ({ badgeType: b.badgeType, earnedAt: b.earnedAt }));
   }
 
   const locationText = data.city ? `${data.city.name}, ${data.city.state}` : null;

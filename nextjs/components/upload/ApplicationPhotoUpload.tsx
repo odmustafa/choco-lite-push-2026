@@ -28,7 +28,7 @@ export default function ApplicationPhotoUpload({
   // Get existing photo for this upload order
   const existingPhoto = useQuery(api.applicationPhotos.getApplicationPhotos, {
     artistApplicationId,
-  })?.find(photo => photo.uploadOrder === uploadOrder);
+  })?.find((photo: { uploadOrder?: number }) => photo.uploadOrder === uploadOrder);
 
   // Get the application to access userId
   const application = useQuery(api.artistApplications.getArtistApplicationById, {

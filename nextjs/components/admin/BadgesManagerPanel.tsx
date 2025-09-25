@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { Doc } from "@/convex/_generated/dataModel";
+
 import { useUser } from "@clerk/nextjs";
 
 const BADGE_TYPES = ["attendee", "artist", "vendor", "crew", "staff"] as const;
@@ -69,7 +71,7 @@ export default function BadgesManagerPanel() {
       value={showId ?? ""}
       onChange={(e) => setShowId(e.target.value as Id<"shows">)}
     >
-      {allShows?.page?.map((s) => (
+      {allShows?.page?.map((s: Doc<'shows'>) => (
         <option key={s._id} value={s._id as string}>
           {s.title} · {s.date}
         </option>
@@ -88,7 +90,7 @@ export default function BadgesManagerPanel() {
             className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white" />
           {search && results && (
             <div className="mt-2 border border-gray-700 rounded divide-y divide-gray-700">
-              {results.map((u) => (
+              {results.map((u: { _id: Id<'users'>; fullName?: string; firstName?: string; lastName?: string; email: string }) => (
                 <button type="button" key={u._id} onClick={() => setSelectedUser(u)}
                   className="w-full text-left px-3 py-2 hover:bg-gray-700 text-gray-200">
                   {u.fullName || `${u.firstName} ${u.lastName}`} – {u.email}

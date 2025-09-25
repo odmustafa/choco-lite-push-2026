@@ -5,8 +5,8 @@ import ShowsTable, { ShowRow } from "@/components/shows/ShowsTable";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const years = await fetchQuery(api.shows.listYears, {});
-  return years.map((y) => ({ year: String(y) }));
+  const years: number[] = await fetchQuery(api.shows.listYears, {});
+  return years.map((y: number) => ({ year: String(y) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ year: string }> }) {
@@ -16,10 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
 
 export default async function Page({ params }: { params: Promise<{ year: string }> }) {
   const { year } = await params;
-  const all = await fetchQuery(api.shows.listAllShowsWithComputedStatuses, {});
-  const shows = all.filter((s) => s.slugYear === Number(year));
+  type ShowDoc = import("@/convex/_generated/dataModel").Doc<'shows'> & { _computed?: { primary?: string | null; secondary?: string | null } };
+  const all: ShowDoc[] = await fetchQuery(api.shows.listAllShowsWithComputedStatuses, {});
+  const shows = all.filter((s: ShowDoc) => s.slugYear === Number(year));
 
-  const rows: ShowRow[] = shows.map((s) => {
+  const rows: ShowRow[] = shows.map((s: ShowDoc) => {
     const primary = s._computed?.primary as string | null | undefined;
     const secondary = s._computed?.secondary as string | null | undefined;
     const computed = [primary, secondary].filter(Boolean).join(" — ");

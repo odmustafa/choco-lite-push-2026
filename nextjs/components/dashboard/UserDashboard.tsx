@@ -38,13 +38,13 @@ export default function UserDashboard() {
 
     const totalApplications = (artistApplications?.length || 0) + (vendorApplications?.length || 0);
     const pendingApplications = [
-        ...(artistApplications?.filter(app => app.status === 'pending') || []),
-        ...(vendorApplications?.filter(app => app.status === 'pending') || [])
+        ...(artistApplications?.filter((app: { status?: string }) => app.status === 'pending') || []),
+        ...(vendorApplications?.filter((app: { status?: string }) => app.status === 'pending') || [])
     ].length;
 
     const approvedApplications = [
-        ...(artistApplications?.filter(app => app.status === 'approved') || []),
-        ...(vendorApplications?.filter(app => app.status === 'approved') || [])
+        ...(artistApplications?.filter((app: { status?: string }) => app.status === 'approved') || []),
+        ...(vendorApplications?.filter((app: { status?: string }) => app.status === 'approved') || [])
     ].length;
 
     return (
@@ -179,7 +179,7 @@ export default function UserDashboard() {
                         <section className="mb-8">
                             <h2 className="text-2xl font-bold text-white mb-6">Recent Applications</h2>
                             <div className="space-y-4">
-                                {artistApplications?.slice(0, 3).map((application) => (
+                                {artistApplications?.slice(0, 3).map((application: { _id: string; status?: string; submittedAt?: number; showId?: string; medium?: string; artistStatement?: string; show?: { title?: string } | null }) => (
                                     <div key={application._id} className="bg-gray-900 border border-gray-600 rounded-lg p-4">
                                         <div className="flex items-center justify-between">
                                             <div>
@@ -188,7 +188,7 @@ export default function UserDashboard() {
                                                     {application.show?.title} • {application.medium}
                                                 </p>
                                                 <p className="text-gray-400 text-xs">
-                                                    Submitted {new Date(application.submittedAt).toLocaleDateString()}
+                                                    Submitted {new Date(application.submittedAt ?? 0).toLocaleDateString()}
                                                 </p>
                                             </div>
                                             <div className="text-right">
@@ -197,14 +197,14 @@ export default function UserDashboard() {
                                                         application.status === 'under_review' ? 'bg-yellow-100 text-yellow-800' :
                                                             'bg-gray-100 text-gray-800'
                                                     }`}>
-                                                    {application.status.replace('_', ' ')}
+                                                    {(application.status ?? '').replace('_', ' ')}
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
 
-                                {vendorApplications?.slice(0, 3).map((application) => (
+                                {vendorApplications?.slice(0, 3).map((application: { _id: string; status?: string; submittedAt?: number; showId?: string; businessName?: string; productDescription?: string; show?: { title?: string } | null }) => (
                                     <div key={application._id} className="bg-gray-900 border border-gray-600 rounded-lg p-4">
                                         <div className="flex items-center justify-between">
                                             <div>
@@ -213,7 +213,7 @@ export default function UserDashboard() {
                                                     {application.show?.title} • {application.businessName}
                                                 </p>
                                                 <p className="text-gray-400 text-xs">
-                                                    Submitted {new Date(application.submittedAt).toLocaleDateString()}
+                                                    Submitted {new Date(application.submittedAt ?? 0).toLocaleDateString()}
                                                 </p>
                                             </div>
                                             <div className="text-right">
@@ -222,7 +222,7 @@ export default function UserDashboard() {
                                                         application.status === 'under_review' ? 'bg-yellow-100 text-yellow-800' :
                                                             'bg-gray-100 text-gray-800'
                                                     }`}>
-                                                    {application.status.replace('_', ' ')}
+                                                    {(application.status ?? '').replace('_', ' ')}
                                                 </span>
                                             </div>
                                         </div>

@@ -74,12 +74,12 @@ export default function ApplicationGrid() {
 
   return (
     <section className="application-grid">
-      {citiesAcceptingApplications.map((city) => (
+      {citiesAcceptingApplications.map((city: { _id: string; name?: string; state?: string; showsPerYear?: number }) => (
         <CityApplicationCard
           key={city._id}
-          cityName={city.name}
-          state={city.state}
-          showsPerYear={city.showsPerYear}
+          cityName={city.name ?? ''}
+          state={city.state ?? ''}
+          showsPerYear={city.showsPerYear ?? 0}
         />
       ))}
     </section>

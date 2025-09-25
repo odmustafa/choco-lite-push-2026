@@ -189,3 +189,5 @@ description: "Rules and guidelines for the Chocolate & Art Show website developm
 - **NEVER** modify the 21+ age requirement
 - **NEVER** alter the brand messaging or tone
 - **NEVER** remove existing social media links or contact information
+
+- User requires Eventbrite-driven show status logic (primary: Upcoming/Completed; secondary: Early Bird/On Sale/SOLD OUT with specific rules and 48h thresholds), ensure sync imports all ~65 events, redesign admin dashboard to avoid horizontal scrolling, and implement center-aligned popup modals with macOS-like controls and minimize-to-tab behavior (max 10) with blur/dim animations across the site; use real integrations (no placeholders).

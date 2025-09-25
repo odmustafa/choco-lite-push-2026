@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { v } from "convex/values";
 import { action, mutation, query } from "./_generated/server";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 
 // Helper: ensure the caller is an admin
 async function ensureAdmin(ctx: any) {
@@ -415,5 +415,95 @@ export const refreshEventbriteAvailabilityForUpcoming = action({
     }
 
     return { updatedCount: updated.length, updated } as const;
+  },
+});
+
+
+// Refresh ticket availability for a single show and self-schedule next refresh based on timing rules
+export const refreshEventbriteAvailabilityForShow = action({
+  args: { showId: v.id("shows") },
+  handler: async (ctx, args) => {
+    await ensureAdmin(ctx);
+    const show = await ctx.runQuery(api.shows.getShowById, { showId: args.showId });
+    if (!show) throw new Error("Show not found");
+    if (!show.eventbriteEventId) return { ok: false as const, reason: "no_eventbrite_id" };
+
+    const tokenRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.token" });
+    if (!tokenRow) throw new Error("Eventbrite token not configured");
+    const token = tokenRow.value as string;
+
+    const fetchAvailability = async (eventId: string) => {
+      const res = await fetch(`https://www.eventbriteapi.com/v3/events/${eventId}/ticket_classes/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`Eventbrite API error (${res.status})`);
+      const data = (await res.json()) as { ticket_classes?: Array<{ on_sale_status?: string; inventory?: { remaining?: number | null } }>; };
+      let available = 0;
+      let soldOutCount = 0;
+      for (const t of data.ticket_classes ?? []) {
+        const rem = (t.inventory?.remaining ?? 0) || 0;
+        available += rem;
+        if ((t.on_sale_status ?? "").toLowerCase() === "sold_out") soldOutCount += 1;
+      }
+      return { available, isSoldOut: available <= 0 || (soldOutCount > 0 && available <= 0) };
+    };
+
+    try {
+      const { available, isSoldOut } = await fetchAvailability(String(show.eventbriteEventId));
+      await ctx.runMutation(api.shows.updateShow, {
+        showId: show._id,
+        availableTickets: available,
+        isSoldOut,
+        status: isSoldOut ? "sold_out" : show.status,
+      } as any);
+      await ctx.runMutation(api.shows.updateShow, { showId: show._id, ticketsLastCheckedAt: Date.now() } as any);
+    } catch (e) {
+      console.error("Availability refresh error", e);
+    }
+
+    // Self-schedule next refresh per timing rules
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const twoHours = 2 * 60 * 60 * 1000;
+    const sixHours = 6 * 60 * 60 * 1000;
+    const twelveHours = 12 * 60 * 60 * 1000;
+    const start = show.date;
+    const end = show.endDate ?? show.date;
+
+    let interval = dayMs; // baseline nightly
+    if (now < start) {
+      const days = (start - now) / dayMs;
+      if (days > 30) interval = dayMs; // nightly
+      else if (days > 7) interval = twelveHours; // 12h
+      else if (days > 2) interval = sixHours; // 6h
+      else interval = twoHours; // 2h close to event
+    } else if (now >= start && now <= end) {
+      interval = twoHours; // during event
+    } else {
+      const elapsed = now - end;
+      if (elapsed < 7 * dayMs) interval = 48 * 60 * 60 * 1000; // every 48h for a week
+      else return { ok: true as const, scheduled: false }; // archival; stop scheduling
+    }
+
+    await ctx.scheduler.runAt(now + interval, api.integrations.refreshEventbriteAvailabilityForShow, { showId: show._id });
+    return { ok: true as const, scheduled: true };
+  },
+});
+
+// Nightly orchestrator to seed refresh scheduling across shows
+export const kickoffAvailabilityScheduling = action({
+  args: {},
+  handler: async (ctx): Promise<{ ok: true; seeded: number }> => {
+    await ensureAdmin(ctx);
+    const shows = await ctx.runQuery(api.shows.listAllShows, {});
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    for (const s of shows) {
+      if (!s.eventbriteEventId) continue;
+      const end = s.endDate ?? s.date;
+      if (now > end + 7 * dayMs) continue; // older than 1 week post-event: archival
+      await ctx.scheduler.runAfter(0, api.integrations.refreshEventbriteAvailabilityForShow, { showId: s._id });
+    }
+    return { ok: true as const, seeded: shows.length };
   },
 });
