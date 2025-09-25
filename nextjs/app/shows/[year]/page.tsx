@@ -16,16 +16,22 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
 
 export default async function Page({ params }: { params: Promise<{ year: string }> }) {
   const { year } = await params;
-  const shows = await fetchQuery(api.shows.getShowsByYear, { year: Number(year) });
+  const all = await fetchQuery(api.shows.listAllShowsWithComputedStatuses, {});
+  const shows = all.filter((s) => s.slugYear === Number(year));
 
-  const rows: ShowRow[] = shows.map((s) => ({
-    city: String(s.slugCity || ""),
-    date: s.date,
-    endDate: s.endDate ?? undefined,
-    title: s.title,
-    path: `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`,
-    status: s.status,
-  }));
+  const rows: ShowRow[] = shows.map((s) => {
+    const primary = s._computed?.primary as string | null | undefined;
+    const secondary = s._computed?.secondary as string | null | undefined;
+    const computed = [primary, secondary].filter(Boolean).join(" — ");
+    return {
+      city: String(s.slugCity || ""),
+      date: s.date,
+      endDate: s.endDate ?? undefined,
+      title: s.title,
+      path: `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`,
+      status: computed || s.status,
+    };
+  });
 
   return (
     <div className="container mx-auto px-4 py-8">

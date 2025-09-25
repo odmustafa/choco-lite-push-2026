@@ -167,6 +167,12 @@ export default defineSchema({
         eventbriteUrl: v.optional(v.string()),
         eventImageUrl: v.optional(v.string()),
 
+        // Live ticket availability snapshot (from Eventbrite)
+        availableTickets: v.optional(v.number()),
+        isSoldOut: v.optional(v.boolean()),
+        ticketsLastCheckedAt: v.optional(v.number()),
+
+
         // Slug routing
         slugYear: v.optional(v.number()),
         slugCity: v.optional(v.string()),

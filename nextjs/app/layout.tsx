@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: "https://chocolateandartshow.com/",
     images: [
       {
-        url: "https://chocolateandartshow.com/images/gallery/hero-image.jpg",
+        url: "https://media.chocolateandartshow.com/images/meta/choco-logo.png",
         width: 1200,
         height: 630,
         alt: "Chocolate and Art Show Dallas - Immersive art experience",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     creator: "@chocolateandartshow",
     title: "Chocolate and Art Show — Dallas | September 18-19, 2025",
     description: "Immersive art, live music, body painting, and artisan chocolate. Two nights in Dallas at Lofty Spaces. 21+ event featuring local artists and DJs.",
-    images: ["https://chocolateandartshow.com/images/gallery/hero-image.jpg"],
+    images: ["https://media.chocolateandartshow.com/images/meta/choco-logo.png"],
   },
   icons: {
     icon: "/images/brand/choco-logo.png",

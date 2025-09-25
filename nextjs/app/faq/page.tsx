@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: 'https://chocolateandartshow.com/faq',
     images: [
       {
-        url: 'https://chocolateandartshow.com/images/gallery/hero-image.jpg',
+        url: 'https://media.chocolateandartshow.com/images/meta/choco-logo.png',
         alt: 'Chocolate and Art Show Dallas FAQ',
       },
     ],
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     site: '@chocolateandartshow',
     title: 'FAQ — Chocolate and Art Show Dallas',
     description: 'Get answers to frequently asked questions about Chocolate and Art Show Dallas. Age requirements, tickets, venue info, and more.',
-    images: ['https://chocolateandartshow.com/images/gallery/hero-image.jpg'],
+    images: ['https://media.chocolateandartshow.com/images/meta/choco-logo.png'],
   },
 };
 

@@ -10,6 +10,9 @@ import DataManagerCitiesForm from '@/components/admin/DataManagerCitiesForm';
 import DataManagerVenues from '@/components/admin/DataManagerVenues';
 import DataManagerShows from '@/components/admin/DataManagerShows';
 import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
+import WindowModal from "@/components/ui/WindowModal";
+import ModalDock from "@/components/ui/ModalDock";
+
 
 
 // Minimal type for selected artist application to satisfy linting without over-coupling
@@ -31,9 +34,24 @@ interface SelectedArtistApp {
     specialRequirements?: string | null;
 }
 
+interface SelectedVendorApp {
+    _id: string | Id<"vendorApplications">;
+    status: "pending" | "under_review" | "approved" | "rejected" | "waitlisted";
+    user?: { fullName?: string; email?: string } | null;
+    businessName?: string | null;
+    productDescription?: string | null;
+    boothSizeNeeded?: string | null;
+    show?: { title?: string } | null;
+    showId: string | Id<"shows">;
+    submittedAt: number;
+}
+
 export default function AdminDashboard() {
     const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'sync' | 'maintenance' | 'settings'>('overview');
     const [selectedArtistApp, setSelectedArtistApp] = useState<SelectedArtistApp | null>(null);
+
+    const [selectedVendorApp, setSelectedVendorApp] = useState<SelectedVendorApp | null>(null);
+    const [dockItems, setDockItems] = useState<{ id: string; label: string; onRestore: () => void }[]>([]);
 
 
     // Role-based access control
@@ -60,6 +78,9 @@ export default function AdminDashboard() {
     const [eventsPreview, setEventsPreview] = useState<{ id: string; name: string | null; venue: { city: string | null } | null }[] | null>(null);
     const [checking, setChecking] = useState(false);
     const [syncing, setSyncing] = useState(false);
+    const refreshAvailability = useAction(api.integrations.refreshEventbriteAvailabilityForUpcoming);
+    const [syncingAvail, setSyncingAvail] = useState(false);
+
 
     // Maintenance mutations
     const normalizeCities = useMutation(api.cities.adminNormalizeAndDeduplicateCities);
@@ -979,16 +1000,24 @@ export default function AdminDashboard() {
                                                         </span>
                                                     </td>
                                                     <td className="py-3">
-                                                        <select
-                                                            value={app.status}
-                                                            onChange={(e) => handleStatusUpdate('vendor', app._id, e.target.value)}
-                                                            className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
-                                                        >
-                                                            <option value="pending">Pending</option>
-                                                            <option value="under_review">Under Review</option>
-                                                            <option value="approved">Approved</option>
-                                                            <option value="rejected">Rejected</option>
-                                                        </select>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                onClick={() => setSelectedVendorApp(app as unknown as SelectedVendorApp)}
+                                                                className="btn btn-secondary btn-sm"
+                                                            >
+                                                                View
+                                                            </button>
+                                                            <select
+                                                                value={app.status}
+                                                                onChange={(e) => handleStatusUpdate('vendor', app._id, e.target.value)}
+                                                                className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
+                                                            >
+                                                                <option value="pending">Pending</option>
+                                                                <option value="under_review">Under Review</option>
+                                                                <option value="approved">Approved</option>
+                                                                <option value="rejected">Rejected</option>
+                                                            </select>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -1257,7 +1286,7 @@ export default function AdminDashboard() {
                                 {!integrationStatus?.configured && (
                                     <p className="text-yellow-400 text-sm mb-4">Add your Eventbrite token in Settings first.</p>
                                 )}
-                                <div className="flex items-center gap-3 mb-6">
+                                <div className="flex flex-wrap items-center gap-3 mb-6">
                                     <button
                                         disabled={!integrationStatus?.configured || checking}
                                         onClick={async () => {
@@ -1290,6 +1319,24 @@ export default function AdminDashboard() {
                                         className={`px-4 py-2 rounded-lg font-medium ${syncing ? 'bg-gray-700' : 'bg-green-600 hover:bg-green-700'} text-white`}
                                     >
                                         {syncing ? 'Syncing…' : 'Import New Events'}
+                                    </button>
+                                    <button
+                                        disabled={!integrationStatus?.configured || syncingAvail}
+                                        onClick={async () => {
+                                            try {
+                                                setSyncingAvail(true);
+                                                const res = await refreshAvailability({});
+                                                alert(`Refreshed availability for ${res.updatedCount} upcoming shows`);
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('Availability refresh failed');
+                                            } finally {
+                                                setSyncingAvail(false);
+                                            }
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium ${syncingAvail ? 'bg-gray-700' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
+                                    >
+                                        {syncingAvail ? 'Refreshing…' : 'Refresh Ticket Availability'}
                                     </button>
                                 </div>
                                 {eventsPreview && (
@@ -1629,8 +1676,64 @@ export default function AdminDashboard() {
                         </div>
                     )}
 
+                    {selectedVendorApp && (
+                        <WindowModal
+                            open={!!selectedVendorApp}
+                            title={`Vendor Application — ${selectedVendorApp.user?.fullName ?? ''}`}
+                            onClose={() => setSelectedVendorApp(null)}
+                            onMinimize={() => {
+                                const id = String(selectedVendorApp!._id);
+                                const label = selectedVendorApp!.user?.fullName || selectedVendorApp!.businessName || 'Vendor';
+                                setDockItems((items) => {
+                                    if (items.find((it) => it.id === id)) return items;
+                                    return [
+                                        ...items.slice(-9),
+                                        {
+                                            id, label: `Vendor: ${label}`, onRestore: () => {
+                                                setSelectedVendorApp(selectedVendorApp);
+                                                setDockItems((xs) => xs.filter((x) => x.id !== id));
+                                            }
+                                        }
+                                    ];
+                                });
+                                setSelectedVendorApp(null);
+                            }}
+                        >
+                            <div className="space-y-3 text-sm">
+                                <p><span className="text-gray-400">Name:</span> <span className="text-white">{selectedVendorApp.user?.fullName}</span></p>
+                                <p><span className="text-gray-400">Email:</span> <span className="text-white">{selectedVendorApp.user?.email}</span></p>
+                                <p><span className="text-gray-400">Business:</span> <span className="text-white">{selectedVendorApp.businessName ?? '—'}</span></p>
+                                <p><span className="text-gray-400">Products:</span></p>
+                                <p className="text-white whitespace-pre-wrap leading-relaxed">{selectedVendorApp.productDescription ?? '—'}</p>
+                                <p><span className="text-gray-400">Booth Size:</span> <span className="text-white">{selectedVendorApp.boothSizeNeeded ?? '—'}</span></p>
+                                <p><span className="text-gray-400">Show:</span> <span className="text-white">{selectedVendorApp.show?.title || String(selectedVendorApp.showId)}</span></p>
+                                <p><span className="text-gray-400">Submitted:</span> <span className="text-white">{new Date(selectedVendorApp.submittedAt).toLocaleString()}</span></p>
+                                <div>
+                                    <label className="block text-xs text-gray-400 mb-1">Status</label>
+                                    <select
+                                        value={selectedVendorApp.status}
+                                        onChange={async (e) => {
+                                            const newVal = e.target.value as SelectedVendorApp["status"];
+                                            await handleStatusUpdate('vendor', selectedVendorApp._id as unknown as Id<'vendorApplications'>, newVal);
+                                            setSelectedVendorApp({ ...selectedVendorApp, status: newVal });
+                                        }}
+                                        className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
+                                    >
+                                        <option value="pending">Pending</option>
+                                        <option value="under_review">Under Review</option>
+                                        <option value="approved">Approved</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </WindowModal>
+                    )}
+
+                    <ModalDock items={dockItems} />
+
+
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 }

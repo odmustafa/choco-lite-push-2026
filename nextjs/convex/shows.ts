@@ -530,3 +530,37 @@ export const listAllShows = query({
     return docs.sort((a, b) => b.date - a.date);
   },
 });
+
+
+// List all shows with computed primary/secondary status for UI display
+export const listAllShowsWithComputedStatuses = query({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("shows").collect();
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const compute = (s: Doc<"shows">) => {
+      const endsAt = (s.endDate ?? s.date) + dayMs - 1;
+      const primary = endsAt >= now ? "Upcoming" : "Completed";
+      let secondary: string | null = null;
+      const available = (s as any).availableTickets as number | undefined;
+      const soldOut = (s as any).isSoldOut as boolean | undefined;
+
+      if (primary === "Upcoming") {
+        if (soldOut) secondary = "SOLD OUT";
+        else {
+          const hoursUntilStart = Math.max(0, Math.floor((s.date - now) / (60 * 60 * 1000)));
+          if (hoursUntilStart > 48) secondary = "Early Bird";
+          else secondary = "On Sale";
+        }
+      } else {
+        if (soldOut) secondary = "SOLD OUT";
+      }
+
+      return { ...s, _computed: { primary, secondary, availableTickets: available ?? null } };
+    };
+
+    return docs.sort((a, b) => b.date - a.date).map(compute);
+  },
+});

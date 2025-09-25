@@ -25,15 +25,21 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
 
 export default async function Page({ params }: { params: Promise<{ year: string; city: string }> }) {
   const { year, city } = await params;
-  const shows = await fetchQuery(api.shows.getShowsByYearAndCity, { year: Number(year), city });
+  const all = await fetchQuery(api.shows.listAllShowsWithComputedStatuses, {});
+  const shows = all.filter((s) => s.slugYear === Number(year) && s.slugCity === city);
 
-  const rows: ShowRow[] = shows.map((s) => ({
-    date: s.date,
-    endDate: s.endDate ?? undefined,
-    title: s.title,
-    status: s.status,
-    path: `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`,
-  }));
+  const rows: ShowRow[] = shows.map((s) => {
+    const primary = s._computed?.primary as string | null | undefined;
+    const secondary = s._computed?.secondary as string | null | undefined;
+    const computed = [primary, secondary].filter(Boolean).join(" — ");
+    return {
+      date: s.date,
+      endDate: s.endDate ?? undefined,
+      title: s.title,
+      status: computed || s.status,
+      path: `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`,
+    };
+  });
 
   const cityTitle = city.replaceAll("-", " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
@@ -44,4 +50,3 @@ export default async function Page({ params }: { params: Promise<{ year: string;
     </div>
   );
 }
-

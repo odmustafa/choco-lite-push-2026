@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: 'https://chocolateandartshow.com/shows/',
     images: [
       {
-        url: 'https://chocolateandartshow.com/images/gallery/hero-image.jpg',
+        url: 'https://media.chocolateandartshow.com/images/meta/choco-logo.png',
         alt: 'Chocolate and Art Show Events',
       },
     ],
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     site: '@chocolateandartshow',
     title: 'Shows — Chocolate and Art Show',
     description: 'Chocolate and Art Show events across different cities. Find dates, venues, and tickets for immersive art experiences.',
-    images: ['https://chocolateandartshow.com/images/gallery/hero-image.jpg'],
+    images: ['https://media.chocolateandartshow.com/images/meta/choco-logo.png'],
   },
 };
 

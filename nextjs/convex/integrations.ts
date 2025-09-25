@@ -202,33 +202,40 @@ export const listEventbriteOrgEvents = action({
     const orgId = orgRow.value as string;
     const status = args.status ?? "live,started,ended,completed";
 
-    const res = await fetch(`https://www.eventbriteapi.com/v3/organizations/${orgId}/events/?expand=venue&status=${encodeURIComponent(status)}&order_by=start_asc&page_size=50`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(`Eventbrite API error (${res.status}): ${text}`);
+    const all: any[] = [];
+    let page = 1;
+    while (true) {
+      const res = await fetch(`https://www.eventbriteapi.com/v3/organizations/${orgId}/events/?expand=venue&status=${encodeURIComponent(status)}&order_by=start_asc&page_size=50&page=${page}`,
+        { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Eventbrite API error (${res.status}): ${text}`);
+      }
+      const body = await res.json();
+      const events = (body.events ?? []).map((ev: any) => ({
+        id: ev.id,
+        name: ev.name?.text ?? null,
+        url: ev.url ?? null,
+        startUtc: ev.start?.utc ?? null,
+        endUtc: ev.end?.utc ?? null,
+        timezone: ev.start?.timezone ?? null,
+        status: ev.status ?? null,
+        logoUrl: ev.logo?.url ?? null,
+        venue: ev.venue ? {
+          id: ev.venue.id,
+          name: ev.venue.name,
+          address: ev.venue.address?.localized_address_display ?? null,
+          city: ev.venue.address?.city ?? null,
+          region: ev.venue.address?.region ?? null,
+          country: ev.venue.address?.country ?? null,
+        } : null,
+      }));
+      all.push(...events);
+      const hasMore = body.pagination?.has_more_items;
+      if (!hasMore) break;
+      page += 1;
     }
-    const body = await res.json();
-    const events = (body.events ?? []).map((ev: any) => ({
-      id: ev.id,
-      name: ev.name?.text ?? null,
-      url: ev.url ?? null,
-      startUtc: ev.start?.utc ?? null,
-      endUtc: ev.end?.utc ?? null,
-      timezone: ev.start?.timezone ?? null,
-      status: ev.status ?? null,
-      logoUrl: ev.logo?.url ?? null,
-      venue: ev.venue ? {
-        id: ev.venue.id,
-        name: ev.venue.name,
-        address: ev.venue.address?.localized_address_display ?? null,
-        city: ev.venue.address?.city ?? null,
-        region: ev.venue.address?.region ?? null,
-        country: ev.venue.address?.country ?? null,
-      } : null,
-    }));
-    return { count: events.length, events } as const;
+    return { count: all.length, events: all } as const;
   },
 });
 
@@ -347,5 +354,66 @@ export const syncEventbriteNewEvents = action({
     }
 
     return { createdCount: created.length, created } as const;
+  },
+});
+
+
+// Refresh ticket availability from Eventbrite for upcoming shows
+export const refreshEventbriteAvailabilityForUpcoming = action({
+  args: {},
+  handler: async (ctx) => {
+    await ensureAdmin(ctx);
+    const tokenRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.token" });
+    if (!tokenRow) throw new Error("Eventbrite token not configured");
+    const token = tokenRow.value as string;
+
+    // Find upcoming shows with Eventbrite IDs
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const shows = await ctx.runQuery(api.shows.listAllShows, {});
+    const upcoming = shows.filter((s: any) => s.eventbriteEventId && ((s.endDate ?? s.date) + dayMs - 1) >= now);
+
+    const fetchAvailability = async (eventId: string) => {
+      // Aggregate across ticket classes to estimate available tickets
+      const res = await fetch(`https://www.eventbriteapi.com/v3/events/${eventId}/ticket_classes/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Eventbrite API error (${res.status}): ${text}`);
+      }
+      const data = await res.json();
+      const classes = (data.ticket_classes ?? []) as any[];
+      let available = 0;
+      for (const c of classes) {
+        if (c.hidden || c.free) continue; // skip hidden/free classes in availability calc
+        const total = c.quantity_total ?? 0;
+        const sold = c.quantity_sold ?? 0;
+        available += Math.max(0, total - sold);
+      }
+      const isSoldOut = available <= 0;
+      return { available, isSoldOut } as const;
+    };
+
+    const updated: string[] = [];
+    for (const s of upcoming) {
+      try {
+        const { available, isSoldOut } = await fetchAvailability(String(s.eventbriteEventId));
+        await ctx.runMutation(api.shows.updateShow, {
+          showId: s._id,
+          availableTickets: available,
+          isSoldOut,
+          status: isSoldOut ? "sold_out" : s.status,
+        } as any);
+        // Patch ticketsLastCheckedAt separately to avoid TS narrowing issues
+        await ctx.runMutation(api.shows.updateShow, { showId: s._id, ticketsLastCheckedAt: Date.now() } as any);
+        updated.push(String(s._id));
+      } catch (e) {
+        // Continue other shows but surface error in aggregate
+        console.error("Availability refresh failed for", s._id, e);
+      }
+    }
+
+    return { updatedCount: updated.length, updated } as const;
   },
 });
