@@ -1,7 +1,8 @@
 import {
   HeroSection,
   GallerySection,
-  ExperienceHighlights
+  ExperienceHighlights,
+  SponsorsSection
 } from "@/components/sections";
 
 
@@ -22,6 +23,8 @@ export default function Home() {
       {/* Experience Highlights */}
       <ExperienceHighlights />
 
+      {/* Past Sponsors */}
+      <SponsorsSection />
 
       {/* Gallery Section */}
       <GallerySection />

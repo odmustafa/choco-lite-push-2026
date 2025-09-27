@@ -21,3 +21,4 @@ export { default as EventsHeader } from './EventsHeader';
 export { default as EventsGrid } from './EventsGrid';
 
 export { default as ExperienceHighlights } from './ExperienceHighlights';
+export { default as SponsorsSection } from './SponsorsSection';
