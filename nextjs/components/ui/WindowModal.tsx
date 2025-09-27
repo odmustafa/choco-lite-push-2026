@@ -23,7 +23,7 @@ export default function WindowModal({ open, title, onClose, onMinimize, children
   if (!open) return null;
 
   return (
-    <div aria-modal className="fixed inset-0 z-[60]" role="dialog">
+    <div aria-modal className="fixed inset-0 z-[2000]" role="dialog">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={`absolute left-1/2 -translate-x-1/2 ${maximized ? "top-4 w-[min(1100px,95vw)] h-[calc(100vh-2rem)]" : "top-10 w-[min(900px,95vw)]"} bg-gray-900 border-2 border-gray-700 rounded-none shadow-2xl overflow-hidden`}
