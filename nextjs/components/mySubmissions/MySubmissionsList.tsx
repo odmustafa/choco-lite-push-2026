@@ -7,6 +7,10 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMemo, useState } from "react";
 
+// Temporary until Convex codegen includes draft modules
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const apiAny = api as any;
+
 // Types for strongly-typed rendering (derived from Convex schema)
 export type ExperienceLevel = "beginner" | "intermediate" | "advanced" | "professional";
 export type AppStatus = "pending" | "under_review" | "approved" | "rejected" | "waitlisted";
@@ -70,6 +74,10 @@ export default function MySubmissionsList() {
   );
 
   const shows = useQuery(api.shows.getAllShows, {});
+
+  // Drafts for this user
+  const artistDrafts = useQuery(apiAny.artistApplicationDrafts?.listMyDrafts, convexUser?._id ? { userId: convexUser._id as Id<"users"> } : "skip") as unknown as { _id: string }[] | "skip" | undefined;
+  const vendorDrafts = useQuery(apiAny.vendorApplicationDrafts?.listMyDrafts, convexUser?._id ? { userId: convexUser._id as Id<"users"> } : "skip") as unknown as { _id: string }[] | "skip" | undefined;
 
   const submitApplication = useMutation(api.artistApplications.submitArtistApplication);
 
@@ -164,6 +172,21 @@ export default function MySubmissionsList() {
 
   return (
     <div className="space-y-6">
+      {(artistDrafts && artistDrafts !== "skip" && artistDrafts.length > 0) || (vendorDrafts && vendorDrafts !== "skip" && vendorDrafts.length > 0) ? (
+        <div className="bg-gray-900 border-2 border-gray-700 rounded-lg p-6">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-lg font-bold text-white">Drafts</h3>
+            <span className="text-sm text-gray-400">
+              {(artistDrafts && artistDrafts !== "skip" ? artistDrafts.length : 0) + (vendorDrafts && vendorDrafts !== "skip" ? vendorDrafts.length : 0)} total
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/artist-application" className="btn btn-secondary">Continue Artist Draft</Link>
+            <Link href="/vendor-application" className="btn btn-secondary">Continue Vendor Draft</Link>
+          </div>
+        </div>
+      ) : null}
+
       {apps.map((app) => (
         <div key={app._id} className="bg-gray-900 border-2 border-gray-700 rounded-lg p-6 hover:border-pink-500 transition-colors duration-300">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
