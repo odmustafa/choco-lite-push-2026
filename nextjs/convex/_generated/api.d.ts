@@ -23,6 +23,7 @@ import type * as contactForms from "../contactForms.js";
 import type * as crons from "../crons.js";
 import type * as files from "../files.js";
 import type * as integrations from "../integrations.js";
+import type * as migrations from "../migrations.js";
 import type * as profiles from "../profiles.js";
 import type * as shows from "../shows.js";
 import type * as userArtwork from "../userArtwork.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   files: typeof files;
   integrations: typeof integrations;
+  migrations: typeof migrations;
   profiles: typeof profiles;
   shows: typeof shows;
   userArtwork: typeof userArtwork;

@@ -38,7 +38,8 @@ export default async function Page({ params }: { params: Promise<{ role: string;
       gallery = artwork
         .filter((a: { isPublic?: boolean }) => !!a.isPublic)
         .sort((a: { displayOrder?: number }, b: { displayOrder?: number }) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
-        .map((a: { filePath: string }) => a.filePath);
+        .map((a: { filePath: string }) => a.filePath)
+        .filter((url: string) => !/convex\.cloud\/api\/storage\//.test(url));
     }
     badges = userBadges?.map((b: { badgeType: string; earnedAt: number }) => ({ badgeType: b.badgeType, earnedAt: b.earnedAt }));
   }

@@ -21,10 +21,10 @@ interface ArtworkFormData {
   isPublic: boolean;
 }
 
-export default function ArtworkUpload({ 
-  userId, 
-  onUploadComplete, 
-  onUploadError 
+export default function ArtworkUpload({
+  userId,
+  onUploadComplete,
+  onUploadError
 }: ArtworkUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string>('');
@@ -49,8 +49,8 @@ export default function ArtworkUpload({
     }));
   };
 
-  const handleFileUpload = (fileUrl: string, fileName: string) => {
-    setUploadedFileUrl(fileUrl);
+  const handleFileUpload = (url: string, fileName: string) => {
+    setUploadedFileUrl(url);
     setUploadedFileName(fileName);
   };
 
@@ -62,7 +62,7 @@ export default function ArtworkUpload({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!uploadedFileUrl) {
       if (onUploadError) {
         onUploadError('Please upload an artwork image');

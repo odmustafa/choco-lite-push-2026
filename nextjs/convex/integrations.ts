@@ -354,8 +354,68 @@ export const syncEventbriteNewEvents = action({
     }
 
     return { createdCount: created.length, created } as const;
+
   },
 });
+
+
+// Compare Eventbrite events to Convex shows and surface discrepancies
+export const compareDbWithEventbrite = action({
+  args: {},
+  handler: async (ctx) => {
+    await ensureAdmin(ctx);
+    const { events } = await ctx.runAction(api.integrations.listEventbriteOrgEvents, {});
+    const shows = await ctx.runQuery(api.shows.listAllShows, {});
+
+    type Eb = { id: string; startUtc: string | null; endUtc: string | null; venue?: { city?: string | null; name?: string | null; region?: string | null } | null; url?: string | null; logoUrl?: string | null; name?: string | null };
+    const ebById = new Map<string, Eb>();
+    for (const ev of events as Eb[]) ebById.set(ev.id, ev);
+
+    const discrepancies: any[] = [];
+
+    // 1) Missing in DB (Eventbrite has event, DB doesn't)
+    for (const ev of events as Eb[]) {
+      const matchByEbId = shows.find((s: any) => s.eventbriteEventId === ev.id);
+      if (!matchByEbId) {
+        discrepancies.push({ type: 'missing_in_db', ebId: ev.id, ebName: ev.name, ebCity: ev.venue?.city ?? null, ebVenue: ev.venue?.name ?? null, ebStart: ev.startUtc });
+      }
+    }
+
+    // 2) Possible reschedules for shows lacking EB ID: match by city/venue and +/-14d
+    for (const s of shows as any[]) {
+      if (!s.eventbriteEventId) {
+        const cityName = s.slugCity as string | undefined;
+        const venue = await ctx.runQuery(api.venues.getVenueById, { venueId: s.venueId });
+        const venueName = venue?.name?.toLowerCase();
+        const start = s.date as number;
+        const within = (ms: number) => Math.abs(ms - start) <= 14 * 24 * 60 * 60 * 1000;
+        const candidates = (events as Eb[]).filter((ev) => {
+          const ms = ev.startUtc ? Date.parse(ev.startUtc) : 0;
+          const cityOk = (ev.venue?.city ?? '').toLowerCase().replace(/\s+/g, '-') === (cityName ?? '');
+          const venueOk = venueName ? (ev.venue?.name ?? '').toLowerCase() === venueName : true;
+          return cityOk && venueOk && within(ms);
+        });
+        if (candidates.length) {
+          const best = candidates[0];
+          discrepancies.push({ type: 'possible_reschedule', showId: s._id, currentDate: s.date, suggestedDate: best.startUtc ? Date.parse(best.startUtc) : undefined, suggestedEbId: best.id, city: cityName, venue: venueName });
+        }
+        continue;
+      }
+
+      const ev = ebById.get(String(s.eventbriteEventId));
+      if (!ev) {
+        discrepancies.push({ type: 'missing_in_eventbrite', showId: s._id, eventbriteEventId: s.eventbriteEventId });
+        continue;
+      }
+      const ebStart = ev.startUtc ? Date.parse(ev.startUtc) : undefined;
+      if (ebStart && ebStart !== s.date) {
+        discrepancies.push({ type: 'date_mismatch', showId: s._id, dbDate: s.date, ebDate: ebStart, ebId: ev.id });
+      }
+    }
+
+    return { totalEb: (events as Eb[]).length, totalDb: shows.length, discrepancies } as const;
+  },
+}) as any;
 
 
 // Refresh ticket availability from Eventbrite for upcoming shows

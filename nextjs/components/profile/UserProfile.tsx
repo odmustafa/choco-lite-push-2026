@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
+import AvatarCoverUploader from '@/components/upload/AvatarCoverUploader';
 import { useRoleAccess } from '@/hooks/useRoleAccess';
 // import { Id } from '@/convex/_generated/dataModel';
 import BadgeDisplay from '@/components/badges/BadgeDisplay';
@@ -16,6 +17,8 @@ export default function UserProfile() {
     bio: '',
     location: '',
     phone: '',
+    avatarUrl: '' as string | undefined,
+    coverUrl: '' as string | undefined,
   });
 
   // Get user's badges
@@ -36,6 +39,7 @@ export default function UserProfile() {
 
   // Mutations
   const updateUser = useMutation(api.users.updateUserProfile);
+  const upsertPublic = useMutation(api.profiles.upsertMyProfile);
 
   // Initialize form data when convex user loads
   useEffect(() => {
@@ -46,9 +50,11 @@ export default function UserProfile() {
         bio: convexUser.bio || '',
         location: convexUser.location || '',
         phone: convexUser.phone || '',
+        avatarUrl: convexUser.profileImage || myPublicProfile?.profile?.avatarUrl || undefined,
+        coverUrl: myPublicProfile?.profile?.coverUrl || undefined,
       });
     }
-  }, [convexUser]);
+  }, [convexUser, myPublicProfile]);
 
   // Copy-to-clipboard UI state (must be declared before any conditional returns)
   const [copied, setCopied] = useState(false);
@@ -69,7 +75,21 @@ export default function UserProfile() {
         bio: formData.bio,
         location: formData.location,
         phone: formData.phone,
+        profileImage: formData.avatarUrl,
       });
+
+      // Keep public profile avatar/cover in sync (preserve username/role)
+      const existingSlug = myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.usernameSlug : undefined;
+      const username = existingSlug || (convexUser.fullName || convexUser.firstName || 'user');
+      await upsertPublic({
+        role: (convexUser.role === 'vendor' ? 'vendor' : 'artist'),
+        username,
+        displayName: convexUser.fullName || `${formData.firstName} ${formData.lastName}`.trim(),
+        bio: formData.bio,
+        avatarUrl: formData.avatarUrl,
+        coverUrl: formData.coverUrl,
+      });
+
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating profile:', error);
@@ -175,6 +195,70 @@ export default function UserProfile() {
                       </div>
                     </div>
 
+                    {/* Avatar & Cover uploaders (R2 + optional crop) */}
+                    <div className="grid grid-cols-1 gap-4">
+                      <AvatarCoverUploader
+                        label="Profile Photo"
+                        currentUrl={formData.avatarUrl}
+                        folder="profiles/avatars"
+                        aspect={1}
+                        onUploaded={async (url) => {
+                          setFormData((p) => ({ ...p, avatarUrl: url }));
+                          try {
+                            if (convexUser) {
+                              await updateUser({
+                                userId: convexUser._id,
+                                firstName: formData.firstName,
+                                lastName: formData.lastName,
+                                bio: formData.bio,
+                                location: formData.location,
+                                phone: formData.phone,
+                                profileImage: url,
+                              });
+                              const existingSlug = myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.usernameSlug : undefined;
+                              const username = existingSlug || (convexUser.fullName || convexUser.firstName || 'user');
+                              await upsertPublic({
+                                role: (convexUser.role === 'vendor' ? 'vendor' : 'artist'),
+                                username,
+                                displayName: convexUser.fullName || `${formData.firstName} ${formData.lastName}`.trim(),
+                                bio: formData.bio,
+                                avatarUrl: url,
+                                coverUrl: formData.coverUrl,
+                              });
+                            }
+                          } catch (e) {
+                            console.error('Failed to save avatar to profile:', e);
+                          }
+                        }}
+                      />
+                      <AvatarCoverUploader
+                        label="Cover Photo"
+                        currentUrl={formData.coverUrl}
+                        folder="profiles/covers"
+                        aspect={3}
+                        onUploaded={async (url) => {
+                          setFormData((p) => ({ ...p, coverUrl: url }));
+                          try {
+                            if (convexUser) {
+                              const existingSlug = myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.usernameSlug : undefined;
+                              const username = existingSlug || (convexUser.fullName || convexUser.firstName || 'user');
+                              await upsertPublic({
+                                role: (convexUser.role === 'vendor' ? 'vendor' : 'artist'),
+                                username,
+                                displayName: convexUser.fullName || `${formData.firstName} ${formData.lastName}`.trim(),
+                                bio: formData.bio,
+                                avatarUrl: formData.avatarUrl,
+                                coverUrl: url,
+                              });
+                            }
+                          } catch (e) {
+                            console.error('Failed to save cover to profile:', e);
+                          }
+                        }}
+                      />
+                    </div>
+
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-gray-300 text-sm font-medium mb-2">
@@ -264,8 +348,14 @@ export default function UserProfile() {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex items-center mb-6">
-                      <div className="w-20 h-20 bg-pink-500 rounded-full flex items-center justify-center text-2xl font-bold text-white mr-6">
-                        {convexUser.firstName ? convexUser.firstName.charAt(0).toUpperCase() : user.emailAddresses[0].emailAddress.charAt(0).toUpperCase()}
+                      <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-700 mr-6 border border-gray-600">
+                        {(convexUser.profileImage || (myPublicProfile && 'profile' in myPublicProfile && myPublicProfile.profile.avatarUrl)) ? (
+                          <img src={(convexUser.profileImage || (myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.avatarUrl : undefined)) as string} alt="avatar" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-pink-500 flex items-center justify-center text-2xl font-bold text-white">
+                            {convexUser.firstName ? convexUser.firstName.charAt(0).toUpperCase() : user.emailAddresses[0].emailAddress.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                       </div>
                       <div>
                         <h3 className="text-2xl font-bold text-white">

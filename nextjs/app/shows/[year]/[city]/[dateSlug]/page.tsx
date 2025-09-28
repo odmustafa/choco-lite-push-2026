@@ -72,9 +72,9 @@ export default async function ShowPage({ params }: { params: { year: string; cit
         <ol className="flex gap-2 text-muted-foreground">
           <li><Link href="/shows" className="underline">Shows</Link></li>
           <li>/</li>
-          <li>{year}</li>
+          <li><Link href={`/shows/${year}`} className="underline">{year}</Link></li>
           <li>/</li>
-          <li>{toTitleCase(city)}</li>
+          <li><Link href={`/shows/city/${city}`} className="underline">{toTitleCase(city)}</Link></li>
           <li>/</li>
           <li>{toTitleCase(dateSlug)}</li>
         </ol>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useMutation } from 'convex/react';
+import { useQuery, useMutation, useAction } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { useState } from 'react';
 import { Id, Doc } from '@/convex/_generated/dataModel';
@@ -15,8 +15,120 @@ import WindowModal from '@/components/ui/WindowModal';
 import ModalDock from '@/components/ui/ModalDock';
 
 
+
+function MigrateMediaPanel() {
+    type Result = { summary: { total: number; ok: number; failed: number }; results: Array<{ type: string; id: string; ok: boolean; error?: string }> };
+    type FnRef = Parameters<typeof useAction>[0];
+    const runMigrate = useAction(((api as unknown as { migrations: Record<string, unknown> }).migrations as Record<string, unknown>)["migrateConvexImagesToR2"] as FnRef);
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState<Result | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const onRun = async () => {
+        try {
+            setBusy(true); setError(null);
+            const siteOrigin = window.location.origin;
+            const r = await runMigrate({ siteOrigin });
+            setResult(r as unknown as Result);
+        } catch (e: unknown) {
+            const msg = e instanceof Error ? e.message : 'Migration failed';
+            setError(msg);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div className="space-y-3">
+            <div className="flex items-center gap-3">
+                <button onClick={onRun} disabled={busy} className="px-4 py-2 rounded bg-pink-600 hover:bg-pink-700 text-white">
+                    {busy ? 'Migrating…' : 'Run migration'}
+                </button>
+                {result && (
+                    <div className="text-sm text-gray-300">Processed: {result.summary.total} • OK: {result.summary.ok} • Failed: {result.summary.failed}</div>
+                )}
+            </div>
+            {error && <div className="text-sm text-red-500">{error}</div>}
+            {result && result.summary.failed > 0 && (
+                <details className="bg-gray-800 rounded p-3 text-sm">
+                    <summary className="cursor-pointer text-white mb-2">Show failures ({result.summary.failed})</summary>
+                    <ul className="list-disc pl-5 text-gray-300">
+                        {result.results.filter(r => !r.ok).map((r, i) => (
+                            <li key={i}>{r.type} • {String(r.id)} • {r.error}</li>
+                        ))}
+                    </ul>
+                </details>
+            )}
+        </div>
+    );
+}
+
+function EventbriteSyncPanel() {
+    type CompareResult = { totalEb: number; totalDb: number; discrepancies: Array<{ type: string;[k: string]: unknown }>; };
+    type FnRef = Parameters<typeof useAction>[0];
+    const runCompare = useAction(((api as unknown as { integrations: Record<string, unknown> }).integrations as Record<string, unknown>)["compareDbWithEventbrite"] as FnRef);
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState<CompareResult | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const onRun = async () => {
+        try {
+            setBusy(true); setError(null);
+            const r = await runCompare({});
+            setResult(r as unknown as CompareResult);
+        } catch (e: unknown) {
+            const msg = e instanceof Error ? e.message : 'Failed to compare';
+            setError(msg);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div className="space-y-4">
+            <div className="flex items-center gap-3">
+                <button onClick={onRun} disabled={busy} className="px-4 py-2 rounded bg-pink-600 hover:bg-pink-700 text-white">
+                    {busy ? 'Comparing…' : 'Run comparison'}
+                </button>
+                {result && (
+                    <div className="text-sm text-gray-300">Eventbrite: {result.totalEb} • Database: {result.totalDb} • Discrepancies: {result.discrepancies.length}</div>
+                )}
+            </div>
+            {error && <div className="text-sm text-red-500">{error}</div>}
+            {result && (
+                <div className="bg-gray-800 rounded-lg p-4">
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="text-left text-gray-300">
+                                <th className="py-2">Type</th>
+                                <th className="py-2">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {result.discrepancies.map((d, i) => (
+                                <tr key={i} className="border-t border-gray-700">
+                                    <td className="py-2 text-white">{d.type}</td>
+                                    <td className="py-2 text-gray-300 whitespace-pre-wrap">
+                                        {d.type === 'missing_in_db' && `EB ${d.ebId} • ${d.ebName ?? ''} • ${d.ebCity ?? ''} @ ${d.ebVenue ?? ''}`}
+                                        {d.type === 'missing_in_eventbrite' && `DB show ${d.showId} references missing EB id ${d.eventbriteEventId}`}
+                                        {d.type === 'date_mismatch' && `DB ${new Date(d.dbDate as number).toLocaleDateString()} vs EB ${new Date(d.ebDate as number).toLocaleDateString()} (EB ${String(d.ebId)})`}
+                                        {d.type === 'possible_reschedule' && `Show ${String(d.showId)} -> Suggest ${new Date(d.suggestedDate as number).toLocaleDateString()} (EB ${String(d.suggestedEbId)})`}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
+
+
+
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'notifications' | 'settings'>('overview');
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'sync' | 'notifications' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -249,6 +361,7 @@ export default function AdminDashboard() {
                                 { key: 'cities', label: 'Data: Cities' },
                                 { key: 'venues', label: 'Data: Venues' },
                                 { key: 'shows', label: 'Data: Shows' },
+                                { key: 'sync', label: 'Sync Eventbrite' },
                                 { key: 'notifications', label: 'Notification Signups' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
@@ -615,6 +728,21 @@ export default function AdminDashboard() {
                                 <DataManagerShows />
                             </div>
                         )}
+
+                        {selectedTab === 'sync' && (
+                            <div className="space-y-8">
+                                <div>
+                                    <h2 className="text-2xl font-bold text-white mb-4">Sync Eventbrite</h2>
+                                    <EventbriteSyncPanel />
+                                </div>
+                                <div className="pt-6 border-t border-gray-800">
+                                    <h2 className="text-2xl font-bold text-white mb-2">Media Migration</h2>
+                                    <p className="text-gray-300 mb-4 text-sm">Move legacy convex.cloud images to R2 and update references.</p>
+                                    <MigrateMediaPanel />
+                                </div>
+                            </div>
+                        )}
+
 
                         {selectedTab === 'notifications' && (
                             <div>

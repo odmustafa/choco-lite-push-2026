@@ -4,6 +4,7 @@ import { monoton, inter } from "@/lib/fonts";
 import { Layout } from "@/components/layout";
 import { ConvexClientProvider } from "@/components/providers/ConvexProvider";
 import StructuredData from "@/components/StructuredData";
+import PageTransition from "@/components/ui/PageTransition";
 import "./globals.css";
 import "../styles/file-upload.css";
 
@@ -56,7 +57,8 @@ export default function RootLayout({
         <body>
           <ConvexClientProvider>
             <Layout>
-              {children}
+              {/* Page-level transition wrapper */}
+              <PageTransition>{children}</PageTransition>
             </Layout>
           </ConvexClientProvider>
         </body>

@@ -2,11 +2,10 @@
 
 import { useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import { useMutation } from 'convex/react';
-import { api } from '@/convex/_generated/api';
+import { uploadFileToR2 } from "@/lib/upload";
 
 interface FileUploadProps {
-  onUploadComplete?: (fileUrl: string, fileId: string) => void;
+  onUploadComplete?: (fileUrl: string, fileName: string, file: File) => void;
   onUploadError?: (error: string) => void;
   maxFiles?: number;
   maxFileSize?: number; // in MB
@@ -40,8 +39,6 @@ export default function FileUpload({
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Convex file upload mutation
-  const generateUploadUrl = useMutation(api.files.generateUploadUrl);
 
   const validateFile = useCallback((file: File): string | null => {
     // Check file type
@@ -65,21 +62,18 @@ export default function FileUpload({
         i === index ? { ...f, status: 'uploading' as const, progress: 0 } : f
       ));
 
-      // Generate upload URL
-      const uploadUrl = await generateUploadUrl();
+      // Upload file directly to R2 via presigned PUT
+      const folderByType: Record<string, string> = {
+        application: 'applications',
+        artwork: 'artwork',
+        profile: 'profiles',
+        gallery: 'gallery',
+      };
+      const folder = folderByType[uploadType] ?? 'uploads';
+      const presign = await uploadFileToR2(file, { folder, cachePublic: true });
 
-      // Upload file to Convex
-      const result = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      });
-
-      if (!result.ok) {
-        throw new Error(`Upload failed: ${result.statusText}`);
-      }
-
-      const { storageId } = await result.json();
+      const publicUrl = presign.publicUrl ?? '';
+      if (!publicUrl) throw new Error('Upload succeeded but no public URL was returned');
 
       // Update status to success
       setUploadedFiles(prev => prev.map((f, i) =>
@@ -87,14 +81,14 @@ export default function FileUpload({
           ...f,
           status: 'success' as const,
           progress: 100,
-          fileId: storageId,
-          fileUrl: `${process.env.NEXT_PUBLIC_CONVEX_URL}/api/storage/${storageId}`
+          fileId: presign.objectKey,
+          fileUrl: publicUrl,
         } : f
       ));
 
-      // Call success callback
+      // Call success callback: provide URL, filename, and File object for metadata usage
       if (onUploadComplete) {
-        onUploadComplete(`${process.env.NEXT_PUBLIC_CONVEX_URL}/api/storage/${storageId}`, storageId);
+        onUploadComplete(publicUrl, file.name, file);
       }
 
     } catch (error) {
@@ -109,7 +103,7 @@ export default function FileUpload({
         onUploadError(errorMessage);
       }
     }
-  }, [generateUploadUrl, onUploadComplete, onUploadError]);
+  }, [onUploadComplete, onUploadError, uploadType]);
 
   const handleFiles = useCallback((files: FileList) => {
     const fileArray = Array.from(files);

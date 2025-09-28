@@ -1,7 +1,7 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import ShowsTable, { ShowRow } from "@/components/shows/ShowsTable";
-import type { Doc } from "@/convex/_generated/dataModel";
+import type { Doc, Id } from "@/convex/_generated/dataModel";
 import Link from "next/link";
 
 
@@ -10,6 +10,12 @@ type ShowDoc = Doc<'shows'> & { _computed?: { primary?: string | null; secondary
 
 export default async function Page() {
   const shows = await fetchQuery(api.shows.listAllShowsWithComputedStatuses, {});
+  // Fetch venues in batch for names
+  const venueIds = Array.from(new Set(shows.map((s: ShowDoc) => s.venueId).filter(Boolean) as string[]));
+  const venues = await Promise.all(venueIds.map((id) => fetchQuery(api.venues.getVenueById, { venueId: id as unknown as Id<'venues'> })));
+  const venueMap = new Map<string, string>();
+  venues.forEach((v: { name: string } | null, idx: number) => { if (v) venueMap.set(venueIds[idx], v.name); });
+
   const rows: ShowRow[] = shows.map((s: ShowDoc) => {
     const primary = s._computed?.primary as string | undefined;
     const secondary = s._computed?.secondary as string | undefined;
@@ -20,8 +26,12 @@ export default async function Page() {
       date: s.date,
       endDate: s.endDate ?? undefined,
       title: s.title,
+      venue: s.venueId ? venueMap.get(String(s.venueId)) : undefined,
+      eventbriteUrl: s.eventbriteUrl ?? null,
       path: `/shows/${s.slugYear}/${s.slugCity}/${s.slugDate}`,
       status: computed || s.status,
+      primaryStatus: primary ?? null,
+      secondaryStatus: secondary ?? null,
     } as ShowRow;
   });
 
@@ -57,7 +67,7 @@ export default async function Page() {
         </div>
       </div>
 
-      <ShowsTable rows={rows} columns={["year", "city", "date", "title", "status"]} defaultSort="date" defaultAsc={false} />
+      <ShowsTable rows={rows} columns={["year", "city", "date", "venue", "actions", "status"]} includeYearInDate={false} defaultSort="date" defaultAsc={false} />
     </div>
   );
 }

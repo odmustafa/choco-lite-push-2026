@@ -40,13 +40,13 @@ export default function ApplicationPhotoUpload({
   const replaceApplicationPhoto = useMutation(api.applicationPhotos.replaceApplicationPhoto);
   const deleteApplicationPhoto = useMutation(api.applicationPhotos.deleteApplicationPhoto);
 
-  const handleFileUpload = async (fileUrl: string, fileName: string) => {
+  const handleFileUpload = async (fileUrl: string, fileName: string, file: File) => {
     setIsUploading(true);
 
     try {
-      // Get file size from the uploaded file (we'll need to estimate or get from FileUpload)
-      const fileSize = 0; // This would need to be passed from FileUpload component
-      const mimeType = 'image/jpeg'; // This would need to be passed from FileUpload component
+      // Use actual selected file metadata
+      const fileSize = file.size;
+      const mimeType = file.type || 'image/jpeg';
 
       if (existingPhoto && application?.userId) {
         // Replace existing photo

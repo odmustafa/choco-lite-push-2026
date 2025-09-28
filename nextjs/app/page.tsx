@@ -4,30 +4,30 @@ import {
   ExperienceHighlights,
   SponsorsSection
 } from "@/components/sections";
-
+import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
 export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <HeroSection />
+      <RevealOnScroll>
+        <HeroSection />
+      </RevealOnScroll>
 
-      {/* RGB Wall Interstitial */}
-      {/* <RgbWall /> */}
-
-      {/* About Section */}
-      {/* <AboutSection /> */}
-
-      {/* CTA Bar Component */}
-      {/* <CtaBar /> */}
       {/* Experience Highlights */}
-      <ExperienceHighlights />
+      <RevealOnScroll>
+        <ExperienceHighlights />
+      </RevealOnScroll>
 
       {/* Past Sponsors */}
-      <SponsorsSection />
+      <RevealOnScroll>
+        <SponsorsSection />
+      </RevealOnScroll>
 
       {/* Gallery Section */}
-      <GallerySection />
+      <RevealOnScroll>
+        <GallerySection />
+      </RevealOnScroll>
     </>
   );
 };

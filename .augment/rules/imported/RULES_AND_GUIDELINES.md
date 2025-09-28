@@ -41,6 +41,16 @@ description: "Rules and guidelines for the Chocolate & Art Show website developm
 
 ## Development Guidelines
 
+### Typescale, Spacing, and Layout (Global)
+
+- Follow TYPESCALE_SYSTEM.md across the entire site. These rules override any previous conflicting guidance.
+- Base font-size 16px; major third ratio (1.25). Target sizes: h6 20px, h5 25px, h4 ~31px, h3 ~39px, h2 ~49px, h1 ~61px; p 16px.
+- Letter-spacing: h6 -0.5%, h3 -1.5%, h1 -2%.
+- Line-height: p 150%, h4 130%, h2 110%, h1 100%.
+- Spacing grid: multiples of 8px for paddings/margins and component rhythm.
+- Grid system guidance: 12 cols desktop, 8 cols tablet, 4 cols mobile; keep mobile-first.
+- Implemented via CSS variables and base element styles in nextjs/app/globals.css.
+
 ### Code Organization
 
 - Files for this Next.js website will be housed in the `nextjs/` directory

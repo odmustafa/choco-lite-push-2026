@@ -2,9 +2,10 @@ import Image from "next/image";
 
 export default function SponsorsSection() {
   const sponsors = [
-    { name: "Dr Pepper", src: "/images/sponsors/dr-pepper.svg", width: 280, height: 120 },
-    { name: "Topo Chico", src: "/images/sponsors/topo-chico.svg", width: 280, height: 120 },
-    { name: "Core Hydration", src: "/images/sponsors/core-hydration.svg", width: 280, height: 120 },
+    // Use local SVGs currently in public/images/sponsors; swap to official PNGs when provided
+    { name: "Dr Pepper", src: "/images/sponsors/dr-pepper.svg", width: 320, height: 120 },
+    { name: "Topo Chico", src: "/images/sponsors/topo-chico.svg", width: 320, height: 120 },
+    { name: "Core Hydration", src: "/images/sponsors/core-hydration.svg", width: 320, height: 120 },
   ];
 
   return (
@@ -26,7 +27,7 @@ export default function SponsorsSection() {
               alt={s.name}
               width={s.width}
               height={s.height}
-              className="sponsor-logo w-full h-auto max-w-[260px] object-contain"
+              className="sponsor-logo-colored w-full h-auto max-w-[260px] md:max-w-[300px] object-contain"
               priority={false}
             />
           </div>
@@ -35,4 +36,3 @@ export default function SponsorsSection() {
     </section>
   );
 }
-
