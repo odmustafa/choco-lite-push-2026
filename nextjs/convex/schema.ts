@@ -512,4 +512,25 @@ export default defineSchema({
         .index("by_type", ["errorType"])
         .index("by_active", ["isActive"]),
 
+    // Drafts (Option A): separate tables to allow partial, flexible data
+    artistApplicationDrafts: defineTable({
+        userId: v.id("users"),
+        showId: v.optional(v.id("shows")),
+        draftData: v.any(), // store current form state (partial allowed)
+        createdAt: v.number(),
+        updatedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_user_show", ["userId", "showId"]),
+
+    vendorApplicationDrafts: defineTable({
+        userId: v.id("users"),
+        showId: v.optional(v.id("shows")),
+        draftData: v.any(),
+        createdAt: v.number(),
+        updatedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_user_show", ["userId", "showId"]),
+
 });

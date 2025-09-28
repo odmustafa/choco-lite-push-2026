@@ -128,7 +128,10 @@ function EventbriteSyncPanel() {
 
 
 export default function AdminDashboard() {
-    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'cities' | 'venues' | 'shows' | 'sync' | 'notifications' | 'settings'>('overview');
+    const [dataMenuOpen, setDataMenuOpen] = useState(false);
+    const [selectedDataSection, setSelectedDataSection] = useState<'cities' | 'venues' | 'shows'>('cities');
+
+    const [selectedTab, setSelectedTab] = useState<'overview' | 'artists' | 'vendors' | 'contacts' | 'users' | 'badges' | 'data' | 'sync' | 'notifications' | 'settings'>('overview');
 
     // Role-based access control
     const { isLoaded, canViewAdminDashboard, userRole, convexUser } = useRoleAccess();
@@ -350,7 +353,7 @@ export default function AdminDashboard() {
 
                     {/* Tab Navigation */}
                     <div className="mb-8">
-                        <nav className="flex space-x-4">
+                        <nav className="flex items-center gap-4 relative">
                             {[
                                 { key: 'overview', label: 'Overview' },
                                 { key: 'artists', label: 'Artist Applications' },
@@ -358,24 +361,51 @@ export default function AdminDashboard() {
                                 { key: 'contacts', label: 'Contact Messages' },
                                 { key: 'users', label: 'Users' },
                                 { key: 'badges', label: 'Badges' },
-                                { key: 'cities', label: 'Data: Cities' },
-                                { key: 'venues', label: 'Data: Venues' },
-                                { key: 'shows', label: 'Data: Shows' },
+                                { key: 'data', label: 'Data' },
                                 { key: 'sync', label: 'Sync Eventbrite' },
                                 { key: 'notifications', label: 'Notification Signups' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
-                                    onClick={() => setSelectedTab(tab.key as typeof selectedTab)}
+                                    onClick={() => {
+                                        if (tab.key === 'data') setDataMenuOpen((v) => !v);
+                                        else setSelectedTab(tab.key as typeof selectedTab);
+                                    }}
                                     className={`px-4 py-2 rounded-lg font-medium transition-colors duration-300 ${selectedTab === tab.key
                                         ? 'bg-pink-500 text-white'
                                         : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                                         }`}
+                                    aria-haspopup={tab.key === 'data' ? 'menu' : undefined}
+                                    aria-expanded={tab.key === 'data' ? dataMenuOpen : undefined}
                                 >
                                     {tab.label}
                                 </button>
                             ))}
+
+                            {/* Data dropdown */}
+                            {dataMenuOpen && (
+                                <div className="absolute top-full mt-2 left-0 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-10 w-56">
+                                    <button
+                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'cities' ? 'text-pink-400' : 'text-gray-200'}`}
+                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('cities'); setDataMenuOpen(false); }}
+                                    >
+                                        Cities
+                                    </button>
+                                    <button
+                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'venues' ? 'text-pink-400' : 'text-gray-200'}`}
+                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('venues'); setDataMenuOpen(false); }}
+                                    >
+                                        Venues
+                                    </button>
+                                    <button
+                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'shows' ? 'text-pink-400' : 'text-gray-200'}`}
+                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('shows'); setDataMenuOpen(false); }}
+                                    >
+                                        Shows
+                                    </button>
+                                </div>
+                            )}
                         </nav>
                     </div>
 
@@ -667,65 +697,67 @@ export default function AdminDashboard() {
                             </div>
                         )}
 
-                        {selectedTab === 'cities' && (
+                        {selectedTab === 'data' && (
                             <div>
-                                <h2 className="text-2xl font-bold text-white mb-6">Manage Cities</h2>
-                                <p className="text-gray-300 mb-6">
-                                    Control which cities are currently accepting applications. When enabled, the city will appear on the Apply page.
-                                </p>
+                                {selectedDataSection === 'cities' && (
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-white mb-6">Manage Cities</h2>
+                                        <p className="text-gray-300 mb-6">
+                                            Control which cities are currently accepting applications. When enabled, the city will appear on the Apply page.
+                                        </p>
 
+                                        <DataManagerCitiesForm />
 
-                                <DataManagerCitiesForm />
-
-                                <div className="bg-gray-800 rounded-lg p-6">
-                                    <div className="grid gap-4">
-                                        {allCities?.map((city: { _id: string; name?: string; state?: string; venueCount?: number; showsPerYear?: number; isActive?: boolean; acceptingApplications?: boolean }) => (
-                                            <div key={city._id} className="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
-                                                <div>
-                                                    <h3 className="text-white font-medium">{city.name}, {city.state}</h3>
-                                                    <p className="text-gray-400 text-sm">
-                                                        {city.showsPerYear} shows per year • {city.isActive ? 'Active' : 'Inactive'}
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center space-x-4">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${city.acceptingApplications
-                                                        ? 'bg-green-100 text-green-800'
-                                                        : 'bg-red-100 text-red-800'
-                                                        }`}>
-                                                        {city.acceptingApplications ? 'Accepting Applications' : 'Not Accepting'}
-                                                    </span>
-                                                    <button
-                                                        onClick={() => toggleCityApplications({
-                                                            cityId: city._id as Id<'cities'>,
-                                                            acceptingApplications: !city.acceptingApplications
-                                                        })}
-                                                        className={`px-4 py-2 rounded-lg font-medium transition-colors ${city.acceptingApplications
-                                                            ? 'bg-red-600 hover:bg-red-700 text-white'
-                                                            : 'bg-green-600 hover:bg-green-700 text-white'
-                                                            }`}
-                                                    >
-                                                        {city.acceptingApplications ? 'Disable' : 'Enable'}
-                                                    </button>
-                                                </div>
+                                        <div className="bg-gray-800 rounded-lg p-6">
+                                            <div className="grid gap-4">
+                                                {allCities?.map((city: { _id: string; name?: string; state?: string; venueCount?: number; showsPerYear?: number; isActive?: boolean; acceptingApplications?: boolean }) => (
+                                                    <div key={city._id} className="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                                                        <div>
+                                                            <h3 className="text-white font-medium">{city.name}, {city.state}</h3>
+                                                            <p className="text-gray-400 text-sm">
+                                                                {city.showsPerYear} shows per year • {city.isActive ? 'Active' : 'Inactive'}
+                                                            </p>
+                                                        </div>
+                                                        <div className="flex items-center space-x-4">
+                                                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${city.acceptingApplications
+                                                                ? 'bg-green-100 text-green-800'
+                                                                : 'bg-red-100 text-red-800'
+                                                                }`}>
+                                                                {city.acceptingApplications ? 'Accepting Applications' : 'Not Accepting'}
+                                                            </span>
+                                                            <button
+                                                                onClick={() => toggleCityApplications({
+                                                                    cityId: city._id as Id<'cities'>,
+                                                                    acceptingApplications: !city.acceptingApplications
+                                                                })}
+                                                                className={`px-4 py-2 rounded-lg font-medium transition-colors ${city.acceptingApplications
+                                                                    ? 'bg-red-600 hover:bg-red-700 text-white'
+                                                                    : 'bg-green-600 hover:bg-green-700 text-white'
+                                                                    }`}
+                                                            >
+                                                                {city.acceptingApplications ? 'Disable' : 'Enable'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        ))}
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                        )}
+                                )}
 
+                                {selectedDataSection === 'venues' && (
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-white mb-6">Manage Venues</h2>
+                                        <DataManagerVenues />
+                                    </div>
+                                )}
 
-                        {selectedTab === 'venues' && (
-                            <div>
-                                <h2 className="text-2xl font-bold text-white mb-6">Manage Venues</h2>
-                                <DataManagerVenues />
-                            </div>
-                        )}
-
-                        {selectedTab === 'shows' && (
-                            <div>
-                                <h2 className="text-2xl font-bold text-white mb-6">Manage Shows</h2>
-                                <DataManagerShows />
+                                {selectedDataSection === 'shows' && (
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-white mb-6">Manage Shows</h2>
+                                        <DataManagerShows />
+                                    </div>
+                                )}
                             </div>
                         )}
 

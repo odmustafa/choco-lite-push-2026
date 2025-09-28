@@ -5,6 +5,10 @@ import { api } from '@/convex/_generated/api';
 import Link from 'next/link';
 import { useUserSync } from '@/hooks/useUserSync';
 
+// Temporary until Convex codegen includes new draft modules
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const apiAny = api as any;
+
 export default function UserDashboard() {
     const { user, convexUser, isLoaded } = useUserSync();
 
@@ -17,7 +21,13 @@ export default function UserDashboard() {
         convexUser ? { userId: convexUser._id } : "skip"
     );
 
-    // Note: Contact submissions are handled separately if needed
+    // Drafts
+    const artistDrafts = useQuery(apiAny.artistApplicationDrafts?.listMyDrafts,
+        convexUser ? { userId: convexUser._id } : "skip"
+    ) as unknown as { length: number } | "skip" | undefined;
+    const vendorDrafts = useQuery(apiAny.vendorApplicationDrafts?.listMyDrafts,
+        convexUser ? { userId: convexUser._id } : "skip"
+    ) as unknown as { length: number } | "skip" | undefined;
 
     // Get user's badges
     const userBadges = useQuery(api.userBadges.getUserBadges,
@@ -46,6 +56,8 @@ export default function UserDashboard() {
         ...(artistApplications?.filter((app: { status?: string }) => app.status === 'approved') || []),
         ...(vendorApplications?.filter((app: { status?: string }) => app.status === 'approved') || [])
     ].length;
+
+    const totalDrafts = ((artistDrafts && artistDrafts !== "skip") ? artistDrafts.length : 0) + ((vendorDrafts && vendorDrafts !== "skip") ? vendorDrafts.length : 0);
 
     return (
         <div className="min-h-screen bg-black text-white">
@@ -77,6 +89,24 @@ export default function UserDashboard() {
                                 <Link href="/my-applications" className="btn btn-primary">
                                     View Applications
                                 </Link>
+                            </div>
+                        </article>
+
+                        <article className="city-card flex flex-col h-full">
+                            <div className="city-card__header">
+                                <h2 className="city-card__title">My Drafts</h2>
+                                <span className="city-card__status">{totalDrafts}</span>
+                            </div>
+                            <div className="city-card__details" style={{ flexGrow: 1 }}>
+                                <div className="city-card__detail">
+                                    Save progress on applications and finish later
+                                </div>
+                            </div>
+                            <div className="city-card__actions">
+                                <div className="flex gap-2">
+                                    <Link href="/artist-application" className="btn btn-primary">Artist</Link>
+                                    <Link href="/vendor-application" className="btn btn-secondary">Vendor</Link>
+                                </div>
                             </div>
                         </article>
 

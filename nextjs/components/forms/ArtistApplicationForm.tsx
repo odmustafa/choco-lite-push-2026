@@ -20,6 +20,10 @@ export default function ArtistApplicationForm({
 }: ArtistApplicationFormProps) {
     const { user } = useUser();
     const submitApplication = useMutation(api.artistApplications.submitArtistApplication);
+    // Temporary until Convex codegen includes new draft modules
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const apiAny = api as any;
+    const saveDraftMutation = useMutation(apiAny.artistApplicationDrafts?.saveDraft);
 
     // Get current user from Convex
     const convexUser = useQuery(api.users.getUserByClerkId,
@@ -85,6 +89,22 @@ export default function ArtistApplicationForm({
             setSelectedShowId(acceptingShows[0]._id as Id<'shows'>);
         }
     }, [acceptingShows, selectedShowId]);
+
+    // Load existing draft (if any) for the user (irrespective of show)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const myDraft = useQuery((apiAny.artistApplicationDrafts?.getMyDraft) ?? (api.artistApplications.getUserArtistApplications as any),
+        convexUser?._id ? { userId: convexUser._id } : "skip"
+    ) as unknown as { draftData?: Record<string, unknown>; showId?: Id<'shows'> } | null;
+
+    useEffect(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const draftAny: any = myDraft;
+        if (draftAny && draftAny.draftData) {
+            // Prefill form and show selection from draft
+            setFormData((prev) => ({ ...prev, ...(draftAny.draftData || {}) }));
+            if (draftAny.showId) setSelectedShowId(draftAny.showId);
+        }
+    }, [myDraft]);
 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -497,6 +517,27 @@ export default function ArtistApplicationForm({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                             Cancel
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={async () => {
+                                if (!convexUser) return;
+                                try {
+                                    await saveDraftMutation({
+                                        userId: convexUser._id,
+                                        showId: selectedShowId,
+                                        draftData: formData,
+                                    });
+                                    alert('Draft saved');
+                                } catch (e) {
+                                    console.error('Failed to save draft', e);
+                                    alert('Failed to save draft');
+                                }
+                            }}
+                            className="inline-flex items-center px-6 py-3 border-2 border-pink-500 text-white hover:bg-pink-600/20 rounded-lg transition-all duration-300"
+                        >
+                            Save Draft
                         </button>
 
                         <button

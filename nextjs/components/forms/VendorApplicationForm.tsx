@@ -19,6 +19,10 @@ export default function VendorApplicationForm({
 }: VendorApplicationFormProps) {
     const { user } = useUser();
     const submitApplication = useMutation(api.vendorApplications.submitVendorApplication);
+    // Temporary until Convex codegen includes new draft modules
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const apiAny = api as any;
+    const saveVendorDraft = useMutation(apiAny.vendorApplicationDrafts?.saveDraft);
 
     // Get current user from Convex
     const convexUser = useQuery(api.users.getUserByClerkId,
@@ -408,6 +412,27 @@ export default function VendorApplicationForm({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                             Cancel
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={async () => {
+                                if (!convexUser) return;
+                                try {
+                                    await saveVendorDraft({
+                                        userId: convexUser._id,
+                                        showId: selectedShowId,
+                                        draftData: formData,
+                                    });
+                                    alert('Draft saved');
+                                } catch (e) {
+                                    console.error('Failed to save draft', e);
+                                    alert('Failed to save draft');
+                                }
+                            }}
+                            className="inline-flex items-center px-6 py-3 border-2 border-pink-500 text-white hover:bg-pink-600/20 rounded-lg transition-all duration-300"
+                        >
+                            Save Draft
                         </button>
 
                         <button

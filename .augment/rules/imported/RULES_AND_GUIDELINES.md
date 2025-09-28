@@ -71,6 +71,7 @@ description: "Rules and guidelines for the Chocolate & Art Show website developm
 - Implement proper loading states and skeleton screens
 - Use React.memo() for expensive components
 - Minimize bundle size and implement code splitting
+- ALWAYS use Next.js `<Image />` instead of raw `<img>` for all images (optimize LCP/bandwidth). Configure `next.config.ts` `images.remotePatterns` for any external domains. Use `unoptimized` only for blob/object URLs (e.g., local previews).
 
 ### Database Integration
 

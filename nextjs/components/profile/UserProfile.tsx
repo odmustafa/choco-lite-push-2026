@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import AvatarCoverUploader from '@/components/upload/AvatarCoverUploader';
@@ -20,6 +21,9 @@ export default function UserProfile() {
     avatarUrl: '' as string | undefined,
     coverUrl: '' as string | undefined,
   });
+  const [cacheTag, setCacheTag] = useState<number>(Date.now());
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const withCache = (url?: string) => (url ? `${url}${url.includes('?') ? '&' : '?'}v=${cacheTag}` : url);
 
   // Get user's badges
   const userBadges = useQuery(api.userBadges.getUserBadges,
@@ -199,7 +203,7 @@ export default function UserProfile() {
                     <div className="grid grid-cols-1 gap-4">
                       <AvatarCoverUploader
                         label="Profile Photo"
-                        currentUrl={formData.avatarUrl}
+                        currentUrl={withCache(formData.avatarUrl)}
                         folder="profiles/avatars"
                         aspect={1}
                         onUploaded={async (url) => {
@@ -225,6 +229,9 @@ export default function UserProfile() {
                                 avatarUrl: url,
                                 coverUrl: formData.coverUrl,
                               });
+                              setCacheTag(Date.now());
+                              setToastMsg('Profile photo saved');
+                              setTimeout(() => setToastMsg(null), 1500);
                             }
                           } catch (e) {
                             console.error('Failed to save avatar to profile:', e);
@@ -233,7 +240,7 @@ export default function UserProfile() {
                       />
                       <AvatarCoverUploader
                         label="Cover Photo"
-                        currentUrl={formData.coverUrl}
+                        currentUrl={withCache(formData.coverUrl)}
                         folder="profiles/covers"
                         aspect={3}
                         onUploaded={async (url) => {
@@ -250,6 +257,9 @@ export default function UserProfile() {
                                 avatarUrl: formData.avatarUrl,
                                 coverUrl: url,
                               });
+                              setCacheTag(Date.now());
+                              setToastMsg('Cover photo saved');
+                              setTimeout(() => setToastMsg(null), 1500);
                             }
                           } catch (e) {
                             console.error('Failed to save cover to profile:', e);
@@ -348,14 +358,18 @@ export default function UserProfile() {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex items-center mb-6">
-                      <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-700 mr-6 border border-gray-600">
-                        {(convexUser.profileImage || (myPublicProfile && 'profile' in myPublicProfile && myPublicProfile.profile.avatarUrl)) ? (
-                          <img src={(convexUser.profileImage || (myPublicProfile && 'profile' in myPublicProfile ? myPublicProfile.profile.avatarUrl : undefined)) as string} alt="avatar" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-pink-500 flex items-center justify-center text-2xl font-bold text-white">
-                            {convexUser.firstName ? convexUser.firstName.charAt(0).toUpperCase() : user.emailAddresses[0].emailAddress.charAt(0).toUpperCase()}
-                          </div>
-                        )}
+                      <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-700 mr-6 border border-gray-600 relative">
+                        {(() => {
+                          const baseUrl = formData.avatarUrl || (myPublicProfile && 'profile' in myPublicProfile && myPublicProfile.profile.avatarUrl) || convexUser.profileImage;
+                          const displayUrl = withCache(baseUrl as string | undefined);
+                          return displayUrl ? (
+                            <Image src={displayUrl as string} alt="avatar" fill sizes="80px" className="object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-pink-500 flex items-center justify-center text-2xl font-bold text-white">
+                              {convexUser.firstName ? convexUser.firstName.charAt(0).toUpperCase() : user.emailAddresses[0].emailAddress.charAt(0).toUpperCase()}
+                            </div>
+                          );
+                        })()}
                       </div>
                       <div>
                         <h3 className="text-2xl font-bold text-white">
@@ -427,6 +441,12 @@ export default function UserProfile() {
                     <span className="text-white">{userArtwork?.length || 0}</span>
                   </div>
                   <div className="flex justify-between">
+                    {toastMsg && (
+                      <div className="fixed bottom-6 right-6 bg-gray-900/90 text-white px-4 py-2 rounded-lg border border-pink-500 shadow-lg z-50" role="status" aria-live="polite">
+                        {toastMsg}
+                      </div>
+                    )}
+
                     <span className="text-gray-400">Badges earned</span>
                     <span className="text-white">{userBadges?.length || 0}</span>
                   </div>

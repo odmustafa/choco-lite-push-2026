@@ -326,20 +326,36 @@ export const getShowByEventbriteId = query({
 });
 
 // Get shows currently accepting applications, with city and venue details
+// Includes shows explicitly accepting OR shows in cities currently accepting (upcoming only)
 export const getShowsAcceptingApplicationsWithDetails = query({
   args: {},
   handler: async (ctx) => {
-    const shows = await ctx.db
+    const now = Date.now();
+
+    // 1) Shows that explicitly accept applications
+    const explicit = await ctx.db
       .query("shows")
       .withIndex("by_accepting_applications", (q) => q.eq("isAcceptingApplications", true))
       .collect();
 
-    // Sort by date ascending
-    const sorted = shows.sort((a, b) => a.date - b.date);
+    // 2) Cities accepting applications -> include their upcoming shows
+    const acceptingCities = await ctx.db
+      .query("cities")
+      .withIndex("by_accepting_applications", (q) => q.eq("acceptingApplications", true))
+      .collect();
+    const acceptingCityIds = new Set(acceptingCities.map((c) => c._id));
+
+    const cityShows = await ctx.db.query("shows").collect();
+    const fromCities = cityShows.filter((s) => acceptingCityIds.has(s.cityId) && s.date >= now);
+
+    // Deduplicate by _id
+    const byId = new Map<string, Doc<"shows">>();
+    for (const s of [...explicit, ...fromCities]) byId.set(String(s._id), s as Doc<"shows">);
+    const combined = Array.from(byId.values()).sort((a, b) => a.date - b.date);
 
     // Attach city and venue
     const withDetails = await Promise.all(
-      sorted.map(async (show) => {
+      combined.map(async (show) => {
         const city = await ctx.db.get(show.cityId);
         const venue = await ctx.db.get(show.venueId);
         return { ...show, city, venue };

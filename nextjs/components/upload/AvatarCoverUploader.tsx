@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Image from "next/image";
 import ImageCropDialog from "@/components/upload/ImageCropDialog";
 import { uploadFileToR2 } from "@/lib/upload";
 
@@ -67,12 +68,16 @@ export default function AvatarCoverUploader({ label, currentUrl, folder, aspect,
       </div>
       <div className="relative w-full">
         {aspect === 1 ? (
-          <div className="h-24 w-24 rounded-full overflow-hidden bg-gray-700">
-            {previewUrl ? <img src={previewUrl} alt="avatar" className="w-full h-full object-cover" /> : null}
+          <div className="h-24 w-24 rounded-full overflow-hidden bg-gray-700 relative">
+            {previewUrl ? (
+              <Image src={previewUrl} alt="avatar" fill sizes="96px" className="object-cover" unoptimized />
+            ) : null}
           </div>
         ) : (
-          <div className="w-full h-40 rounded-md overflow-hidden bg-gray-700">
-            {previewUrl ? <img src={previewUrl} alt="cover" className="w-full h-full object-cover" /> : null}
+          <div className="w-full h-40 rounded-md overflow-hidden bg-gray-700 relative">
+            {previewUrl ? (
+              <Image src={previewUrl} alt="cover" fill sizes="100vw" className="object-cover" unoptimized />
+            ) : null}
           </div>
         )}
       </div>
