@@ -641,7 +641,7 @@ export default function AdminDashboard() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {allUsers?.page?.map((user: { _id: Id<'users'>; fullName?: string; email?: string; phone?: string; createdAt?: number; role?: string }) => {
+                                            {allUsers?.page?.map((user: { _id: Id<'users'>; clerkId?: string; fullName?: string; email?: string; phone?: string; createdAt?: number; role?: string }) => {
                                                 const userArtistApps = artistApplications?.filter((app: { userId: Id<'users'> }) => app.userId === user._id).length || 0;
                                                 const userVendorApps = vendorApplications?.filter((app: { userId: Id<'users'> }) => app.userId === user._id).length || 0;
 
@@ -652,7 +652,24 @@ export default function AdminDashboard() {
                                                         <td className="py-3">
                                                             <select
                                                                 value={user.role}
-                                                                onChange={(e) => updateUserRoleMutation({ userId: user._id, newRole: e.target.value as 'user' | 'attendee' | 'artist' | 'vendor' | 'crew' | 'staff' | 'admin' })}
+                                                                onChange={async (e) => {
+                                                                    const newRole = e.target.value as 'user' | 'attendee' | 'artist' | 'vendor' | 'crew' | 'staff' | 'admin'
+                                                                    try {
+                                                                        await updateUserRoleMutation({ userId: user._id, newRole })
+                                                                        // Mirror numeric level to Clerk publicMetadata for UI consumption
+                                                                        const roleLevel = newRole === 'admin' ? 5 : (newRole === 'crew' || newRole === 'staff') ? 4 : (newRole === 'artist' || newRole === 'vendor') ? 3 : (newRole === 'attendee') ? 2 : 1
+                                                                        const clerkUserId = user.clerkId
+                                                                        if (clerkUserId) {
+                                                                            await fetch('/api/clerk/set-role-level', {
+                                                                                method: 'POST',
+                                                                                headers: { 'Content-Type': 'application/json' },
+                                                                                body: JSON.stringify({ clerkUserId, roleLevel })
+                                                                            })
+                                                                        }
+                                                                    } catch (err) {
+                                                                        console.error('Failed to update role', err)
+                                                                    }
+                                                                }}
                                                                 className="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600"
                                                             >
                                                                 <option value="user">user</option>

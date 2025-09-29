@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
         { protocol: 'https', hostname: 'convex.cloud' },
         { protocol: 'https', hostname: 'img.evbuc.com' },
         { protocol: 'https', hostname: 'www.eventbrite.com' },
+        // Clerk avatars
+        { protocol: 'https', hostname: 'images.clerk.dev' },
+        { protocol: 'https', hostname: 'img.clerk.com' },
         // Allow Cloudflare R2 public/cdn reads
         { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
       ];

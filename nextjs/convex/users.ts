@@ -117,6 +117,22 @@ export const updateUserRole = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    const existing = await ctx.db.get(args.userId);
+    if (!existing) throw new Error("User not found");
+
+    // Non-downgrade rule: disallow decreasing role level
+    const level = (r: string) => (
+      r === 'admin' ? 5 :
+        r === 'crew' || r === 'staff' ? 4 :
+          r === 'artist' || r === 'vendor' ? 3 :
+            r === 'attendee' ? 2 : 1
+    );
+    const currentLevel = level(existing.role);
+    const nextLevel = level(args.newRole);
+    if (nextLevel < currentLevel) {
+      throw new Error("Role downgrade is not allowed");
+    }
+
     await ctx.db.patch(args.userId, {
       role: args.newRole,
       updatedAt: Date.now(),

@@ -360,7 +360,7 @@ export default function UserProfile() {
                     <div className="flex items-center mb-6">
                       <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-700 mr-6 border border-gray-600 relative">
                         {(() => {
-                          const baseUrl = formData.avatarUrl || (myPublicProfile && 'profile' in myPublicProfile && myPublicProfile.profile.avatarUrl) || convexUser.profileImage;
+                          const baseUrl = formData.avatarUrl || (myPublicProfile && 'profile' in myPublicProfile && myPublicProfile.profile.avatarUrl) || user.imageUrl || convexUser.profileImage;
                           const displayUrl = withCache(baseUrl as string | undefined);
                           return displayUrl ? (
                             <Image src={displayUrl as string} alt="avatar" fill sizes="80px" className="object-cover" />

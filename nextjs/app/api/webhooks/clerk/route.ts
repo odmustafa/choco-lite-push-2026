@@ -1,6 +1,6 @@
 import { Webhook } from 'svix'
 import { headers } from 'next/headers'
-import { WebhookEvent } from '@clerk/nextjs/server'
+import { WebhookEvent, clerkClient } from '@clerk/nextjs/server'
 import { api } from '@/convex/_generated/api'
 import { ConvexHttpClient } from 'convex/browser'
 
@@ -70,7 +70,24 @@ export async function POST(req: Request) {
         profileImage: image_url,
       })
 
-      console.log(`User ${eventType} successfully synced to Convex`)
+      // Fetch role from Convex and mirror a numeric level into Clerk publicMetadata
+      const dbUser = await convex.query(api.users.getUserByClerkId, { clerkId: id })
+      if (dbUser) {
+        const level = dbUser.role === 'admin' ? 5 :
+          (dbUser.role === 'crew' || dbUser.role === 'staff') ? 4 :
+            (dbUser.role === 'artist' || dbUser.role === 'vendor') ? 3 :
+              (dbUser.role === 'attendee') ? 2 : 1
+        try {
+          const client = await clerkClient()
+          await client.users.updateUserMetadata(id, {
+            publicMetadata: { roleLevel: level }
+          })
+        } catch (e) {
+          console.error('Failed to set Clerk publicMetadata.roleLevel:', e)
+        }
+      }
+
+      console.log(`User ${eventType} successfully synced to Convex and Clerk metadata`)
     }
 
     if (eventType === 'user.deleted') {
