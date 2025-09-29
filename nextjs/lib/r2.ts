@@ -12,6 +12,7 @@ export const R2_ACCESS_KEY_ID = required("R2_ACCESS_KEY_ID");
 export const R2_SECRET_ACCESS_KEY = required("R2_SECRET_ACCESS_KEY");
 export const R2_PUBLIC_DOMAIN = process.env.R2_PUBLIC_DOMAIN || undefined;
 export const R2_PUBLIC_DEV_URL = process.env.R2_PUBLIC_DEV_URL || undefined;
+export const R2_PUBLIC_BUCKET_BOUND = (process.env.R2_PUBLIC_BUCKET_BOUND === 'true') || false;
 
 export const s3 = new S3Client({
   region: "auto",
@@ -36,7 +37,13 @@ export function buildObjectKey(opts: { folder?: string; fileName: string }): str
 
 export function publicUrlForKey(key: string): string | undefined {
   if (R2_PUBLIC_DOMAIN) {
-    // Serve as https://<domain>/<bucket>/<key>
+    // If your custom domain is bound to a specific bucket in R2 (Custom Domains),
+    // set R2_PUBLIC_BUCKET_BOUND=true so the URL is https://<domain>/<key>.
+    if (R2_PUBLIC_BUCKET_BOUND) {
+      return `https://${R2_PUBLIC_DOMAIN}/${key}`;
+    }
+    // Otherwise, for account-level endpoints where bucket is in the path:
+    // https://<domain>/<bucket>/<key>
     return `https://${R2_PUBLIC_DOMAIN}/${R2_BUCKET}/${key}`;
   }
   if (R2_PUBLIC_DEV_URL) {
