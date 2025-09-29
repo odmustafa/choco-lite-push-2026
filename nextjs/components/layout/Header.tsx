@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useUser, UserButton, SignInButton, SignUpButton } from '@clerk/nextjs';
+import { UserButton, SignInButton, SignUpButton, SignedIn, SignedOut, ClerkLoaded } from '@clerk/nextjs';
 import WelcomeBanner from '@/components/ui/WelcomeBanner';
 
 export default function Header() {
@@ -15,7 +15,7 @@ export default function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const { isSignedIn } = useUser();
+
 
   // Handle hydration
   useEffect(() => {
@@ -140,37 +140,40 @@ export default function Header() {
 
             {/* Authentication Section */}
             <div className="auth-section">
-              {isSignedIn ? (
-                <div className="auth-user-section">
-                  <Link href="/dashboard" className="auth-dashboard-link">
-                    Dashboard
-                  </Link>
-                  <UserButton
-                    appearance={{
-                      elements: {
-                        avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full hover:border-pink-400 transition-colors',
-                        userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
-                        userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
-                        userButtonPopoverActionButtonText: 'text-white',
-                        userButtonPopoverFooter: 'hidden'
-                      }
-                    }}
-                  />
-                </div>
-              ) : (
-                <div className="auth-buttons">
-                  <SignInButton mode="modal">
-                    <button className="auth-btn auth-btn-signin">
-                      Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button className="auth-btn auth-btn-signup">
-                      Sign Up
-                    </button>
-                  </SignUpButton>
-                </div>
-              )}
+              <ClerkLoaded>
+                <SignedIn>
+                  <div className="auth-user-section">
+                    <Link href="/dashboard" className="auth-dashboard-link">
+                      Dashboard
+                    </Link>
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full hover:border-pink-400 transition-colors',
+                          userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
+                          userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
+                          userButtonPopoverActionButtonText: 'text-white',
+                          userButtonPopoverFooter: 'hidden'
+                        }
+                      }}
+                    />
+                  </div>
+                </SignedIn>
+                <SignedOut>
+                  <div className="auth-buttons">
+                    <SignInButton mode="modal">
+                      <button className="auth-btn auth-btn-signin">
+                        Sign In
+                      </button>
+                    </SignInButton>
+                    <SignUpButton mode="modal">
+                      <button className="auth-btn auth-btn-signup">
+                        Sign Up
+                      </button>
+                    </SignUpButton>
+                  </div>
+                </SignedOut>
+              </ClerkLoaded>
             </div>
           </div>
 
@@ -208,46 +211,49 @@ export default function Header() {
           <nav role="navigation" aria-label="Mobile navigation">
 
             {/* Mobile Authentication Section - Moved to Top */}
-            {isSignedIn ? (
-              <div
-                className="mobile-auth-top"
-                style={{ '--delay': '0' } as React.CSSProperties}
-              >
-                <UserButton
-                  appearance={{
-                    elements: {
-                      avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full',
-                      userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
-                      userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
-                      userButtonPopoverActionButtonText: 'text-white'
-                    }
-                  }}
-                />
-                <Link
-                  href="/dashboard"
-                  onClick={(e) => handleMobileNavClick('/dashboard', e)}
-                  className={`mobile-dashboard-link ${isActive('/dashboard') ? 'active' : ''}`}
+            <ClerkLoaded>
+              <SignedIn>
+                <div
+                  className="mobile-auth-top"
+                  style={{ '--delay': '0' } as React.CSSProperties}
                 >
-                  Dashboard
-                </Link>
-              </div>
-            ) : (
-              <div
-                className="mobile-auth-top mobile-auth-buttons"
-                style={{ '--delay': '0' } as React.CSSProperties}
-              >
-                <SignInButton mode="modal">
-                  <button className="mobile-auth-btn mobile-auth-signin">
-                    Sign In
-                  </button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="mobile-auth-btn mobile-auth-signup">
-                    Sign Up
-                  </button>
-                </SignUpButton>
-              </div>
-            )}
+                  <UserButton
+                    appearance={{
+                      elements: {
+                        avatarBox: 'w-8 h-8 border-2 border-pink-500 rounded-full',
+                        userButtonPopoverCard: 'bg-gray-900 border border-pink-500',
+                        userButtonPopoverActionButton: 'text-white hover:bg-pink-500',
+                        userButtonPopoverActionButtonText: 'text-white'
+                      }
+                    }}
+                  />
+                  <Link
+                    href="/dashboard"
+                    onClick={(e) => handleMobileNavClick('/dashboard', e)}
+                    className={`mobile-dashboard-link ${isActive('/dashboard') ? 'active' : ''}`}
+                  >
+                    Dashboard
+                  </Link>
+                </div>
+              </SignedIn>
+              <SignedOut>
+                <div
+                  className="mobile-auth-top mobile-auth-buttons"
+                  style={{ '--delay': '0' } as React.CSSProperties}
+                >
+                  <SignInButton mode="modal">
+                    <button className="mobile-auth-btn mobile-auth-signin">
+                      Sign In
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <button className="mobile-auth-btn mobile-auth-signup">
+                      Sign Up
+                    </button>
+                  </SignUpButton>
+                </div>
+              </SignedOut>
+            </ClerkLoaded>
 
             {/* Navigation Items */}
             <Link
