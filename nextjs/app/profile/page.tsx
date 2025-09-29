@@ -11,7 +11,18 @@ export default async function ProfilePage() {
 
   return (
     <main id="main-content">
-      <UserProfile />
+      <div className="container mx-auto px-4 py-8">
+        <section className="hero-section mb-6">
+          <div className="hero-content">
+            <h1 className="hero-title">My Profile</h1>
+            <p className="hero-subtitle">Manage your public profile and account</p>
+          </div>
+        </section>
+        <div className="mb-6 flex flex-wrap gap-3">
+          <a href="/profile/account" className="btn btn-secondary">Account Settings</a>
+        </div>
+        <UserProfile />
+      </div>
     </main>
   )
 }
