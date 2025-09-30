@@ -490,6 +490,21 @@ export default defineSchema({
         .index("by_notified", ["notified"])
         .index("by_submitted_at", ["submittedAt"]),
 
+    // User-level Eventbrite OAuth links
+    eventbriteAccounts: defineTable({
+        userId: v.id("users"),
+        accessToken: v.string(),
+        refreshToken: v.optional(v.string()),
+        expiresAt: v.optional(v.number()),
+        scope: v.optional(v.string()),
+        eventbriteUserId: v.optional(v.string()),
+        connectedAt: v.number(),
+        updatedAt: v.number(),
+        lastSyncAt: v.optional(v.number()),
+        ordersCount: v.optional(v.number()),
+    })
+        .index("by_user", ["userId"]),
+
     // Integration settings and secrets (admin-managed)
     integrationSettings: defineTable({
         key: v.string(), // e.g., "eventbrite.token", "eventbrite.organizationId"

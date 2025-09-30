@@ -353,7 +353,7 @@ export default function AdminDashboard() {
 
                     {/* Tab Navigation */}
                     <div className="mb-8">
-                        <nav className="flex items-center gap-4 relative">
+                        <nav className="flex items-center gap-4 flex-wrap">
                             {[
                                 { key: 'overview', label: 'Overview' },
                                 { key: 'artists', label: 'Artist Applications' },
@@ -366,46 +366,47 @@ export default function AdminDashboard() {
                                 { key: 'notifications', label: 'Notification Signups' },
                                 { key: 'settings', label: 'Settings' }
                             ].map((tab) => (
-                                <button
-                                    key={tab.key}
-                                    onClick={() => {
-                                        if (tab.key === 'data') setDataMenuOpen((v) => !v);
-                                        else setSelectedTab(tab.key as typeof selectedTab);
-                                    }}
-                                    className={`px-4 py-2 rounded-lg font-medium transition-colors duration-300 ${selectedTab === tab.key
-                                        ? 'bg-pink-500 text-white'
-                                        : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                                        }`}
-                                    aria-haspopup={tab.key === 'data' ? 'menu' : undefined}
-                                    aria-expanded={tab.key === 'data' ? dataMenuOpen : undefined}
-                                >
-                                    {tab.label}
-                                </button>
-                            ))}
+                                <div key={tab.key} className="relative">
+                                    <button
+                                        onClick={() => {
+                                            if (tab.key === 'data') setDataMenuOpen((v) => !v);
+                                            else setSelectedTab(tab.key as typeof selectedTab);
+                                        }}
+                                        className={`px-4 py-2 rounded-lg font-medium transition-colors duration-300 ${selectedTab === tab.key
+                                            ? 'bg-pink-500 text-white'
+                                            : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                                            }`}
+                                        aria-haspopup={tab.key === 'data' ? 'menu' : undefined}
+                                        aria-expanded={tab.key === 'data' ? dataMenuOpen : undefined}
+                                    >
+                                        {tab.label}
+                                    </button>
 
-                            {/* Data dropdown */}
-                            {dataMenuOpen && (
-                                <div className="absolute top-full mt-2 left-0 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-10 w-56">
-                                    <button
-                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'cities' ? 'text-pink-400' : 'text-gray-200'}`}
-                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('cities'); setDataMenuOpen(false); }}
-                                    >
-                                        Cities
-                                    </button>
-                                    <button
-                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'venues' ? 'text-pink-400' : 'text-gray-200'}`}
-                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('venues'); setDataMenuOpen(false); }}
-                                    >
-                                        Venues
-                                    </button>
-                                    <button
-                                        className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'shows' ? 'text-pink-400' : 'text-gray-200'}`}
-                                        onClick={() => { setSelectedTab('data'); setSelectedDataSection('shows'); setDataMenuOpen(false); }}
-                                    >
-                                        Shows
-                                    </button>
+                                    {/* Data dropdown - positioned directly below the Data button */}
+                                    {tab.key === 'data' && dataMenuOpen && (
+                                        <div className="absolute top-full mt-2 left-0 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-10 w-56">
+                                            <button
+                                                className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'cities' ? 'text-pink-400' : 'text-gray-200'}`}
+                                                onClick={() => { setSelectedTab('data'); setSelectedDataSection('cities'); setDataMenuOpen(false); }}
+                                            >
+                                                Cities
+                                            </button>
+                                            <button
+                                                className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'venues' ? 'text-pink-400' : 'text-gray-200'}`}
+                                                onClick={() => { setSelectedTab('data'); setSelectedDataSection('venues'); setDataMenuOpen(false); }}
+                                            >
+                                                Venues
+                                            </button>
+                                            <button
+                                                className={`w-full text-left px-4 py-2 hover:bg-gray-800 ${selectedDataSection === 'shows' ? 'text-pink-400' : 'text-gray-200'}`}
+                                                onClick={() => { setSelectedTab('data'); setSelectedDataSection('shows'); setDataMenuOpen(false); }}
+                                            >
+                                                Shows
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
+                            ))}
                         </nav>
                     </div>
 

@@ -22,6 +22,7 @@ import type * as badgeSystem from "../badgeSystem.js";
 import type * as cities from "../cities.js";
 import type * as contactForms from "../contactForms.js";
 import type * as crons from "../crons.js";
+import type * as eventbriteAccounts from "../eventbriteAccounts.js";
 import type * as files from "../files.js";
 import type * as integrations from "../integrations.js";
 import type * as migrations from "../migrations.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   cities: typeof cities;
   contactForms: typeof contactForms;
   crons: typeof crons;
+  eventbriteAccounts: typeof eventbriteAccounts;
   files: typeof files;
   integrations: typeof integrations;
   migrations: typeof migrations;
