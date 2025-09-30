@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { v } from "convex/values";
-import { action, mutation, query } from "./_generated/server";
-import { api } from "./_generated/api";
+import { action, mutation, query, internalQuery, internalMutation } from "./_generated/server";
+import { api, internal } from "./_generated/api";
 
 async function requireUser(ctx: any) {
   const identity = await ctx.auth.getUserIdentity();
@@ -71,7 +71,7 @@ export const syncMyOrders = action({
   args: {},
   handler: async (ctx) => {
     const me = await requireUser(ctx);
-    const link = await ctx.runQuery(api.eventbriteAccountsInternal.getLinkForUser, { userId: me._id });
+    const link = await ctx.runQuery(internal.eventbriteAccounts.getLinkForUser, { userId: me._id });
     if (!link) throw new Error("Not connected to Eventbrite");
 
     const accessToken = link.accessToken as string;
@@ -116,7 +116,7 @@ export const syncMyOrders = action({
     }
 
     // Update link stats
-    await ctx.runMutation(api.eventbriteAccountsInternal.updateLinkStats, {
+    await ctx.runMutation(internal.eventbriteAccounts.updateLinkStats, {
       userId: me._id,
       lastSyncAt: Date.now(),
       ordersCount: total,
@@ -127,14 +127,14 @@ export const syncMyOrders = action({
 });
 
 // Internal helpers to avoid client exposure to sensitive columns
-export const getLinkForUser = query({
+export const getLinkForUser = internalQuery({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {
     return await ctx.db.query("eventbriteAccounts").withIndex("by_user", (q) => q.eq("userId", args.userId)).unique();
   }
 });
 
-export const updateLinkStats = mutation({
+export const updateLinkStats = internalMutation({
   args: { userId: v.id("users"), lastSyncAt: v.number(), ordersCount: v.number() },
   handler: async (ctx, args) => {
     const row = await ctx.db.query("eventbriteAccounts").withIndex("by_user", (q) => q.eq("userId", args.userId)).unique();
@@ -142,10 +142,3 @@ export const updateLinkStats = mutation({
     await ctx.db.patch(row._id, { lastSyncAt: args.lastSyncAt, ordersCount: args.ordersCount, updatedAt: Date.now() });
   }
 });
-
-// Re-export internal namespaced for runQuery/runMutation usage convenience
-export const eventbriteAccountsInternal = {
-  getLinkForUser,
-  updateLinkStats,
-};
-
