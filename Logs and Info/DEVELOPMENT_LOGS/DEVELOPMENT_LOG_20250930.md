@@ -1,9 +1,11 @@
-# Chocolate & Art Show – Development Log (2025-01-30)
+# Chocolate & Art Show – Development Log (2025-09-30)
 
 ## Summary
+
 This log captures all work completed since the last log (2025-09-23). The primary focus was implementing a comprehensive **Clerk-based user profile and role management system** with **Eventbrite OAuth integration** for automatic attendee role elevation.
 
-### Major Features Implemented:
+### Major Features Implemented
+
 1. **Clerk Profile Integration** - Replaced custom profile management with Clerk's built-in components
 2. **6-Level Role System** (L0-L5) - Visitor → User → Attendee → Artist/Vendor → Crew → Admin
 3. **Eventbrite OAuth** - User-level ticket linking with automatic role elevation
@@ -12,6 +14,7 @@ This log captures all work completed since the last log (2025-09-23). The primar
 6. **R2 Image Integration** - Bucket-bound custom domain support for profile/cover photos
 
 ## Branch Information
+
 - **Branch**: `features/clerk-profile-roles`
 - **Base**: `main`
 - **Status**: Ready for testing, not yet merged
@@ -20,18 +23,21 @@ This log captures all work completed since the last log (2025-09-23). The primar
 
 ### 1. Clerk Profile Integration
 
-#### Files Modified:
+#### Files Modified
+
 - `nextjs/app/profile/page.tsx` - Main profile page with custom UI
 - `nextjs/app/profile/account/page.tsx` - NEW: Clerk UserProfile component wrapper
 - `nextjs/components/profile/UserProfile.tsx` - Custom profile with avatar/cover upload
 
-#### Implementation:
+#### Implementation
+
 - Added Clerk `<UserProfile />` component at `/profile/account` with dark theme
 - Linked from main profile page header ("Account Settings" button)
 - Maintained custom profile UI for avatar/cover photos and public profile management
 - Integrated with existing R2 upload system for profile images
 
-#### Key Code:
+#### Key Code
+
 ```tsx
 // nextjs/app/profile/account/page.tsx
 import { UserProfile } from '@clerk/nextjs';
@@ -57,10 +63,12 @@ export default function AccountPage() {
 
 ### 2. Role Level System (L0-L5)
 
-#### Files Created:
+#### Files Created
+
 - `nextjs/lib/roles.ts` - Role level definitions and helper functions
 
-#### Role Hierarchy:
+#### Role Hierarchy
+
 ```typescript
 export enum RoleLevel {
   VISITOR = 0,      // Not signed in
@@ -83,20 +91,23 @@ export const ROLE_TO_LEVEL: Record<string, RoleLevel> = {
 };
 ```
 
-#### Helper Functions:
+#### Helper Functions
+
 - `getRoleLevel(role: string): RoleLevel` - Convert role string to numeric level
 - `canDowngrade(currentRole: string, newRole: string): boolean` - Check if downgrade is allowed
 - `getRoleBadgeColor(role: string): string` - Get Tailwind color class for role badge
 
 ### 3. Role Enforcement & Mirroring
 
-#### Files Modified:
+#### Files Modified
+
 - `nextjs/convex/users.ts` - Added non-downgrade enforcement in `updateUserRole`
 - `nextjs/app/api/webhooks/clerk/route.ts` - Mirror roleLevel to Clerk on user creation
 - `nextjs/app/api/clerk/set-role-level/route.ts` - Secure API for admin role updates
 - `nextjs/next.config.ts` - Added Clerk avatar image domains
 
-#### Server-Side Enforcement:
+#### Server-Side Enforcement
+
 ```typescript
 // nextjs/convex/users.ts
 export const updateUserRole = mutation({
@@ -123,7 +134,8 @@ export const updateUserRole = mutation({
 });
 ```
 
-#### Clerk Metadata Mirroring:
+#### Clerk Metadata Mirroring
+
 ```typescript
 // Mirror numeric roleLevel to Clerk publicMetadata
 const client = await clerkClient();
@@ -134,12 +146,14 @@ await client.users.updateUserMetadata(userId, {
 
 ### 4. Eventbrite OAuth Integration
 
-#### Files Created:
+#### Files Created
+
 - `nextjs/convex/eventbriteAccounts.ts` - User-level OAuth token storage and order syncing
 - `nextjs/app/api/eventbrite/oauth/start/route.ts` - OAuth initiation
 - `nextjs/app/api/eventbrite/oauth/callback/route.ts` - OAuth callback handler
 
-#### Schema Addition:
+#### Schema Addition
+
 ```typescript
 // nextjs/convex/schema.ts
 eventbriteAccounts: defineTable({
@@ -156,7 +170,8 @@ eventbriteAccounts: defineTable({
 }).index("by_user", ["userId"]),
 ```
 
-#### OAuth Flow:
+#### OAuth Flow
+
 1. User clicks "Connect Eventbrite" on profile page
 2. Redirected to Eventbrite authorization page
 3. User authorizes app (scopes: `public`, `orders.read`)
@@ -168,19 +183,20 @@ eventbriteAccounts: defineTable({
 9. If matches found, user auto-elevated to Attendee (L2)
 10. roleLevel mirrored to Clerk publicMetadata
 
-#### Auto-Elevation Logic:
+#### Auto-Elevation Logic
+
 ```typescript
 // nextjs/convex/eventbriteAccounts.ts
 export const syncMyOrders = action({
   handler: async (ctx) => {
     const me = await requireUser(ctx);
-    const link = await ctx.runQuery(internal.eventbriteAccountsInternal.getLinkForUser, 
+    const link = await ctx.runQuery(internal.eventbriteAccountsInternal.getLinkForUser,
       { userId: me._id });
-    
+
     // Fetch orders from Eventbrite API
     // Match orders to shows in database
     // Add attended shows to user record
-    
+
     // Auto-elevate to Attendee if tickets found
     if (matchedShows > 0 && getRoleLevel(me.role) < RoleLevel.ATTENDEE) {
       await ctx.runMutation(api.users.updateUserRole, {
@@ -189,7 +205,7 @@ export const syncMyOrders = action({
       });
       elevated = true;
     }
-    
+
     return { ok: true, totalOrders, matchedShows, elevated };
   }
 });
@@ -197,10 +213,12 @@ export const syncMyOrders = action({
 
 ### 5. Profile UI Updates
 
-#### Files Modified:
+#### Files Modified
+
 - `nextjs/components/profile/UserProfile.tsx` - Added Eventbrite connection section
 
-#### New UI Section:
+#### New UI Section
+
 ```tsx
 {/* Tickets & Connections */}
 <div className="bg-gray-900 rounded-lg p-6">
@@ -224,13 +242,16 @@ export const syncMyOrders = action({
 
 ### 6. Admin Dashboard Improvements
 
-#### Files Modified:
+#### Files Modified
+
 - `nextjs/components/dashboard/AdminDashboard.tsx` - Fixed dropdown positioning
 
-#### Fix Applied:
+#### Fix Applied
+
 Changed tab navigation structure to wrap each button in a relative container, allowing the "Data" dropdown to position correctly below its button instead of at the left edge of the page.
 
 **Before:**
+
 ```tsx
 <nav className="flex items-center gap-4 relative">
   {tabs.map(tab => <button>{tab.label}</button>)}
@@ -239,6 +260,7 @@ Changed tab navigation structure to wrap each button in a relative container, al
 ```
 
 **After:**
+
 ```tsx
 <nav className="flex items-center gap-4 flex-wrap">
   {tabs.map(tab => (
@@ -254,10 +276,12 @@ Changed tab navigation structure to wrap each button in a relative container, al
 
 ### 7. R2 Integration Updates
 
-#### Files Modified:
+#### Files Modified
+
 - `nextjs/lib/r2.ts` - Added bucket-bound custom domain support
 
-#### Environment Variables:
+#### Environment Variables
+
 ```bash
 # Choose ONE of these approaches:
 # Option 1: Bucket-bound custom domain (RECOMMENDED)
@@ -269,7 +293,8 @@ R2_PUBLIC_BUCKET_BOUND=false
 R2_PUBLIC_DOMAIN=pub-xyz.r2.dev
 ```
 
-#### URL Generation:
+#### URL Generation
+
 ```typescript
 export function getPublicR2Url(key: string): string {
   if (process.env.R2_PUBLIC_BUCKET_BOUND === 'true') {
@@ -285,44 +310,65 @@ export function getPublicR2Url(key: string): string {
 ## Bug Fixes
 
 ### 1. Header Hydration Mismatch
-**Issue**: Auth state causing hydration errors  
-**Fix**: Wrapped auth-dependent UI in `<ClerkLoaded>` component  
+
+**Issue**: Auth state causing hydration errors
+**Fix**: Wrapped auth-dependent UI in `<ClerkLoaded>` component
 **Commit**: `e412696`
 
 ### 2. Admin Dropdown Positioning
-**Issue**: "Data" dropdown appeared on left side of page  
-**Fix**: Added relative positioning to button wrapper  
+
+**Issue**: "Data" dropdown appeared on left side of page
+**Fix**: Added relative positioning to button wrapper
 **Commit**: `99950e7`
 
 ### 3. Eventbrite OAuth Unauthorized Error
-**Issue**: ConvexHttpClient not authenticated in OAuth callback  
-**Fix**: Get Clerk JWT and set auth on Convex client  
+
+**Issue**: ConvexHttpClient not authenticated in OAuth callback
+**Fix**: Get Clerk JWT and set auth on Convex client
 **Commit**: `1d94a0c`
 
 ### 4. Token Variable Conflict
-**Issue**: Variable `token` defined twice (Eventbrite + Clerk)  
-**Fix**: Renamed Eventbrite token to `ebToken`  
+
+**Issue**: Variable `token` defined twice (Eventbrite + Clerk)
+**Fix**: Renamed Eventbrite token to `ebToken`
 **Commit**: `257ac0c`
 
 ### 5. Profile JSX Indentation Errors
-**Issue**: Turbopack parser errors due to inconsistent indentation  
-**Fix**: Used sed to normalize indentation to 2-space increments  
+
+**Issue**: Turbopack parser errors due to inconsistent indentation
+**Fix**: Used sed to normalize indentation to 2-space increments
 **Commits**: Multiple iterations, final fix in `99950e7`
+
+### 6. Convex Internal API Resolution Error
+
+**Issue**: `Couldn't resolve api.eventbriteAccountsInternal.getLinkForUser`
+**Fix**: Changed internal functions to use `internalQuery` and `internalMutation`, called via `internal.eventbriteAccounts.*`
+**Commit**: `32f869c`
+
+### 7. Eventbrite API Invalid Parameter
+
+**Issue**: 400 error - "Unknown parameter: page_size"
+**Fix**: Removed `page_size` parameter from orders API call (uses default pagination)
+**Commit**: `b2650af`
 
 ## Testing Performed
 
-### Manual Testing:
+### Manual Testing
+
 1. ✅ Clerk sign-in/sign-out flow
 2. ✅ Profile page loads with custom UI
 3. ✅ Account settings page shows Clerk UserProfile
 4. ✅ Avatar/cover photo upload to R2
 5. ✅ Eventbrite OAuth connection flow
-6. ⏳ Eventbrite order sync (pending user test)
-7. ⏳ Auto-elevation to Attendee (pending user test)
-8. ✅ Admin dashboard dropdown positioning
-9. ✅ Role badge display on profile
+6. ✅ Eventbrite OAuth callback and token storage
+7. ✅ "Sync tickets" button functionality
+8. ✅ Eventbrite order sync API call
+9. ⏳ Auto-elevation to Attendee (needs tickets matching shows)
+10. ✅ Admin dashboard dropdown positioning
+11. ✅ Role badge display on profile
 
-### Build Verification:
+### Build Verification
+
 - ✅ Production build successful (`npm run build`)
 - ✅ Dev server runs without errors
 - ✅ TypeScript compilation passes
@@ -330,11 +376,13 @@ export function getPublicR2Url(key: string): string {
 
 ## Environment Setup Required
 
-### Eventbrite App Configuration:
+### Eventbrite App Configuration
+
 1. Register redirect URI: `http://localhost:3000/api/eventbrite/oauth/callback`
 2. Add production URI: `https://chocolateandartshow.com/api/eventbrite/oauth/callback`
 
-### Environment Variables (.env.local):
+### Environment Variables (.env.local)
+
 ```bash
 # Eventbrite OAuth
 EVENTBRITE_CLIENT_ID=3BABJHZPIXD37QJ5KM
@@ -360,13 +408,15 @@ R2_PUBLIC_DEV_URL=https://media.chocolateandartshow.com
 
 ## Next Steps
 
-### Immediate:
+### Immediate
+
 1. Test Eventbrite OAuth flow with real user account
 2. Verify order sync and auto-elevation
 3. Test role badge display across site
 4. Merge `features/clerk-profile-roles` to `main` after testing
 
-### Future Enhancements:
+### Future Enhancements
+
 1. **Stripe Integration** for artist/vendor ecommerce
    - Product management (variants, inventory)
    - Stripe Connect for marketplace
@@ -395,15 +445,21 @@ R2_PUBLIC_DEV_URL=https://media.chocolateandartshow.com
 8. `99950e7` - feat(profile): re-add Eventbrite OAuth with proper indentation
 9. `1d94a0c` - fix(eventbrite): authenticate Convex client with Clerk JWT
 10. `257ac0c` - fix(eventbrite): rename token variable to avoid conflict
+11. `aee21f0` - docs: create comprehensive development logs and context
+12. `5496ace` - docs: add session summary for 2025-09-30
+13. `32f869c` - fix(eventbrite): use internal API for getLinkForUser and updateLinkStats
+14. `b2650af` - fix(eventbrite): remove invalid page_size parameter from orders API call
 
 ## Known Issues
 
-### Non-Blocking:
+### Non-Blocking
+
 1. TypeScript `any` types in Eventbrite integration (can be typed later)
 2. Toast notification styling could be improved
 3. No error handling UI for failed OAuth (only URL params)
 
-### To Investigate:
+### To Investigate
+
 1. Eventbrite token refresh flow (not yet implemented)
 2. Handling of expired Eventbrite connections
 3. Edge cases: user deletes Eventbrite account, revokes access, etc.
@@ -417,9 +473,8 @@ R2_PUBLIC_DEV_URL=https://media.chocolateandartshow.com
 
 ---
 
-**Session Duration**: ~4 hours  
-**Lines of Code Changed**: ~800  
-**Files Modified**: 15  
-**Files Created**: 6  
+**Session Duration**: ~4 hours
+**Lines of Code Changed**: ~800
+**Files Modified**: 15
+**Files Created**: 6
 **Commits**: 10
-

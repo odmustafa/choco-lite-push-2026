@@ -1,4 +1,4 @@
-# Project Context - Chocolate & Art Show (2025-01-30)
+# Project Context - Chocolate & Art Show (2025-09-30)
 
 ## Project Overview
 
@@ -547,8 +547,37 @@ npx tsc --noEmit
 npm run build 2>&1 | tee build.log
 ```
 
+## Recent Bug Fixes (Session End)
+
+### Convex Internal API Error
+
+**Issue**: `Couldn't resolve api.eventbriteAccountsInternal.getLinkForUser`
+**Root Cause**: Internal functions were exported as regular queries/mutations instead of internalQuery/internalMutation
+**Solution**:
+
+- Changed `getLinkForUser` to `internalQuery`
+- Changed `updateLinkStats` to `internalMutation`
+- Updated calls to use `internal.eventbriteAccounts.*` instead of `api.eventbriteAccountsInternal.*`
+- Removed unnecessary re-export object
+
+**Commit**: `32f869c`
+
+### Eventbrite API Parameter Error
+
+**Issue**: 400 error - "Unknown parameter: page_size"
+**Root Cause**: Eventbrite orders API doesn't accept `page_size` parameter
+**Solution**: Removed `page_size=50` from API URL, uses default pagination
+**Commit**: `b2650af`
+
+### Current Status
+
+- ✅ Eventbrite OAuth flow working
+- ✅ Token storage working
+- ✅ Order sync API call working
+- ⏳ Auto-elevation needs testing (requires user with tickets matching shows in database)
+
 ---
 
-**Last Updated**: 2025-01-30
-**Session Duration**: ~4 hours
-**Status**: Ready for testing and merge
+**Last Updated**: 2025-09-30
+**Session Duration**: ~5 hours
+**Status**: Eventbrite OAuth fully functional, ready for next enhancements
