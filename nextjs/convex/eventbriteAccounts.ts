@@ -80,7 +80,7 @@ export const syncMyOrders = action({
     let matchedShows = 0;
 
     while (true) {
-      const res = await fetch(`https://www.eventbriteapi.com/v3/users/me/orders/?expand=event&page_size=50&page=${page}`, {
+      const res = await fetch(`https://www.eventbriteapi.com/v3/users/me/orders/?expand=event&page=${page}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
