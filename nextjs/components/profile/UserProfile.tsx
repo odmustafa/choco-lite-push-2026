@@ -34,16 +34,16 @@ export default function UserProfile() {
   const userArtwork = useQuery(api.userArtwork.getUserArtwork,
     convexUser ? { userId: convexUser._id } : "skip"
   );
-  // Eventbrite connection status
-  const ebLink = useQuery(api.eventbriteAccounts.getMyEventbriteLink, {});
-  const syncMyOrders = useAction(api.eventbriteAccounts.syncMyOrders);
-
 
   // Public profile (for URL)
   const effectiveRole: 'artist' | 'vendor' = (convexUser?.role === 'admin' ? 'artist' : (convexUser?.role as 'artist' | 'vendor')) || 'artist';
   const myPublicProfile = useQuery(api.profiles.getPublicProfileForUser,
     convexUser ? { userId: convexUser._id, role: effectiveRole } : "skip"
   );
+
+  // Eventbrite connection status
+  const ebLink = useQuery(api.eventbriteAccounts.getMyEventbriteLink, {});
+  const syncMyOrders = useAction(api.eventbriteAccounts.syncMyOrders);
 
   // Mutations
   const updateUser = useMutation(api.users.updateUserProfile);
@@ -451,46 +451,50 @@ export default function UserProfile() {
                 </div>
               </div>
 
-              {/* Tickets & Connections */
-                <div className="bg-gray-900 rounded-lg p-6">
-                  <h3 className="text-lg font-bold text-white mb-4">Tickets & Connections</h3>
-                  {ebLink && (ebLink as any).linked ? (
-                    <div className="space-y-3">
-                      <p className="text-gray-300">Connected to Eventbrite</p>
-                      <div className="flex items-center gap-3">
-                        <button
-                          className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white border-2 border-pink-500"
-                          onClick={async () => {
-                            try {
-                              const res = await syncMyOrders({});
-                              setToastMsg(`Synced ${res?.totalOrders ?? 0} orders; matched ${res?.matchedShows ?? 0} shows`);
-                              setTimeout(() => setToastMsg(null), 2000);
-                            } catch (e) {
-                              console.error(e);
-                              setToastMsg('Sync failed');
-                              setTimeout(() => setToastMsg(null), 2000);
-                            }
-                          }}
-                        >
-                          Sync tickets
-                        </button>
-                        {(ebLink as any).lastSyncAt && (
-                          <span className="text-xs text-gray-400">Last sync: {new Date((ebLink as any).lastSyncAt).toLocaleString()}</span>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <p className="text-gray-300">Link your Eventbrite account to recognize your tickets and earn the Attendee badge automatically.</p>
-                      <a
-                        className="inline-flex px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white border border-gray-600"
-                        href="/api/eventbrite/oauth/start"
+              {/* Tickets & Connections */}
+              <div className="bg-gray-900 rounded-lg p-6">
+                <h3 className="text-lg font-bold text-white mb-4">Tickets & Connections</h3>
+                {ebLink && (ebLink as any).linked ? (
+                  <div className="space-y-3">
+                    <p className="text-gray-300">Connected to Eventbrite</p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white border-2 border-pink-500"
+                        onClick={async () => {
+                          try {
+                            const res = await syncMyOrders({});
+                            setToastMsg(`Synced ${res?.totalOrders ?? 0} orders; matched ${res?.matchedShows ?? 0} shows`);
+                            setTimeout(() => setToastMsg(null), 2000);
+                          } catch (e) {
+                            console.error(e);
+                            setToastMsg('Sync failed');
+                            setTimeout(() => setToastMsg(null), 2000);
+                          }
+                        }}
                       >
-                        Connect Eventbrite
-                      </a>
+                        Sync tickets
+                      </button>
+                      {(ebLink as any).lastSyncAt && (
+                        <span className="text-xs text-gray-400">
+                          Last sync: {new Date((ebLink as any).lastSyncAt).toLocaleString()}
+                        </span>
+                      )}
                     </div>
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-gray-300">
+                      Link your Eventbrite account to recognize your tickets and earn the Attendee badge automatically.
+                    </p>
+                    <a
+                      className="inline-flex px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white border border-gray-600"
+                      href="/api/eventbrite/oauth/start"
+                    >
+                      Connect Eventbrite
+                    </a>
+                  </div>
+                )}
+              </div>
 
               {/* Toast notification */}
               {toastMsg && (
