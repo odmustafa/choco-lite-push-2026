@@ -54,9 +54,15 @@ export async function GET(req: NextRequest) {
         const meJson = await meRes.json();
         eventbriteUserId = meJson.id as string | undefined;
       }
-    } catch {}
+    } catch { }
+
+    // Get Clerk session token for Convex authentication
+    const { getToken } = await auth();
+    const token = await getToken({ template: "convex" });
 
     const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+    convex.setAuth(token!);
+
     // Save tokens
     await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
       accessToken,
@@ -90,4 +96,3 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/profile?eventbrite=error_general", req.url));
   }
 }
-
