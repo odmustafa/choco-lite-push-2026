@@ -445,12 +445,6 @@ export default function UserProfile() {
                     <span className="text-white">{userArtwork?.length || 0}</span>
                   </div>
                   <div className="flex justify-between">
-                    {toastMsg && (
-                      <div className="fixed bottom-6 right-6 bg-gray-900/90 text-white px-4 py-2 rounded-lg border border-pink-500 shadow-lg z-50" role="status" aria-live="polite">
-                        {toastMsg}
-                      </div>
-                    )}
-
                     <span className="text-gray-400">Badges earned</span>
                     <span className="text-white">{userBadges?.length || 0}</span>
                   </div>
@@ -498,7 +492,13 @@ export default function UserProfile() {
                   )}
                 </div>
 
-              </div>
+              {/* Toast notification */}
+              {toastMsg && (
+                <div className="fixed bottom-6 right-6 bg-gray-900/90 text-white px-4 py-2 rounded-lg border border-pink-500 shadow-lg z-50" role="status" aria-live="polite">
+                  {toastMsg}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
