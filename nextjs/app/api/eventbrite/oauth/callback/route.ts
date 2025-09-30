@@ -40,11 +40,18 @@ export async function GET(req: NextRequest) {
       console.error("Eventbrite token exchange failed:", t);
       return NextResponse.redirect(new URL("/profile?eventbrite=error_token", req.url));
     }
-    const ebToken = await tokenRes.json() as any;
-    const accessToken = ebToken.access_token as string;
-    const refreshToken = ebToken.refresh_token as string | undefined;
-    const expiresIn = ebToken.expires_in as number | undefined; // seconds
-    const scope = ebToken.scope as string | undefined;
+    type EventbriteTokenResponse = {
+      access_token: string;
+      refresh_token?: string;
+      expires_in?: number;
+      scope?: string;
+      token_type?: string;
+    };
+    const ebToken = (await tokenRes.json()) as EventbriteTokenResponse;
+    const accessToken = ebToken.access_token;
+    const refreshToken = ebToken.refresh_token;
+    const expiresIn = ebToken.expires_in; // seconds
+    const scope = ebToken.scope;
 
     // Optional: fetch the current EB user id
     let eventbriteUserId: string | undefined = undefined;

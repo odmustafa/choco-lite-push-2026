@@ -42,7 +42,12 @@ export default function UserProfile() {
   );
 
   // Eventbrite connection status
-  const ebLink = useQuery(api.eventbriteAccounts.getMyEventbriteLink, {});
+  type EBLink = {
+    linked: boolean;
+    lastSyncAt: number | null;
+    ordersCount: number | null;
+  };
+  const ebLink = useQuery(api.eventbriteAccounts.getMyEventbriteLink, {}) as EBLink | undefined;
   const syncMyOrders = useAction(api.eventbriteAccounts.syncMyOrders);
 
   // Mutations
@@ -454,7 +459,7 @@ export default function UserProfile() {
               {/* Tickets & Connections */}
               <div className="bg-gray-900 rounded-lg p-6">
                 <h3 className="text-lg font-bold text-white mb-4">Tickets & Connections</h3>
-                {ebLink && (ebLink as any).linked ? (
+                {ebLink && ebLink.linked ? (
                   <div className="space-y-3">
                     <p className="text-gray-300">Connected to Eventbrite</p>
                     <div className="flex items-center gap-3">
@@ -474,9 +479,9 @@ export default function UserProfile() {
                       >
                         Sync tickets
                       </button>
-                      {(ebLink as any).lastSyncAt && (
+                      {ebLink?.lastSyncAt && (
                         <span className="text-xs text-gray-400">
-                          Last sync: {new Date((ebLink as any).lastSyncAt).toLocaleString()}
+                          Last sync: {new Date(ebLink.lastSyncAt).toLocaleString()}
                         </span>
                       )}
                     </div>
