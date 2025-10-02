@@ -35,9 +35,37 @@ export default function ChangelogCone() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") close();
+      if (e.key === 'Tab' && open && panelRef.current) {
+        const els = Array.from(panelRef.current.querySelectorAll<HTMLElement>("a[href], button, textarea, input, select, [tabindex]:not([tabindex='-1'])"))
+          .filter(el => !el.hasAttribute('disabled'));
+        if (els.length > 0) {
+          const first = els[0];
+          const last = els[els.length - 1];
+          const active = document.activeElement as HTMLElement | null;
+          if (e.shiftKey) {
+            if (active === first || !panelRef.current.contains(active)) {
+              last.focus();
+              e.preventDefault();
+            }
+          } else {
+            if (active === last || !panelRef.current.contains(active)) {
+              first.focus();
+              e.preventDefault();
+            }
+          }
+        }
+      }
     }
     if (open) document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Move focus into the panel when it opens
+  useEffect(() => {
+    if (open && panelRef.current) {
+      const btn = panelRef.current.querySelector<HTMLButtonElement>('button[aria-label="Close"]');
+      (btn || panelRef.current).focus();
+    }
   }, [open]);
 
   function close() {
@@ -111,4 +139,3 @@ export default function ChangelogCone() {
     </>
   );
 }
-
