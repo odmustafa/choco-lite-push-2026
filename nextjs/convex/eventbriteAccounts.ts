@@ -26,6 +26,8 @@ export const getMyEventbriteLink = query({
       linked: true as const,
       lastSyncAt: row.lastSyncAt ?? null,
       ordersCount: row.ordersCount ?? null,
+      accountEmail: (row as any).eventbriteEmail ?? null,
+      accountName: (row as any).eventbriteName ?? null,
     } as const;
   }
 });
@@ -37,30 +39,30 @@ export const saveMyEventbriteTokens = mutation({
     expiresAt: v.optional(v.number()),
     scope: v.optional(v.string()),
     eventbriteUserId: v.optional(v.string()),
+    eventbriteEmail: v.optional(v.string()),
+    eventbriteName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const me = await requireUser(ctx);
     const now = Date.now();
     const existing = await ctx.db.query("eventbriteAccounts").withIndex("by_user", (q) => q.eq("userId", me._id)).unique();
+    const patch: Record<string, any> = {
+      accessToken: args.accessToken,
+      refreshToken: args.refreshToken,
+      expiresAt: args.expiresAt,
+      scope: args.scope,
+      eventbriteUserId: args.eventbriteUserId,
+      eventbriteEmail: args.eventbriteEmail,
+      eventbriteName: args.eventbriteName,
+      updatedAt: now,
+    };
     if (existing) {
-      await ctx.db.patch(existing._id, {
-        accessToken: args.accessToken,
-        refreshToken: args.refreshToken,
-        expiresAt: args.expiresAt,
-        scope: args.scope,
-        eventbriteUserId: args.eventbriteUserId,
-        updatedAt: now,
-      });
+      await ctx.db.patch(existing._id, patch);
     } else {
       await ctx.db.insert("eventbriteAccounts", {
         userId: me._id,
-        accessToken: args.accessToken,
-        refreshToken: args.refreshToken,
-        expiresAt: args.expiresAt,
-        scope: args.scope,
-        eventbriteUserId: args.eventbriteUserId,
         connectedAt: now,
-        updatedAt: now,
+        ...patch,
       });
     }
     return { ok: true } as const;
@@ -75,8 +77,12 @@ export const syncMyOrders = action({
     if (!link) throw new Error("Not connected to Eventbrite");
 
     const accessToken = link.accessToken as string;
+    // Fetch configured organizationId to filter only Chocolate & Art Show events
+    const orgRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.organizationId" });
+    const targetOrgId = (orgRow?.value as string | undefined) || undefined;
+
     let page = 1;
-    let total = 0;
+    let filteredTotal = 0;
     let matchedShows = 0;
 
     while (true) {
@@ -89,13 +95,17 @@ export const syncMyOrders = action({
       }
       const body = await res.json() as any;
       const orders = (body.orders ?? []) as any[];
-      total += orders.length;
 
       for (const o of orders) {
         const eventId = o.event_id as string | undefined;
         const status = (o.status ?? '').toLowerCase();
         if (!eventId) continue;
         if (status && status !== 'placed' && status !== 'attending') continue;
+        const ev = (o.event ?? {}) as any;
+        const orgId = (ev.organization_id ?? ev.organization_id_str ?? ev.organization?.id) as string | undefined;
+        const isCA = targetOrgId ? orgId === targetOrgId : true; // if not configured, do not filter to avoid false negatives
+        if (!isCA) continue;
+        filteredTotal += 1;
         const show = await ctx.runQuery(api.shows.getShowByEventbriteId, { eventbriteEventId: eventId });
         if (show) {
           matchedShows += 1;
@@ -115,14 +125,14 @@ export const syncMyOrders = action({
       elevated = true;
     }
 
-    // Update link stats
+    // Update link stats (ordersCount now reflects CA-only orders)
     await ctx.runMutation(internal.eventbriteAccounts.updateLinkStats, {
       userId: me._id,
       lastSyncAt: Date.now(),
-      ordersCount: total,
+      ordersCount: filteredTotal,
     });
 
-    return { ok: true as const, totalOrders: total, matchedShows, elevated };
+    return { ok: true as const, totalOrders: filteredTotal, matchedShows, elevated };
   }
 });
 
@@ -140,5 +150,17 @@ export const updateLinkStats = internalMutation({
     const row = await ctx.db.query("eventbriteAccounts").withIndex("by_user", (q) => q.eq("userId", args.userId)).unique();
     if (!row) return;
     await ctx.db.patch(row._id, { lastSyncAt: args.lastSyncAt, ordersCount: args.ordersCount, updatedAt: Date.now() });
+  }
+});
+
+// Disconnect: remove the user's Eventbrite link
+export const disconnectMyEventbrite = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const me = await requireUser(ctx);
+    const existing = await ctx.db.query("eventbriteAccounts").withIndex("by_user", (q) => q.eq("userId", me._id)).unique();
+    if (!existing) return { ok: true as const, changed: false };
+    await ctx.db.delete(existing._id);
+    return { ok: true as const, changed: true };
   }
 });

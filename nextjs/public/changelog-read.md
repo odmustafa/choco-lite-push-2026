@@ -1,12 +1,14 @@
 # Most Recent Changes
 
-- Fix: Vercel build error by adding GET handler to /api/migrate/convex-to-r2
-- Improvement: Added “16 Years — Strong” milestone banner on Home
-- Scaffold: Artist Spotlight section and wiring on Home (data pending admin panel)
+- Feature: Admin-managed Spotlight end-to-end (Convex table + query/mutation; Admin Settings panel with R2 uploads; Home wired)
+- Feature: Changelog Traffic Cone overlay on Home reading from changelog-read.md
+- Fix: Empty API route module error resolved with minimal GET handler
 
 # In Progress
 
-- Admin-managed Spotlight: Convex schema + admin panel + home wiring
+- Eventbrite: Disconnect button, show connected account name/email, and count only Chocolate & Art Show tickets
+- Spotlight: server-side validation, admin audit logging, inline preview
+- Accessibility: focus trap for Changelog panel
+- Tests: unit/integration for Spotlight
 
-# Website version v0.1 — last updated 2025-10-02 00:00 UTC
-
+# Website version v0.2 — last updated 2025-10-02 00:00 UTC

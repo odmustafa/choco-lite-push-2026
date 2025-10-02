@@ -53,13 +53,18 @@ export async function GET(req: NextRequest) {
     const expiresIn = ebToken.expires_in; // seconds
     const scope = ebToken.scope;
 
-    // Optional: fetch the current EB user id
+    // Optional: fetch the current EB user id and profile info
     let eventbriteUserId: string | undefined = undefined;
+    let eventbriteEmail: string | undefined = undefined;
+    let eventbriteName: string | undefined = undefined;
     try {
       const meRes = await fetch("https://www.eventbriteapi.com/v3/users/me/", { headers: { Authorization: `Bearer ${accessToken}` } });
       if (meRes.ok) {
         const meJson = await meRes.json();
         eventbriteUserId = meJson.id as string | undefined;
+        const emails = (meJson.emails ?? []) as Array<{ email?: string, verified?: boolean }>;
+        eventbriteEmail = (meJson.email as string | undefined) || emails.find(e => !!e.email)?.email;
+        eventbriteName = (meJson.name as string | undefined) || [meJson.first_name, meJson.last_name].filter(Boolean).join(" ") || undefined;
       }
     } catch { }
 
@@ -77,6 +82,8 @@ export async function GET(req: NextRequest) {
       expiresAt: expiresIn ? Date.now() + expiresIn * 1000 : undefined,
       scope,
       eventbriteUserId,
+      eventbriteEmail,
+      eventbriteName,
     });
 
     // Sync orders and auto-elevate

@@ -498,6 +498,8 @@ export default defineSchema({
         expiresAt: v.optional(v.number()),
         scope: v.optional(v.string()),
         eventbriteUserId: v.optional(v.string()),
+        eventbriteEmail: v.optional(v.string()),
+        eventbriteName: v.optional(v.string()),
         connectedAt: v.number(),
         updatedAt: v.number(),
         lastSyncAt: v.optional(v.number()),

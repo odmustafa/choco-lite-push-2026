@@ -45,9 +45,13 @@ export default function UserProfile() {
   type EBLink = {
     linked: boolean;
     lastSyncAt: number | null;
-    ordersCount: number | null;
+    ordersCount: number | null; // CA-only orders
+    accountEmail?: string | null;
+    accountName?: string | null;
   };
   const ebLink = useQuery(api.eventbriteAccounts.getMyEventbriteLink, {}) as EBLink | undefined;
+  const disconnectEb = useMutation(api.eventbriteAccounts.disconnectMyEventbrite);
+
   const syncMyOrders = useAction(api.eventbriteAccounts.syncMyOrders);
 
   // Mutations
@@ -462,6 +466,11 @@ export default function UserProfile() {
                 {ebLink && ebLink.linked ? (
                   <div className="space-y-3">
                     <p className="text-gray-300">Connected to Eventbrite</p>
+                    <div className="text-sm text-gray-400">
+                      {ebLink.accountName && <div>Name: <span className="text-white">{ebLink.accountName}</span></div>}
+                      {ebLink.accountEmail && <div>Email: <span className="text-white">{ebLink.accountEmail}</span></div>}
+                      {typeof ebLink.ordersCount === 'number' && <div>Chocolate & Art orders: <span className="text-white">{ebLink.ordersCount}</span></div>}
+                    </div>
                     <div className="flex items-center gap-3">
                       <button
                         className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white border-2 border-pink-500"
@@ -478,6 +487,23 @@ export default function UserProfile() {
                         }}
                       >
                         Sync tickets
+                      </button>
+                      <button
+                        className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white border border-gray-600"
+                        onClick={async () => {
+                          if (!confirm('Disconnect Eventbrite from your account?')) return;
+                          try {
+                            await disconnectEb({});
+                            setToastMsg('Disconnected Eventbrite');
+                            setTimeout(() => setToastMsg(null), 1500);
+                          } catch (e) {
+                            console.error(e);
+                            setToastMsg('Failed to disconnect');
+                            setTimeout(() => setToastMsg(null), 2000);
+                          }
+                        }}
+                      >
+                        Disconnect
                       </button>
                       {ebLink?.lastSyncAt && (
                         <span className="text-xs text-gray-400">
