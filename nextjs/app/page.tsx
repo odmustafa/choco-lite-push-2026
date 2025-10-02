@@ -7,10 +7,13 @@ import {
   ArtistSpotlight
 } from "@/components/sections";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
+import ChangelogCone from "@/components/ui/ChangelogCone";
 
 export default function Home() {
   return (
     <>
+      <ChangelogCone />
+
       {/* Hero Section */}
       <RevealOnScroll>
         <HeroSection />

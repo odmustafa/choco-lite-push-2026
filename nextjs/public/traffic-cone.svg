@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Changelog traffic cone">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#f2a900"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="44" width="44" height="6" rx="2" fill="#3b3b3b"/>
+  <path d="M28 6 L44 46 L12 46 Z" fill="url(#g)" stroke="#2a2a2a" stroke-width="1"/>
+  <rect x="20" y="24" width="16" height="4" fill="#ffffff" opacity="0.9"/>
+  <rect x="18" y="32" width="20" height="4" fill="#ffffff" opacity="0.9"/>
+</svg>
+
