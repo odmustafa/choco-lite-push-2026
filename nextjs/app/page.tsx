@@ -4,7 +4,7 @@ import {
   ExperienceHighlights,
   SponsorsSection,
   MilestoneBanner,
-  ArtistSpotlight
+  HomeSpotlightLoader
 } from "@/components/sections";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import ChangelogCone from "@/components/ui/ChangelogCone";
@@ -24,9 +24,9 @@ export default function Home() {
         <MilestoneBanner />
       </RevealOnScroll>
 
-      {/* Artist Spotlight (renders only when wired with data) */}
+      {/* Artist Spotlight (admin-managed; renders when available) */}
       <RevealOnScroll>
-        <ArtistSpotlight spotlight={null} />
+        <HomeSpotlightLoader />
       </RevealOnScroll>
 
       {/* Experience Highlights */}

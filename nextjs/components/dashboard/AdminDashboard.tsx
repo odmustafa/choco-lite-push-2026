@@ -9,6 +9,7 @@ import { BadgeStats, BadgeLeaderboard } from '@/components/badges/BadgeDisplay';
 import DataManagerCitiesForm from '@/components/admin/DataManagerCitiesForm';
 import DataManagerVenues from '@/components/admin/DataManagerVenues';
 import DataManagerShows from '@/components/admin/DataManagerShows';
+import SpotlightPanel from '@/components/admin/SpotlightPanel';
 import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
 
 import WindowModal from '@/components/ui/WindowModal';
@@ -925,6 +926,15 @@ export default function AdminDashboard() {
                                         </div>
                                     </form>
                                 </div>
+                                <div className="mt-8 border-t border-gray-800 pt-6">
+                                    <h3 className="text-white font-medium mb-3">Homepage Spotlight</h3>
+                                    {/* Admin-managed spotlight editor */}
+                                    <div className="max-w-3xl">
+                                        {/* Lazy import fallback could be added; inline for now */}
+                                        <SpotlightPanel />
+                                    </div>
+                                </div>
+
                             </div>
                         )}
                     </section>

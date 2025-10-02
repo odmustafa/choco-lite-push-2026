@@ -28,6 +28,7 @@ import type * as integrations from "../integrations.js";
 import type * as migrations from "../migrations.js";
 import type * as profiles from "../profiles.js";
 import type * as shows from "../shows.js";
+import type * as spotlight from "../spotlight.js";
 import type * as userArtwork from "../userArtwork.js";
 import type * as userBadges from "../userBadges.js";
 import type * as users from "../users.js";
@@ -61,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   profiles: typeof profiles;
   shows: typeof shows;
+  spotlight: typeof spotlight;
   userArtwork: typeof userArtwork;
   userBadges: typeof userBadges;
   users: typeof users;

@@ -505,6 +505,19 @@ export default defineSchema({
     })
         .index("by_user", ["userId"]),
 
+    // Homepage Artist Spotlight (single document)
+    siteSpotlight: defineTable({
+        name: v.string(),
+        city: v.string(),
+        state: v.string(),
+        blurb: v.string(),
+        headshotUrl: v.string(),
+        galleryUrls: v.array(v.string()),
+        profileUrl: v.string(),
+        updatedAt: v.number(),
+        updatedBy: v.optional(v.id("users")),
+    }),
+
     // Integration settings and secrets (admin-managed)
     integrationSettings: defineTable({
         key: v.string(), // e.g., "eventbrite.token", "eventbrite.organizationId"
