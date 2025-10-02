@@ -10,6 +10,7 @@ import DataManagerCitiesForm from '@/components/admin/DataManagerCitiesForm';
 import DataManagerVenues from '@/components/admin/DataManagerVenues';
 import DataManagerShows from '@/components/admin/DataManagerShows';
 import SpotlightPanel from '@/components/admin/SpotlightPanel';
+import MusicSpotlightPanel from '@/components/admin/MusicSpotlightPanel';
 import BadgesManagerPanel from '@/components/admin/BadgesManagerPanel';
 
 import WindowModal from '@/components/ui/WindowModal';
@@ -929,9 +930,11 @@ export default function AdminDashboard() {
                                 <div className="mt-8 border-t border-gray-800 pt-6">
                                     <h3 className="text-white font-medium mb-3">Homepage Spotlight</h3>
                                     {/* Admin-managed spotlight editor */}
-                                    <div className="max-w-3xl">
-                                        {/* Lazy import fallback could be added; inline for now */}
+                                    <div className="max-w-3xl space-y-8">
+                                        {/* Artist Featured Spotlight */}
                                         <SpotlightPanel />
+                                        {/* Music Spotlight */}
+                                        <MusicSpotlightPanel />
                                     </div>
                                 </div>
 

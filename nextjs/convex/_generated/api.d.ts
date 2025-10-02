@@ -26,6 +26,7 @@ import type * as eventbriteAccounts from "../eventbriteAccounts.js";
 import type * as files from "../files.js";
 import type * as integrations from "../integrations.js";
 import type * as migrations from "../migrations.js";
+import type * as musicSpotlight from "../musicSpotlight.js";
 import type * as profiles from "../profiles.js";
 import type * as shows from "../shows.js";
 import type * as spotlight from "../spotlight.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   integrations: typeof integrations;
   migrations: typeof migrations;
+  musicSpotlight: typeof musicSpotlight;
   profiles: typeof profiles;
   shows: typeof shows;
   spotlight: typeof spotlight;

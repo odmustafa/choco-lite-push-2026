@@ -507,7 +507,7 @@ export default defineSchema({
     })
         .index("by_user", ["userId"]),
 
-    // Homepage Artist Spotlight (single document)
+    // Homepage Featured Artist Spotlight (single document)
     siteSpotlight: defineTable({
         name: v.string(),
         city: v.string(),
@@ -515,6 +515,18 @@ export default defineSchema({
         blurb: v.string(),
         headshotUrl: v.string(),
         galleryUrls: v.array(v.string()),
+        profileUrl: v.string(),
+        updatedAt: v.number(),
+        updatedBy: v.optional(v.id("users")),
+    }),
+
+    // Homepage Music Spotlight (single document)
+    siteMusicSpotlight: defineTable({
+        name: v.string(),
+        city: v.string(),
+        state: v.string(),
+        blurb: v.string(),
+        youtubeEmbedUrl: v.string(),
         profileUrl: v.string(),
         updatedAt: v.number(),
         updatedBy: v.optional(v.id("users")),

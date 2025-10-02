@@ -22,7 +22,9 @@ export { default as EventsGrid } from './EventsGrid';
 
 export { default as ExperienceHighlights } from './ExperienceHighlights';
 export { default as SponsorsSection } from './SponsorsSection';
-export { default as HomeSpotlightLoader } from './HomeSpotlightLoader';
+export { default as HomeFeaturedArtistLoader } from './HomeFeaturedArtistLoader';
 
 export { default as MilestoneBanner } from './MilestoneBanner';
-export { default as ArtistSpotlight } from './ArtistSpotlight';
+export { default as FeaturedArtist } from './FeaturedArtist';
+export { default as MusicSpotlight } from './MusicSpotlight';
+export { default as HomeMusicSpotlightLoader } from './HomeMusicSpotlightLoader';

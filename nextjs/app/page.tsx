@@ -4,7 +4,8 @@ import {
   ExperienceHighlights,
   SponsorsSection,
   MilestoneBanner,
-  HomeSpotlightLoader
+  HomeFeaturedArtistLoader,
+  HomeMusicSpotlightLoader
 } from "@/components/sections";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import ChangelogCone from "@/components/ui/ChangelogCone";
@@ -24,9 +25,14 @@ export default function Home() {
         <MilestoneBanner />
       </RevealOnScroll>
 
-      {/* Artist Spotlight (admin-managed; renders when available) */}
+      {/* Featured Artist (admin-managed; renders when available) */}
       <RevealOnScroll>
-        <HomeSpotlightLoader />
+        <HomeFeaturedArtistLoader />
+      </RevealOnScroll>
+
+      {/* Music Spotlight */}
+      <RevealOnScroll>
+        <HomeMusicSpotlightLoader />
       </RevealOnScroll>
 
       {/* Experience Highlights */}
