@@ -21,7 +21,17 @@
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "choco-lite"
+    },
+    {
+      "binding": "R2",
+      "bucket_name": "choco-lite"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "d1-choco-lite",
+      "database_id": "81da7355-6a5a-4dd0-84ae-40d1546f6794"
     }
   ]
 }
-
