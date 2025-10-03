@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: #000;
+}
+
+/* Typescale snapshot per project rules (base 16px, major third) */
+h1 { letter-spacing: -0.02em; }
+h3 { letter-spacing: -0.015em; }
+h6 { letter-spacing: -0.005em; }
+
