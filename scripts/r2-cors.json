@@ -1,9 +1,10 @@
 [
   {
     "AllowedOrigins": [
+      "https://choco-lite.omnet.dev",
       "https://chocolateandartshow.com",
       "https://www.chocolateandartshow.com",
-      "https://REPLACE_WITH_YOUR_WORKERS_SUBDOMAIN.workers.dev"
+      "https://choco-lite-workers.omnet.workers.dev"
     ],
     "AllowedMethods": ["GET", "HEAD", "PUT", "POST"],
     "AllowedHeaders": ["content-type", "authorization", "x-amz-acl"],
@@ -11,4 +12,3 @@
     "MaxAgeSeconds": 86400
   }
 ]
-
