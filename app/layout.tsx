@@ -1,6 +1,10 @@
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Monoton, Inter } from "next/font/google";
+
+const monoton = Monoton({ subsets: ["latin"], weight: "400" });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Chocolate & Art Show — Houston",
@@ -9,11 +13,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="bg-black text-white">
+    <html lang="en" className={`bg-black text-white ${inter.className}`}>
       <body className="min-h-screen antialiased">
         <header className="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-black/50 border-b border-white/10">
           <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
-            <Link href="/" className="font-bold tracking-tight text-white">Chocolate & Art</Link>
+            <Link href="/" className={`${monoton.className} text-2xl leading-none text-neon-pink`}>Chocolate & Art</Link>
             <nav className="hidden sm:flex gap-6 text-sm">
               <Link href="/">Home</Link>
               <Link href="/faq">FAQ</Link>
@@ -26,4 +30,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-
