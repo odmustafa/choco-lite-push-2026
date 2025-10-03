@@ -19,3 +19,5 @@ Status
 - Created Cloudflare Worker and Cloudflare API Token, which has been added to as a secret in the Github Action settings.
 
 Do NOT commit secrets to the repo. Configure env vars and bindings in Cloudflare Pages..
+
+[![Deploy to Cloudflare Workers](https://github.com/odmustafa/choco-lite/actions/workflows/deploy.yml/badge.svg)](https://github.com/odmustafa/choco-lite/actions/workflows/deploy.yml)
