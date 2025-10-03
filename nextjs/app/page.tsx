@@ -25,6 +25,11 @@ export default function Home() {
         <MilestoneBanner />
       </RevealOnScroll>
 
+      {/* Experience Highlights */}
+      <RevealOnScroll>
+        <ExperienceHighlights />
+      </RevealOnScroll>
+
       {/* Featured Artist (admin-managed; renders when available) */}
       <RevealOnScroll>
         <HomeFeaturedArtistLoader />
@@ -35,9 +40,9 @@ export default function Home() {
         <HomeMusicSpotlightLoader />
       </RevealOnScroll>
 
-      {/* Experience Highlights */}
+      {/* Gallery Section */}
       <RevealOnScroll>
-        <ExperienceHighlights />
+        <GallerySection />
       </RevealOnScroll>
 
       {/* Past Sponsors */}
@@ -45,10 +50,6 @@ export default function Home() {
         <SponsorsSection />
       </RevealOnScroll>
 
-      {/* Gallery Section */}
-      <RevealOnScroll>
-        <GallerySection />
-      </RevealOnScroll>
     </>
   );
 };
