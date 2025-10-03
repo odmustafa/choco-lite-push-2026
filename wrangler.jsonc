@@ -15,7 +15,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "choco-lite"
+      "service": "choco-lite-workers"
     }
   ],
   "r2_buckets": [
