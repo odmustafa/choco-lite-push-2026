@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "choco-lite",
+  "name": "choco-lite-workers",
+  "account_id": "36f951ec821870bc8a454bad524a4b17",
   "compatibility_date": "2025-10-03",
   "compatibility_flags": [
     "nodejs_compat",
