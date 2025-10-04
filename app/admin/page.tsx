@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import bcrypt from "bcryptjs";
+import { compare as bcryptCompare } from "bcrypt-ts";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 async function verifyPin(pin: string) {
@@ -8,7 +8,7 @@ async function verifyPin(pin: string) {
   // 1) Prefer hash from env
   const envHash = (env as any)?.ADMIN_PIN_HASH as string | undefined;
   if (envHash && envHash.length > 0) {
-    try { return await bcrypt.compare(pin, envHash); } catch { /* ignore */ }
+    try { return await bcryptCompare(pin, envHash); } catch { /* ignore */ }
   }
   // 2) Allow plaintext ADMIN_PIN for bootstrap (optional)
   const envPlain = (env as any)?.ADMIN_PIN as string | undefined;
@@ -27,7 +27,7 @@ async function verifyPin(pin: string) {
       hash = (row as any)?.value ?? null;
     }
     if (hash) {
-      try { return await bcrypt.compare(pin, hash); } catch { return false; }
+      try { return await bcryptCompare(pin, hash); } catch { return false; }
     }
   } catch { /* ignore */ }
   return false;
