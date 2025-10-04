@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+
 import HomeFeaturedArtist from "@/components/HomeFeaturedArtist";
 import HomeMusicSpotlight from "@/components/HomeMusicSpotlight";
 import MilestoneBannerLite from "@/components/MilestoneBannerLite";
@@ -77,20 +76,7 @@ export default async function HomePage() {
       <ExperienceHighlights />
 
       {/* Sponsors (3 per row desktop, 1 per row mobile) */}
-      <section id="sponsors" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
-        <h2 className="text-xl font-semibold tracking-tight">Sponsors</h2>
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-8 items-center">
-          <Link href="https://www.topochico.com" className="justify-self-center" aria-label="Topo Chico">
-            <Image src="https://cdn.brandfetch.io/idMOYAmnVb/w/924/h/426/theme/light/logo.png?c=1bxid64Mup7aczewSAYMX&t=1756780799067" alt="Topo Chico" width={240} height={120} className="opacity-90 hover:opacity-100 transition" />
-          </Link>
-          <Link href="https://www.drpepper.com" className="justify-self-center" aria-label="Dr Pepper">
-            <Image src="https://cdn.brandfetch.io/id1HCpq_A9/w/800/h/526/theme/light/logo.png?c=1bxid64Mup7aczewSAYMX&t=1741323142161" alt="Dr Pepper" width={240} height={120} className="opacity-90 hover:opacity-100 transition" />
-          </Link>
-          <Link href="https://www.drinkbodyarmor.com/core/" className="justify-self-center" aria-label="Core Hydration">
-            <Image src="https://cdn.brandfetch.io/idtp0A7uVD/w/800/h/282/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1759116716969" alt="Core Hydration" width={240} height={120} className="opacity-90 hover:opacity-100 transition" />
-          </Link>
-        </div>
-      </section>
+      {(await import("@/components/SponsorsGridLite")).default()}
       <SiteFooter ticketUrl={ticketUrl} />
     </>
   );

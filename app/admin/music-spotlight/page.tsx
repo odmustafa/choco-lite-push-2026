@@ -4,7 +4,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import UploadClient from "@/components/AdminUploadClient";
 
-export default async function MusicSpotlightAdmin() {
+export default async function MusicSpotlightAdmin(props: any) {
+  const searchParams = (props && typeof props.searchParams?.then === "function") ? await props.searchParams : (props?.searchParams || undefined) as any;
   const authed = (await cookies()).get("admin_ok")?.value === "1";
   if (!authed) redirect("/admin");
 
@@ -47,6 +48,9 @@ export default async function MusicSpotlightAdmin() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      {searchParams?.saved === "1" && (
+        <div className="mb-6 border-2 border-white/20 bg-black/40 p-3 text-sm">Saved successfully.</div>
+      )}
       <h1 className="text-2xl font-semibold tracking-tight">Music Spotlight</h1>
       <p className="text-white/70 text-sm mt-1">YouTube embed URL or upload a .webm background loop to R2.</p>
 

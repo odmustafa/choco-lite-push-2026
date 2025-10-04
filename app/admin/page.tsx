@@ -104,7 +104,7 @@ export default async function AdminPage(props: any) {
           <button className="px-3 py-1.5 border-2 border-white/20 hover:border-white/40">Sign out</button>
         </form>
       </div>
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
         <a href="/admin/featured-artist" className="border-2 border-white/15 p-6 hover:border-neon-pink transition">
           <h2 className="font-semibold">Featured Artist</h2>
           <p className="text-sm text-white/70 mt-1">Manage the 3-image carousel and artist details.</p>
@@ -112,6 +112,10 @@ export default async function AdminPage(props: any) {
         <a href="/admin/music-spotlight" className="border-2 border-white/15 p-6 hover:border-neon-pink transition">
           <h2 className="font-semibold">Music Spotlight</h2>
           <p className="text-sm text-white/70 mt-1">Manage background video or YouTube embed.</p>
+        </a>
+        <a href="/admin/sponsors" className="border-2 border-white/15 p-6 hover:border-neon-pink transition">
+          <h2 className="font-semibold">Sponsors</h2>
+          <p className="text-sm text-white/70 mt-1">Add/edit sponsor logos and links.</p>
         </a>
       </div>
     </div>

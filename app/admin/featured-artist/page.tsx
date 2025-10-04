@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-export default async function FeaturedArtistAdmin() {
+export default async function FeaturedArtistAdmin(props: any) {
+  const searchParams = (props && typeof props.searchParams?.then === "function") ? await props.searchParams : (props?.searchParams || undefined) as any;
   const authed = (await cookies()).get("admin_ok")?.value === "1";
   if (!authed) redirect("/admin");
 
@@ -76,6 +77,9 @@ export default async function FeaturedArtistAdmin() {
       {/* Client uploader with copyable URL */}
       <UploadClient folder="featured-artist" />
 
+      {searchParams?.saved === "1" && (
+        <div className="mt-6 border-2 border-white/20 bg-black/40 p-3 text-sm">Saved successfully.</div>
+      )}
       <form action={saveAction} className="mt-8 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input name="name" defaultValue={current?.name || ""} placeholder="Artist name" className="bg-black/40 border-2 border-white/15 px-3 py-2" />
@@ -88,6 +92,7 @@ export default async function FeaturedArtistAdmin() {
         <div className="grid grid-cols-1 gap-4">
           <input name="headshot_url" defaultValue={current?.headshot_url || ""} placeholder="Headshot URL" className="bg-black/40 border-2 border-white/15 px-3 py-2" />
           <input name="gallery_urls" defaultValue={current?.gallery_urls || ""} placeholder='Gallery URLs JSON ["url1","url2","url3"]' className="bg-black/40 border-2 border-white/15 px-3 py-2" />
+          <p className="text-xs text-white/60">Enter a JSON array of up to 3 image URLs. Example: ["https://.../1.jpg","https://.../2.jpg"]</p>
         </div>
 
         <button className="px-4 py-2 border-2 border-neon-pink text-neon-pink hover:bg-neon-pink hover:text-black transition">Save</button>
