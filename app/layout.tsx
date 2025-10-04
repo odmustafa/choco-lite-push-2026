@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Monoton, Inter } from "next/font/google";
+import InvisibleAdminTrigger from "@/components/InvisibleAdminTrigger";
 
 const monoton = Monoton({ subsets: ["latin"], weight: "400" });
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -26,6 +27,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main>{children}</main>
+        {/* Invisible 5-click admin trigger */}
+        <div aria-hidden="true">
+          {/* Keep outside landmarks to avoid layout shifts */}
+          {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+          <InvisibleAdminTrigger />
+        </div>
       </body>
     </html>
   );

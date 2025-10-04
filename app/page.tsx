@@ -1,23 +1,47 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Load basic settings from D1 (city/state and ticket URL)
+  let cityLine = "Houston, TX";
+  let ticketUrl = "https://www.eventbrite.com/e/1564455190589";
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = getCloudflareContext();
+    const row = await (env as any).DB.prepare(
+      "SELECT city, state, eventbrite_ticket_url FROM site_settings WHERE id=?"
+    )
+      .bind("default")
+      .first();
+    if (row) {
+      const r: any = row;
+      cityLine = `${r.city}${r.state ? ", " + r.state : ""}`;
+      ticketUrl = r.eventbrite_ticket_url || ticketUrl;
+    }
+  } catch { }
+
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_10%_10%,rgba(255,46,189,0.08),transparent_60%),radial-gradient(80%_60%_at_90%_0%,rgba(255,122,214,0.06),transparent_55%)]" />
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:py-24">
-          <div className="border-2 border-white/15 p-8 sm:p-12 bg-black/50">
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Chocolate & Art Show — Houston</h1>
-            <p className="mt-4 max-w-2xl text-white/80">A slimmed-down launch for the official site. Tickets available now.</p>
-            <div className="mt-6 flex gap-4">
-              <a href="https://www.eventbrite.com/e/1564455190589" className="px-4 py-2 border-2 border-neon-pink text-neon-pink hover:bg-neon-pink hover:text-black transition">Get Tickets</a>
-              <a href="#sponsors" className="px-4 py-2 border-2 border-white/20 hover:border-white/40 transition">Explore</a>
+      {/* Full-site styled Hero */}
+      <section className="hero" aria-label={`${cityLine} Hero`}>
+        <div className="overlay" aria-hidden="true" />
+        <div className="hero-content">
+          <h1 className="sr-only">Chocolate and Art Show — {cityLine}</h1>
+          <div className="neon-sign" role="img" aria-label="Chocolate and Art Show neon sign">
+            <div className="neon-line line-1" data-text="CHOCOLATE" aria-hidden="true">CHOCOLATE</div>
+            <div className="neon-line line-2" data-text="AND ART" aria-hidden="true">AND ART</div>
+            <div className="neon-line line-3" data-text="SHOW" aria-hidden="true">SHOW</div>
+          </div>
+          <div className="hero-cta">
+            <h2 className="cta-title">{cityLine}</h2>
+            <div className="ticket-buttons">
+              <a className="btn-textured" href={ticketUrl} target="_blank" rel="noopener">Get Tickets</a>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Sponsors (3 per row desktop, 1 per row mobile) */}
       <section id="sponsors" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
         <h2 className="text-xl font-semibold tracking-tight">Sponsors</h2>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-8 items-center">
