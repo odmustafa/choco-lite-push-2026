@@ -92,7 +92,7 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter ticketUrl={ticketUrl} />
     </>
   );
 }

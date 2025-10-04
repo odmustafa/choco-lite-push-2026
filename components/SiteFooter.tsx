@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function SiteFooter() {
+export default function SiteFooter({ ticketUrl }: { ticketUrl?: string }) {
   return (
     <footer className="mt-16 border-t-2 border-white/10">
       <div className="mx-auto max-w-7xl px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
@@ -19,11 +19,10 @@ export default function SiteFooter() {
         <div>
           <h4 className="text-lg font-semibold tracking-tight">Houston Show</h4>
           <p className="text-white/70 text-sm mt-2">Tickets available now for the Houston edition of Chocolate & Art Show.</p>
-          <a href="#" className="inline-block mt-3 px-3 py-1.5 border-2 border-neon-pink text-neon-pink hover:bg-neon-pink hover:text-black transition">Get Tickets</a>
+          <a href={ticketUrl || "#"} className="inline-block mt-3 px-3 py-1.5 border-2 border-neon-pink text-neon-pink hover:bg-neon-pink hover:text-black transition">Get Tickets</a>
         </div>
       </div>
       <div className="text-center text-white/50 text-sm py-6 border-t-2 border-white/10">© {new Date().getFullYear()} Chocolate & Art Show. All rights reserved.</div>
     </footer>
   );
 }
-
