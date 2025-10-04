@@ -2,16 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import HomeFeaturedArtist from "@/components/HomeFeaturedArtist";
 import HomeMusicSpotlight from "@/components/HomeMusicSpotlight";
+import MilestoneBannerLite from "@/components/MilestoneBannerLite";
+import ExperienceHighlights from "@/components/ExperienceHighlights";
+import SiteFooter from "@/components/SiteFooter";
 
 export default async function HomePage() {
-  // Load basic settings from D1 (city/state and ticket URL)
+  // Load basic settings + Eventbrite
   let cityLine = "Houston, TX";
   let ticketUrl = "https://www.eventbrite.com/e/1564455190589";
+  let statusBadge: { primary: string; secondary: string } | null = null;
+  let dateText: string | null = null;
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = getCloudflareContext();
     const row = await (env as any).DB.prepare(
-      "SELECT city, state, eventbrite_ticket_url FROM site_settings WHERE id=?"
+      "SELECT city, state, eventbrite_ticket_url, eventbrite_event_id FROM site_settings WHERE id=?"
     )
       .bind("default")
       .first();
@@ -19,6 +24,19 @@ export default async function HomePage() {
       const r: any = row;
       cityLine = `${r.city}${r.state ? ", " + r.state : ""}`;
       ticketUrl = r.eventbrite_ticket_url || ticketUrl;
+      const evId: string | undefined = r.eventbrite_event_id || (env as any).EVENTBRITE_EVENT_ID;
+      if (evId) {
+        const { getEventbriteEventCached, deriveLiteStatus } = await import("@/lib/eventbrite");
+        const ev = await getEventbriteEventCached(evId, 300);
+        const derived = deriveLiteStatus(ev);
+        statusBadge = { primary: derived.primary, secondary: derived.secondary };
+        if (derived.start && derived.end) {
+          // Format e.g., Oct 24 – 25
+          const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+          dateText = `${fmt.format(derived.start)} – ${fmt.format(derived.end)}`;
+        }
+        ticketUrl = ev?.url || ticketUrl;
+      }
     }
   } catch { }
 
@@ -35,7 +53,13 @@ export default async function HomePage() {
             <div className="neon-line line-3" data-text="SHOW" aria-hidden="true">SHOW</div>
           </div>
           <div className="hero-cta">
-            <h2 className="cta-title">{cityLine}</h2>
+            <h2 className="cta-title">{cityLine}{dateText ? ` — ${dateText}` : ""}</h2>
+            {statusBadge && (
+              <div className="mt-2 text-sm">
+                <span className="inline-block border-2 border-white/25 px-2 py-0.5 mr-2">{statusBadge.primary}</span>
+                <span className="inline-block border-2 border-neon-pink px-2 py-0.5 text-neon-pink">{statusBadge.secondary}</span>
+              </div>
+            )}
             <div className="ticket-buttons">
               <a className="btn-textured" href={ticketUrl} target="_blank" rel="noopener">Get Tickets</a>
             </div>
@@ -48,6 +72,10 @@ export default async function HomePage() {
 
       {/* Music Spotlight */}
       <HomeMusicSpotlight />
+
+      {/* Milestone and Experience */}
+      <MilestoneBannerLite />
+      <ExperienceHighlights />
 
       {/* Sponsors (3 per row desktop, 1 per row mobile) */}
       <section id="sponsors" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
@@ -64,6 +92,7 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+      <SiteFooter />
     </>
   );
 }

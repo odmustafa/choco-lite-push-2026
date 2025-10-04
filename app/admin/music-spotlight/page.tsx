@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+import UploadClient from "@/components/AdminUploadClient";
+
 export default async function MusicSpotlightAdmin() {
   const authed = (await cookies()).get("admin_ok")?.value === "1";
   if (!authed) redirect("/admin");
@@ -13,7 +15,7 @@ export default async function MusicSpotlightAdmin() {
       "SELECT id, name, city, state, blurb, video_embed_url, bg_video_r2_key, loop_start_ms, loop_end_ms, profile_url FROM music_spotlight ORDER BY updated_at DESC LIMIT 1"
     ).first();
     current = row || null;
-  } catch {}
+  } catch { }
 
   async function saveAction(formData: FormData) {
     "use server";
@@ -40,7 +42,7 @@ export default async function MusicSpotlightAdmin() {
          profile_url=excluded.profile_url, updated_at=excluded.updated_at`
     ).bind(name, city, state, blurb, video_embed_url, bg_video_r2_key || null, loop_start_ms, loop_end_ms, profile_url, now).run();
 
-    redirect("/admin/music-spotlight");
+    redirect("/admin/music-spotlight?saved=1");
   }
 
   return (
@@ -48,13 +50,22 @@ export default async function MusicSpotlightAdmin() {
       <h1 className="text-2xl font-semibold tracking-tight">Music Spotlight</h1>
       <p className="text-white/70 text-sm mt-1">YouTube embed URL or upload a .webm background loop to R2.</p>
 
+      {current && (
+        <div className="mt-4 text-sm text-white/70">Last saved preview:
+          <div className="mt-3 flex gap-3 items-center">
+            {current?.bg_video_r2_key && (
+              <span className="border-2 border-white/15 px-2 py-0.5">{current.bg_video_r2_key}</span>
+            )}
+            {current?.video_embed_url && (
+              <a href={current.video_embed_url} target="_blank" rel="noopener" className="text-neon-pink underline">YouTube</a>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="mt-6 border-2 border-white/15 p-4">
         <p className="text-sm text-white/70">Upload background .webm to R2, then paste the returned key into the form.</p>
-        <form action="/api/r2-upload" method="post" encType="multipart/form-data" className="mt-3 flex items-center gap-3">
-          <input type="hidden" name="folder" value="music-spotlight" />
-          <input type="file" name="file" accept="video/webm,video/mp4" className="bg-black/40 border-2 border-white/15 px-3 py-2" />
-          <button className="px-3 py-1.5 border-2 border-white/20 hover:border-white/40">Upload</button>
-        </form>
+        <UploadClient folder="music-spotlight" />
       </div>
 
       <form action={saveAction} className="mt-8 space-y-4">
@@ -79,4 +90,3 @@ export default async function MusicSpotlightAdmin() {
     </div>
   );
 }
-

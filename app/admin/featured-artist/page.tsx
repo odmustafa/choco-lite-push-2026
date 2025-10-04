@@ -51,15 +51,30 @@ export default async function FeaturedArtistAdmin() {
          profile_url=excluded.profile_url, updated_at=excluded.updated_at`
     ).bind(name, city, state, blurb, headshot_url, gallery_urls, profile_url, now).run();
 
-    redirect("/admin/featured-artist");
+    redirect("/admin/featured-artist?saved=1");
   }
+
+  // Saved flash
+  const saved = typeof (await import("next/headers")).headers === "function" ? null : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-2xl font-semibold tracking-tight">Featured Artist</h1>
       <p className="text-white/70 text-sm mt-1">Manage the homepage Featured Artist carousel (3 images max) and details.</p>
 
-      <UploadWidget folder="featured-artist" />
+      {current && (
+        <div className="mt-4 text-sm text-white/70">Last saved preview:
+          <div className="mt-3 flex gap-3 items-center">
+            {current?.headshot_url && (
+              <img src={current.headshot_url} alt="headshot" className="h-16 w-16 object-cover border-2 border-white/15" />
+            )}
+            {(() => { try { const arr = JSON.parse(current?.gallery_urls || "[]"); if (Array.isArray(arr)) return arr.slice(0, 3).map((u: string, i: number) => (<img key={i} src={u} alt="g" className="h-16 w-24 object-cover border-2 border-white/15" />)); } catch { } return null; })()}
+          </div>
+        </div>
+      )}
+
+      {/* Client uploader with copyable URL */}
+      <UploadClient folder="featured-artist" />
 
       <form action={saveAction} className="mt-8 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -81,17 +96,4 @@ export default async function FeaturedArtistAdmin() {
   );
 }
 
-function UploadWidget({ folder }: { folder: string }) {
-  // Client bridge
-  // eslint-disable-next-line @next/next/no-html-link-for-pages
-  return (
-    <div className="mt-6 border-2 border-white/15 p-4">
-      <p className="text-sm text-white/70">Upload images to R2, then paste the resulting URLs into the fields above.</p>
-      <form action="/api/r2-upload" method="post" encType="multipart/form-data" className="mt-3 flex items-center gap-3">
-        <input type="hidden" name="folder" value={folder} />
-        <input type="file" name="file" accept="image/*" className="bg-black/40 border-2 border-white/15 px-3 py-2" />
-        <button className="px-3 py-1.5 border-2 border-white/20 hover:border-white/40">Upload</button>
-      </form>
-    </div>
-  );
-}
+import UploadClient from "@/components/AdminUploadClient";
