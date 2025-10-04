@@ -11,7 +11,6 @@ export default async function HomePage() {
   let cityLine = "Houston, TX";
   let ticketUrl = "https://www.eventbrite.com/e/1564455190589";
   let statusBadge: { primary: string; secondary: string } | null = null;
-  let dateText: string | null = null;
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = getCloudflareContext();
@@ -30,10 +29,8 @@ export default async function HomePage() {
         const ev = await getEventbriteEventCached(evId, 300);
         const derived: any = await deriveLiteStatus(ev, evId);
         statusBadge = { primary: derived.primary, secondary: derived.secondary };
-        if (derived.start && derived.end) {
-          const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-          dateText = `${fmt.format(derived.start)} – ${fmt.format(derived.end)}`;
-        }
+        // keep internal date for potential use elsewhere; display is fixed per request
+        // (NOVEMBER 21–22, 2025)
         ticketUrl = ev?.url || ticketUrl;
       }
     }
@@ -52,7 +49,7 @@ export default async function HomePage() {
             <div className="neon-line line-3" data-text="SHOW" aria-hidden="true">SHOW</div>
           </div>
           <div className="hero-cta">
-            <h2 className="cta-title">{cityLine}{dateText ? ` — ${dateText}` : ""}</h2>
+            <h2 className="cta-title">{cityLine} — NOVEMBER 21–22, 2025</h2>
             {statusBadge && (
               <div className="mt-2 text-sm">
                 <span className="inline-block border-2 border-white/25 px-2 py-0.5 mr-2">{statusBadge.primary}</span>
@@ -60,7 +57,7 @@ export default async function HomePage() {
               </div>
             )}
             <div className="ticket-buttons">
-              <a className="btn-textured" href={ticketUrl} target="_blank" rel="noopener">Get Tickets</a>
+              <a className="btn-textured" href={ticketUrl} target="_blank" rel="noopener">HOUSTON TICKETS - 2 NIGHTS ONLY (FRI + SAT) @ Garage HTX</a>
             </div>
           </div>
         </div>

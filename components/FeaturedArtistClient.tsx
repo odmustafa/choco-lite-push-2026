@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function FeaturedArtistClient({ images, fullBleed = false }: { images: string[]; fullBleed?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -11,6 +11,13 @@ export default function FeaturedArtistClient({ images, fullBleed = false }: { im
   function openAt(i: number) { setIndex(i); setOpen(true); }
   function prev() { setIndex((i) => (i + images.length - 1) % images.length); }
   function next() { setIndex((i) => (i + 1) % images.length); }
+
+  // auto-advance every 6s, pause when modal is open
+  useEffect(() => {
+    if (open) return; // pause
+    const id = setInterval(() => setIndex((i) => (i + 1) % images.length), 6000);
+    return () => clearInterval(id);
+  }, [open, images.length]);
 
   return (
     <div>
