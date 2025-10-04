@@ -5,22 +5,36 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 async function verifyPin(pin: string) {
   const { env } = getCloudflareContext();
-  // Prefer env var override if present
+  // 1) Prefer hash from env
   const envHash = (env as any)?.ADMIN_PIN_HASH as string | undefined;
-  let hash: string | null = envHash ?? null;
-  if (!hash) {
-    const db = (env as any).DB as any;
-    const row = await db
-      .prepare("SELECT value FROM admin_config WHERE id=?")
-      .bind("pin_hash")
-      .first();
-    hash = (row as any)?.value ?? null;
+  if (envHash && envHash.length > 0) {
+    try { return await bcrypt.compare(pin, envHash); } catch { /* ignore */ }
   }
-  if (!hash) return false;
-  return bcrypt.compare(pin, hash);
+  // 2) Allow plaintext ADMIN_PIN for bootstrap (optional)
+  const envPlain = (env as any)?.ADMIN_PIN as string | undefined;
+  if (envPlain && envPlain.length > 0) {
+    return pin === envPlain;
+  }
+  // 3) Check D1: hashed value
+  try {
+    const db = (env as any).DB as any;
+    // Try canonical key
+    let row = await db.prepare("SELECT value FROM admin_config WHERE id=?").bind("pin_hash").first();
+    let hash = (row as any)?.value ?? null;
+    // Try alternative key names if missing
+    if (!hash) {
+      row = await db.prepare("SELECT value FROM admin_config WHERE id=?").bind("admin_pin_hash").first();
+      hash = (row as any)?.value ?? null;
+    }
+    if (hash) {
+      try { return await bcrypt.compare(pin, hash); } catch { return false; }
+    }
+  } catch { /* ignore */ }
+  return false;
 }
 
-export default async function AdminPage() {
+export default async function AdminPage(props: any) {
+  const searchParams = (props && typeof props.searchParams?.then === "function") ? await props.searchParams : (props?.searchParams || undefined) as any;
   const cookieStore = await cookies();
   const authed = cookieStore.get("admin_ok")?.value === "1";
 
@@ -57,6 +71,9 @@ export default async function AdminPage() {
         <div className="border-2 border-white/15 p-6 bg-black/60">
           <h1 className="text-2xl font-semibold tracking-tight">Admin Access</h1>
           <p className="mt-2 text-white/70 text-sm">Enter your 6-digit PIN to continue.</p>
+          {searchParams?.error === "invalid" && (
+            <div className="mt-4 text-sm text-red-400">Invalid PIN. Please try again.</div>
+          )}
           <form action={loginAction} className="mt-6 space-y-4">
             <input
               name="pin"

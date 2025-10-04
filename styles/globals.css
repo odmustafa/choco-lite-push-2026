@@ -16,6 +16,10 @@ body {
   background-attachment: fixed;
 }
 
+/* Reveal animations */
+.reveal { opacity: 0; transform: translateY(16px); filter: blur(2px); transition: opacity .7s ease, transform .7s ease, filter .7s ease;}
+.reveal-visible { opacity: 1; transform: none; filter: none; }
+
 /* Hero styles copied from full site for visual parity */
 .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; background: #000; padding-top: 70px; }
 .overlay { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)); z-index: 2; }

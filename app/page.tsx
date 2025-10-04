@@ -28,10 +28,9 @@ export default async function HomePage() {
       if (evId) {
         const { getEventbriteEventCached, deriveLiteStatus } = await import("@/lib/eventbrite");
         const ev = await getEventbriteEventCached(evId, 300);
-        const derived = deriveLiteStatus(ev);
+        const derived: any = await deriveLiteStatus(ev, evId);
         statusBadge = { primary: derived.primary, secondary: derived.secondary };
         if (derived.start && derived.end) {
-          // Format e.g., Oct 24 – 25
           const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
           dateText = `${fmt.format(derived.start)} – ${fmt.format(derived.end)}`;
         }
