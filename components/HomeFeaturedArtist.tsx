@@ -29,8 +29,13 @@ export default async function HomeFeaturedArtist() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
+      {/* Full-bleed carousel banner */}
+      {gallery.length > 0 && (
+        <FeaturedArtistClient images={gallery} fullBleed />
+      )}
+
       <Reveal>
-        <div className="border-2 border-white/15 p-6 bg-black/40">
+        <div className="mt-8 border-2 border-white/15 p-6 bg-black/40">
           <div className="flex flex-col sm:flex-row gap-6">
             {headshot && (
               <div className="shrink-0">
@@ -43,17 +48,10 @@ export default async function HomeFeaturedArtist() {
                 {title}{location ? ` — ${location}` : ""}
               </a>
               {row.blurb && <p className="mt-3 text-white/80 max-w-2xl">{row.blurb}</p>}
-              {gallery.length > 0 && (
-                <div className="mt-6">
-                  {/* Client carousel + lightbox */}
-                  <FeaturedArtistClient images={gallery} />
-                </div>
-              )}
             </div>
           </div>
         </div>
       </Reveal>
-
     </section>
   );
 }

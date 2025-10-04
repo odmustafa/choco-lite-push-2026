@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export default function FeaturedArtistClient({ images }: { images: string[] }) {
+export default function FeaturedArtistClient({ images, fullBleed = false }: { images: string[]; fullBleed?: boolean }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   if (!images?.length) return null;
@@ -14,13 +14,26 @@ export default function FeaturedArtistClient({ images }: { images: string[] }) {
 
   return (
     <div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {images.map((url, i) => (
-          <button key={i} className="group relative border-2 border-white/15" onClick={() => openAt(i)}>
-            <Image src={url} alt="Gallery" width={640} height={420} className="h-40 sm:h-44 w-full object-cover group-hover:opacity-90" />
-          </button>
-        ))}
-      </div>
+      {fullBleed ? (
+        <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
+          <div className="relative h-[48vh] min-h-[280px] max-h-[560px] overflow-hidden bg-black/40 border-y-2 border-white/15">
+            <Image src={images[index]} alt="Featured" fill priority sizes="100vw" className="object-cover" />
+            <div className="absolute inset-0 flex items-center justify-between px-2 sm:px-4">
+              <button onClick={prev} className="px-3 py-1.5 border-2 border-white/30 hover:border-white/60 bg-black/30">Prev</button>
+              <button onClick={next} className="px-3 py-1.5 border-2 border-white/30 hover:border-white/60 bg-black/30">Next</button>
+            </div>
+            <button onClick={() => setOpen(true)} className="absolute inset-0" aria-label="Open fullscreen" />
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {images.map((url, i) => (
+            <button key={i} className="group relative border-2 border-white/15" onClick={() => openAt(i)}>
+              <Image src={url} alt="Gallery" width={640} height={420} className="h-40 sm:h-44 w-full object-cover group-hover:opacity-90" />
+            </button>
+          ))}
+        </div>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-[1000] bg-black/90 backdrop-blur flex items-center justify-center">
@@ -35,4 +48,3 @@ export default function FeaturedArtistClient({ images }: { images: string[] }) {
     </div>
   );
 }
-

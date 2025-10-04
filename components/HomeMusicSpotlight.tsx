@@ -30,20 +30,25 @@ export default async function HomeMusicSpotlight() {
   }
 
   return (
-    <section className="relative mx-auto max-w-7xl px-4 py-12 sm:py-16 overflow-hidden">
+    <section className="relative mx-auto max-w-7xl px-4 py-12 sm:py-16 overflow-visible">
+      {/* Full-bleed background video banner when available */}
+      {bgUrl && (
+        <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
+          <div className="relative h-[48vh] min-h-[280px] max-h-[560px] overflow-hidden bg-black/40 border-y-2 border-white/15">
+            <video
+              className="absolute inset-0 h-full w-full object-cover opacity-30"
+              src={bgUrl}
+              autoPlay
+              muted
+              loop={!start && !end}
+              playsInline
+            />
+          </div>
+        </div>
+      )}
+
       <Reveal>
-        {bgUrl && (
-          <video
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
-            src={bgUrl}
-            autoPlay
-            muted
-            loop={!start && !end}
-            playsInline
-            onTimeUpdate={start && end ? undefined : undefined}
-          />
-        )}
-        <div className="relative border-2 border-white/15 p-6 bg-black/50">
+        <div className="mt-8 border-2 border-white/15 p-6 bg-black/50">
           <h2 className="text-xl font-semibold tracking-tight">Music Spotlight</h2>
           <a href={profileUrl} className="mt-1 inline-block text-neon-pink underline-offset-4 hover:underline">
             {title}{location ? ` \u2014 ${location}` : ""}
