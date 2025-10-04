@@ -5,6 +5,7 @@ import MilestoneBannerLite from "@/components/MilestoneBannerLite";
 import ExperienceHighlights from "@/components/ExperienceHighlights";
 import SiteFooter from "@/components/SiteFooter";
 
+export const dynamic = "force-dynamic";
 export default async function HomePage() {
   // Load basic settings + Eventbrite
   let cityLine = "Houston, TX";
