@@ -14,7 +14,7 @@ export default async function FeaturedArtistAdmin() {
       "SELECT id, name, city, state, blurb, headshot_url, gallery_urls, profile_url FROM featured_artist ORDER BY updated_at DESC LIMIT 1"
     ).first();
     current = row || null;
-  } catch {}
+  } catch { }
 
   async function saveAction(formData: FormData) {
     "use server";
@@ -25,9 +25,21 @@ export default async function FeaturedArtistAdmin() {
     const state = String(formData.get("state") || "");
     const blurb = String(formData.get("blurb") || "");
     const headshot_url = String(formData.get("headshot_url") || "");
-    const gallery_urls = String(formData.get("gallery_urls") || "");
+    const gallery_urls_raw = String(formData.get("gallery_urls") || "");
     const profile_url = String(formData.get("profile_url") || "");
     const now = Date.now();
+
+    // Validate gallery_urls JSON (<=3 strings)
+    let gallery_urls = "[]";
+    try {
+      const arr = JSON.parse(gallery_urls_raw);
+      if (Array.isArray(arr)) {
+        const list = arr.filter((x: any) => typeof x === "string").slice(0, 3);
+        gallery_urls = JSON.stringify(list);
+      }
+    } catch {
+      gallery_urls = "[]";
+    }
 
     // Upsert one row (keep latest)
     await db.prepare(
@@ -83,4 +95,3 @@ function UploadWidget({ folder }: { folder: string }) {
     </div>
   );
 }
-

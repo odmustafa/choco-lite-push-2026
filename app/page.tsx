@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import HomeFeaturedArtist from "@/components/HomeFeaturedArtist";
+import HomeMusicSpotlight from "@/components/HomeMusicSpotlight";
 
 export default async function HomePage() {
   // Load basic settings from D1 (city/state and ticket URL)
@@ -40,6 +42,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Featured Artist */}
+      <HomeFeaturedArtist />
+
+      {/* Music Spotlight */}
+      <HomeMusicSpotlight />
 
       {/* Sponsors (3 per row desktop, 1 per row mobile) */}
       <section id="sponsors" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
