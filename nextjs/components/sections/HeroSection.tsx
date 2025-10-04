@@ -70,7 +70,7 @@ export default function HeroSection() {
               rel={show?.eventbriteUrl ? 'noopener' : undefined}
               aria-label={`${cityName || 'City'} Tickets - 2 nights only`}
             >
-              {show ? `${cityName} Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.` : 'Tickets — 2 nights only (Thu + Fri). Join 10,000+ art lovers.'}
+              {show ? `${cityName} Tickets — 2 nights only (FRI + SAT). Join us!.` : 'Tickets — 2 nights only (FRI + SAT). Join us!'}
             </a>
           </div>
         </div>
