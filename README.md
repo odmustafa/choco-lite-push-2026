@@ -1,4 +1,4 @@
-# Chocolate & Art Show — Houston Lite
+# Chocolate and Art Show — Houston Lite
 
 [![Deploy to Cloudflare Workers](https://github.com/odmustafa/choco-lite/actions/workflows/deploy.yml/badge.svg)](https://github.com/odmustafa/choco-lite/actions/workflows/deploy.yml)
 

@@ -11,9 +11,8 @@ jobs:
     permissions:
       contents: read
     env:
-      # Cloudflare credentials for wrangler
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: 36f951ec821870bc8a454bad524a4b17
+      CLOUDFLARE_ACCOUNT_ID: c6e95d4f2a2811b37ddae9725fa4edd4 # Update this
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "choco-lite-workers",
-  "account_id": "36f951ec821870bc8a454bad524a4b17",
+  "account_id": "c6e95d4f2a2811b37ddae9725fa4edd4",
   "compatibility_date": "2025-10-03",
   "compatibility_flags": [
     "nodejs_compat",
@@ -32,7 +32,7 @@
     {
       "binding": "DB",
       "database_name": "d1-choco-lite",
-      "database_id": "81da7355-6a5a-4dd0-84ae-40d1546f6794"
+      "database_id": "bfaf631a-2408-4717-af4c-f08009813951"
     }
   ]
 }

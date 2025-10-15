@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.brandfetch.io" },
-      { protocol: "https", hostname: "choco-lite.omnet.dev" },
-      { protocol: "https", hostname: "pub-0de8c48739e94eea8446b0087bd93ff0.r2.dev" }
+      { protocol: "https", hostname: "chocolateandartshow.com" },
+      { protocol: "https", hostname: "r2.chocolateandartshow.com" } //YOUR_R2_PUBLIC_DOMAIN
     ],
   },
 };
