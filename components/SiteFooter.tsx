@@ -42,9 +42,9 @@ export default function SiteFooter({ ticketUrl }: { ticketUrl?: string }) {
         <div>
           <h4 className="text-lg font-semibold tracking-tight">Get Involved</h4>
           <ul className="mt-2 space-y-1 text-white/80">
-            <li><a href="/admin" className="hover:underline">Apply as Artist</a></li>
+            {/* <li><a href="/admin" className="hover:underline">Apply as Artist</a></li>
             <li><a href="/admin" className="hover:underline">Apply as Vendor</a></li>
-            <li><a href="/admin" className="hover:underline">Meet our Exhibitors</a></li>
+            <li><a href="/admin" className="hover:underline">Meet our Exhibitors</a></li> */}
             <li><a href="/admin" className="hover:underline">Contact Us</a></li>
           </ul>
         </div>
