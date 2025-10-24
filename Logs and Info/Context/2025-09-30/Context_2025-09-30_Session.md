@@ -1,8 +1,8 @@
-# Project Context - Chocolate & Art Show (2025-09-30)
+# Project Context - Chocolate and Art Show (2025-09-30)
 
 ## Project Overview
 
-**Project Name**: Chocolate & Art Show Website
+**Project Name**: Chocolate and Art Show Website
 **Tech Stack**: Next.js 15.5.3 (Turbopack), Convex, Clerk, Cloudflare R2, Eventbrite API
 **Repository**: <https://github.com/odmustafa/choco-instructions-sept3>
 **Current Branch**: `features/clerk-profile-roles`
@@ -10,7 +10,7 @@
 
 ### Purpose
 
-A full-stack web application for the Dallas-based Chocolate & Art Show, featuring:
+A full-stack web application for the Dallas-based Chocolate and Art Show, featuring:
 
 - Event management and ticketing (Eventbrite integration)
 - Artist/vendor applications and profiles

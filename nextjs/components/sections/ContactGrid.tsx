@@ -13,7 +13,7 @@ export default function ContactGrid() {
       title: 'GENERAL INQUIRIES',
       description: 'Questions about the event, tickets, or general information',
       defaultSubject: 'General Inquiry',
-      defaultMessage: 'Hello, I have a question about the Chocolate & Art Show...',
+      defaultMessage: 'Hello, I have a question about the Chocolate and Art Show...',
     },
     {
       id: 'artist',

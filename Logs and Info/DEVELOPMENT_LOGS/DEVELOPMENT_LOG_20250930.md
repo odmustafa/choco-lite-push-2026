@@ -1,4 +1,4 @@
-# Chocolate & Art Show – Development Log (2025-09-30)
+# Chocolate and Art Show – Development Log (2025-09-30)
 
 ## Summary
 

@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }) {
   const { city } = await params;
   const titleCity = city.replaceAll("-", " ").replace(/\b\w/g, (m) => m.toUpperCase());
-  return { title: `Shows in ${titleCity} | Chocolate & Art Show` };
+  return { title: `Shows in ${titleCity} | Chocolate and Art Show` };
 }
 
 export default async function Page({ params }: { params: Promise<{ city: string }> }) {

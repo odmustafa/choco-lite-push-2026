@@ -77,7 +77,7 @@ export const syncMyOrders = action({
     if (!link) throw new Error("Not connected to Eventbrite");
 
     const accessToken = link.accessToken as string;
-    // Fetch configured organizationId to filter only Chocolate & Art Show events
+    // Fetch configured organizationId to filter only Chocolate and Art Show events
     const orgRow = await ctx.runQuery(api.integrations.getIntegrationSettingByKey, { key: "eventbrite.organizationId" });
     const targetOrgId = (orgRow?.value as string | undefined) || undefined;
 

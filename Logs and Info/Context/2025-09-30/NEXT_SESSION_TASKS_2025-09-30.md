@@ -1,7 +1,7 @@
 # Next Session Tasks - Eventbrite Enhancements
 
-**Created**: 2025-09-30  
-**Priority**: High  
+**Created**: 2025-09-30
+**Priority**: High
 **Branch**: `features/clerk-profile-roles` (or new feature branch)
 
 ---
@@ -12,19 +12,22 @@
 
 **Requirement**: Add ability for users to disconnect their Eventbrite account from their profile.
 
-#### Implementation Details:
+#### Implementation Details
 
 **UI Changes** (`nextjs/components/profile/UserProfile.tsx`):
+
 - Add "Disconnect" button next to "Sync tickets" when connected
 - Show confirmation modal before disconnecting
 - Update UI to show "Connect Eventbrite" button after disconnect
 
 **Backend Changes** (`nextjs/convex/eventbriteAccounts.ts`):
+
 - Create new mutation: `disconnectMyEventbrite`
 - Delete the user's record from `eventbriteAccounts` table
 - Optionally: Keep a log of disconnections for audit purposes
 
 **Example Code**:
+
 ```typescript
 // Mutation to disconnect
 export const disconnectMyEventbrite = mutation({
@@ -35,22 +38,23 @@ export const disconnectMyEventbrite = mutation({
       .query("eventbriteAccounts")
       .withIndex("by_user", (q) => q.eq("userId", me._id))
       .unique();
-    
+
     if (link) {
       await ctx.db.delete(link._id);
     }
-    
+
     return { ok: true };
   }
 });
 ```
 
 **UI Example**:
+
 ```tsx
 {ebLink && ebLink.linked && (
   <div className="flex items-center gap-3">
     <button onClick={handleSync}>Sync tickets</button>
-    <button 
+    <button
       onClick={handleDisconnect}
       className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white"
     >
@@ -61,6 +65,7 @@ export const disconnectMyEventbrite = mutation({
 ```
 
 **Confirmation Modal**:
+
 ```tsx
 const [showDisconnectModal, setShowDisconnectModal] = useState(false);
 
@@ -78,13 +83,15 @@ const handleDisconnect = async () => {
 ### 2. Display Eventbrite Account Info & Relevant Tickets
 
 **Requirement**: When connected, show:
+
 1. Eventbrite account name/email
-2. Number of tickets synced that are relevant to Chocolate & Art Show
+2. Number of tickets synced that are relevant to Chocolate and Art Show
 3. NOT all tickets in user's history - only C&A Show tickets
 
-#### Implementation Details:
+#### Implementation Details
 
 **Data to Display**:
+
 - Eventbrite account email (from `/v3/users/me/` API)
 - Count of orders that matched shows in database
 - List of matched shows (optional - could be expandable)
@@ -92,6 +99,7 @@ const handleDisconnect = async () => {
 **Backend Changes** (`nextjs/convex/eventbriteAccounts.ts`):
 
 1. **Store account info during OAuth**:
+
 ```typescript
 // In saveMyEventbriteTokens mutation
 export const saveMyEventbriteTokens = mutation({
@@ -123,6 +131,7 @@ export const saveMyEventbriteTokens = mutation({
 ```
 
 2. **Update schema** (`nextjs/convex/schema.ts`):
+
 ```typescript
 eventbriteAccounts: defineTable({
   userId: v.id("users"),
@@ -142,6 +151,7 @@ eventbriteAccounts: defineTable({
 ```
 
 3. **Update getMyEventbriteLink query**:
+
 ```typescript
 export const getMyEventbriteLink = query({
   args: {},
@@ -159,7 +169,7 @@ export const getMyEventbriteLink = query({
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .unique();
     if (!row) return { linked: false } as const;
-    
+
     return {
       linked: true as const,
       eventbriteEmail: row.eventbriteEmail ?? null,
@@ -173,6 +183,7 @@ export const getMyEventbriteLink = query({
 ```
 
 4. **Update syncMyOrders to track matched shows**:
+
 ```typescript
 // In syncMyOrders action, update the stats mutation call
 await ctx.runMutation(internal.eventbriteAccounts.updateLinkStats, {
@@ -184,9 +195,9 @@ await ctx.runMutation(internal.eventbriteAccounts.updateLinkStats, {
 
 // Update the updateLinkStats mutation signature
 export const updateLinkStats = internalMutation({
-  args: { 
-    userId: v.id("users"), 
-    lastSyncAt: v.number(), 
+  args: {
+    userId: v.id("users"),
+    lastSyncAt: v.number(),
     ordersCount: v.number(),
     matchedShowsCount: v.number(), // ADD THIS
   },
@@ -196,11 +207,11 @@ export const updateLinkStats = internalMutation({
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .unique();
     if (!row) return;
-    await ctx.db.patch(row._id, { 
-      lastSyncAt: args.lastSyncAt, 
+    await ctx.db.patch(row._id, {
+      lastSyncAt: args.lastSyncAt,
       ordersCount: args.ordersCount,
       matchedShowsCount: args.matchedShowsCount, // ADD THIS
-      updatedAt: Date.now() 
+      updatedAt: Date.now()
     });
   }
 });
@@ -222,10 +233,10 @@ export const updateLinkStats = internalMutation({
         Disconnect
       </button>
     </div>
-    
+
     <div className="bg-gray-800 rounded p-3">
       <p className="text-sm text-gray-400">
-        Chocolate & Art Show Tickets: 
+        Chocolate and Art Show Tickets:
         <span className="text-white font-bold ml-2">
           {ebLink.matchedShowsCount ?? 0}
         </span>
@@ -236,7 +247,7 @@ export const updateLinkStats = internalMutation({
         </p>
       )}
     </div>
-    
+
     <button onClick={handleSync} className="...">
       Sync tickets
     </button>
@@ -250,8 +261,8 @@ export const updateLinkStats = internalMutation({
 
 ```typescript
 // After getting the access token, fetch user info
-const meRes = await fetch("https://www.eventbriteapi.com/v3/users/me/", { 
-  headers: { Authorization: `Bearer ${accessToken}` } 
+const meRes = await fetch("https://www.eventbriteapi.com/v3/users/me/", {
+  headers: { Authorization: `Bearer ${accessToken}` }
 });
 if (meRes.ok) {
   const meJson = await meRes.json();
@@ -277,6 +288,7 @@ await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
 ## 📋 Implementation Checklist
 
 ### Phase 1: Disconnect Button
+
 - [ ] Create `disconnectMyEventbrite` mutation in Convex
 - [ ] Add disconnect button to profile UI
 - [ ] Add confirmation dialog
@@ -284,6 +296,7 @@ await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
 - [ ] Verify UI updates after disconnect
 
 ### Phase 2: Account Info Display
+
 - [ ] Update Convex schema with new fields
 - [ ] Update `saveMyEventbriteTokens` mutation
 - [ ] Update OAuth callback to fetch user info
@@ -294,6 +307,7 @@ await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
 - [ ] Test with real Eventbrite account
 
 ### Phase 3: Testing
+
 - [ ] Test disconnect and reconnect flow
 - [ ] Verify matched shows count is accurate
 - [ ] Test with user who has no C&A tickets
@@ -306,17 +320,20 @@ await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
 ## 🔍 Key Considerations
 
 ### Data Privacy
+
 - Only show C&A Show tickets, not all user tickets
 - Don't expose sensitive Eventbrite data
 - Clear all data on disconnect
 
 ### User Experience
+
 - Clear messaging about what data is synced
 - Confirmation before disconnect
 - Show loading states during sync
 - Handle errors gracefully
 
 ### Edge Cases
+
 - User disconnects then reconnects
 - User has tickets but none match C&A shows
 - Eventbrite API is down
@@ -334,7 +351,6 @@ await convex.mutation(api.eventbriteAccounts.saveMyEventbriteTokens, {
 
 ---
 
-**Status**: Ready for implementation  
-**Estimated Time**: 2-3 hours  
+**Status**: Ready for implementation
+**Estimated Time**: 2-3 hours
 **Priority**: High
-

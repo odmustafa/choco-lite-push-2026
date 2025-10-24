@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ role: str
   try {
     const data = await fetchQuery(api.profiles.getPublicProfileBySlug, { role, username });
     if (!data) return { title: "Profile not found" };
-    const title = `${data.profile.displayName ?? data.user?.fullName ?? username} | Chocolate & Art Show`;
+    const title = `${data.profile.displayName ?? data.user?.fullName ?? username} | Chocolate and Art Show`;
     const description = data.profile.bio ?? `Public ${role} profile`;
     return { title, description };
   } catch {

@@ -26,7 +26,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ year: string; city: string }> }) {
   const { year, city } = await params;
   const cityTitle = city.replaceAll("-", " ").replace(/\b\w/g, (m) => m.toUpperCase());
-  return { title: `Shows in ${cityTitle}, ${year} | Chocolate & Art Show` };
+  return { title: `Shows in ${cityTitle}, ${year} | Chocolate and Art Show` };
 }
 
 export default async function Page({ params }: { params: Promise<{ year: string; city: string }> }) {

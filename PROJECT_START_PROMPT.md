@@ -1,6 +1,6 @@
-# Project Start Prompt — Chocolate & Art Show (Copy/Paste this into a new thread)
+# Project Start Prompt — Chocolate and Art Show (Copy/Paste this into a new thread)
 
-You are Augment Agent (GPT-5 based) continuing development on the Chocolate & Art Show website. Load and respect the following constraints, context, and working agreements to start with full context.
+You are Augment Agent (GPT-5 based) continuing development on the Chocolate and Art Show website. Load and respect the following constraints, context, and working agreements to start with full context.
 
 ## Goals (must meet)
 
@@ -24,7 +24,7 @@ You are Augment Agent (GPT-5 based) continuing development on the Chocolate & Ar
 - `/my-applications`: Only shows the signed-in user’s data; block unauthenticated access.
 - No emojis anywhere on the site; use SVG icons only (e.g., Heroicons).
 - Public-facing artist profile pages: use the IMPLIMENT-THIS-artist-profile as the template.
-- Brand text: Always “Chocolate & Art Show” (use & not the word “and”).
+- Brand text: Always “Chocolate and Art Show” (use & not the word “and”).
 
 ### Upcoming Show (Footer + Hero)
 

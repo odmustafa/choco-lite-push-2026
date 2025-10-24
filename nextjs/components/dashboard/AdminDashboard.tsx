@@ -298,7 +298,7 @@ export default function AdminDashboard() {
                         <div className="hero-content">
                             <h1 className="hero-title">Admin Dashboard</h1>
                             <p className="hero-subtitle">
-                                Manage Chocolate & Art Show events, artists, and submissions
+                                Manage Chocolate and Art Show events, artists, and submissions
                             </p>
                         </div>
                     </section>
