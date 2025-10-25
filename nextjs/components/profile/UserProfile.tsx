@@ -469,7 +469,7 @@ export default function UserProfile() {
                     <div className="text-sm text-gray-400">
                       {ebLink.accountName && <div>Name: <span className="text-white">{ebLink.accountName}</span></div>}
                       {ebLink.accountEmail && <div>Email: <span className="text-white">{ebLink.accountEmail}</span></div>}
-                      {typeof ebLink.ordersCount === 'number' && <div>Chocolate & Art orders: <span className="text-white">{ebLink.ordersCount}</span></div>}
+                      {typeof ebLink.ordersCount === 'number' && <div>Chocolate and Art orders: <span className="text-white">{ebLink.ordersCount}</span></div>}
                     </div>
                     <div className="flex items-center gap-3">
                       <button
