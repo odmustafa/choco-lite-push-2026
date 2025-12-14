@@ -1,0 +1,156 @@
+================================================================================
+CHOCOLATE & ART SHOW - KEY VALUE PAIRS
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BRAND COLORS (NEVER CHANGE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRIMARY_PINK=#ff2ebd
+SECONDARY_PINK=#ff7ad6
+PRIMARY_BACKGROUND=#000000
+TEXT_PRIMARY=#ffffff
+TEXT_SECONDARY=#a6a9b2
+CARD_BACKGROUND=#1a1a1a
+CARD_BORDERS=#333333
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FONTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FONT_HERO=Monoton
+FONT_BODY=Inter
+FONT_SYSTEM=system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CLERK AUTHENTICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_bWFnbmV0aWMtbWF5Zmx5LTk1LmNsZXJrLmFjY291bnRzLmRldiQ
+CLERK_SECRET_KEY=sk_test_iaPomPQ4iE0QYEOrMyjij95mNdwEHOaOM2CdHI9CXa
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/
+CLERK_JWT_ISSUER_DOMAIN=https://magnetic-mayfly-95.clerk.accounts.dev
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONVEX DATABASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONVEX_DEPLOYMENT=dev:quaint-sturgeon-493
+NEXT_PUBLIC_CONVEX_URL=https://quaint-sturgeon-493.convex.cloud
+AUTH_SECRET=ednhitV7Jj9lzBgDxSVWEl7fTc9EvTe0rTm/yyt9DUA=
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CLOUDFLARE R2 STORAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+R2_ACCESS_KEY_ID=95d2bca2e22d5f0f1d73e4bf8451f055
+R2_SECRET_ACCESS_KEY=5bd55a1840a544cd1f25bd6c9ca63b2722ba2d7b289eb04ff90fcca8f0cd51ae
+R2_ACCOUNT_ID=36f951ec821870bc8a454bad524a4b17
+R2_BUCKET=choco-art-test
+R2_ENDPOINT=https://36f951ec821870bc8a454bad524a4b17.r2.cloudflarestorage.com
+R2_PUBLIC_DOMAIN=r2bucket.omnet.dev
+R2_PUBLIC_BUCKET_BOUND=true
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EVENTBRITE API
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EVENTBRITE_CLIENT_ID=3BABJHZPIXD37QJ5KM
+EVENTBRITE_CLIENT_SECRET=R5ZBBZ2CTK2QS645ZYAXDFROV4DT5NOC4NZJFRSX4UJUWJ53QP
+EVENTBRITE_REDIRECT_URI=http://localhost:3000/api/eventbrite/oauth/callback
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MAILCHIMP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NEXT_PUBLIC_MAILCHIMP_FORM_ACTION=https://chocolateandart.us6.list-manage.com/subscribe/post?u=0b0a0a0a0a0a0a0a0a0a0a0&amp;id=0b0a0a0a0a
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MIGRATION & INTERNAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MIGRATION_UPLOAD_TOKEN=isthisrandomandlongenoughofasecret666333probablynot
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SITE URLS & DOMAINS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SITE_URL=https://chocolateandartshow.com
+MEDIA_URL=https://media.chocolateandartshow.com
+LOCAL_DEV_URL=http://localhost:3000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SOCIAL MEDIA LINKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FACEBOOK_URL=https://www.facebook.com/ChocolateAndArtShowDallas
+INSTAGRAM_URL=https://www.instagram.com/chocolateandartshow/
+YOUTUBE_URL=https://www.youtube.com/@ChocolateAndArtShow
+VIMEO_URL=https://vimeo.com/chocolateandartshow
+TIKTOK_URL=https://tiktok.com/@chocolateandartshow
+TWITTER_HANDLE=@chocolateandartshow
+EMAIL_CONTACT=info@chocolateandartshow.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NEXT.JS IMAGE REMOTE PATTERNS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*.convex.cloud
+convex.cloud
+img.evbuc.com
+www.eventbrite.com
+images.clerk.dev
+img.clerk.com
+*.r2.cloudflarestorage.com
+r2bucket.omnet.dev
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NAVIGATION ROUTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ROUTE_HOME=/
+ROUTE_SHOWS=/shows
+ROUTE_APPLY=/apply
+ROUTE_GALLERY=/gallery
+ROUTE_FAQ=/faq
+ROUTE_CONTACT=/contact
+ROUTE_DASHBOARD=/dashboard
+ROUTE_SIGN_IN=/sign-in
+ROUTE_SIGN_UP=/sign-up
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+USER ROLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ROLE_USER=user
+ROLE_ATTENDEE=attendee
+ROLE_ARTIST=artist
+ROLE_VENDOR=vendor
+ROLE_CREW=crew
+ROLE_ADMIN=admin
+ROLE_STAFF=staff
+ROLE_SUPER_ADMIN=super_admin
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APPLICATION STATUSES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STATUS_PENDING=pending
+STATUS_UNDER_REVIEW=under_review
+STATUS_APPROVED=approved
+STATUS_REJECTED=rejected
+STATUS_WAITLISTED=waitlisted
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SHOW STATUSES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SHOW_COMING_SOON=coming_soon
+SHOW_EARLY_BIRD=early_bird
+SHOW_REGULAR_SALE=regular_sale
+SHOW_LOW_AVAILABILITY=low_availability
+SHOW_SOLD_OUT=sold_out
+SHOW_COMPLETED=completed
+SHOW_CANCELLED=cancelled
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FILE UPLOAD LIMITS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MAX_FILE_SIZE=10485760
+MAX_PHOTOS_PER_APPLICATION=3
+ALLOWED_IMAGE_TYPES=image/jpeg,image/jpg,image/png,image/webp
+
+================================================================================
+END OF KEY VALUE PAIRS
+================================================================================
+
