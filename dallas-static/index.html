@@ -34,11 +34,11 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(1
 @keyframes pulse{to{box-shadow:0 0 0 12px rgba(255,45,147,0)}}
 h1{font-size:clamp(34px,7vw,64px);line-height:1.05;margin:.35em 0}
 .lead{font-size:clamp(16px,2.5vw,20px);color:#e9e9e9;max-width:800px}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;margin-bottom: 18px;}
 section{padding:56px 0}
 .section-title{font-size:clamp(22px,3.5vw,30px);margin:0 0 10px}
 .muted{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.cards{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:start}
 .card{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
 @media(min-width:720px){.card.half{grid-column:span 6}.card.third{grid-column:span 4}}
 .lineup{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
@@ -48,10 +48,23 @@ section{padding:56px 0}
 .artist h3{margin:12px 16px 4px}
 .artist p{margin:0 16px 14px;color:#ddd}
 .artist .actions{display:flex;gap:10px;padding:0 16px 16px}
-.gallery{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
-.gallery img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
-.gallery .g1{grid-column:span 12}
-@media(min-width:720px){.gallery .g1{grid-column:span 6}.gallery .g2{grid-column:span 3}.gallery .g3{grid-column:span 3}}
+.carousel-container{position:relative;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+.carousel-wrapper{display:flex;transition:transform 0.5s ease-in-out}
+.carousel-slide{min-width:100%;display:flex;justify-content:center;align-items:center;cursor:pointer}
+.carousel-slide img{width:100%;height:auto;max-height:600px;object-fit:contain;display:block}
+.carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.2);padding:16px 20px;cursor:pointer;font-size:24px;z-index:10;transition:all .3s;user-select:none}
+.carousel-arrow:hover{background:rgba(255,45,147,.8);border-color:var(--accent)}
+.carousel-arrow.left{left:10px}
+.carousel-arrow.right{right:10px}
+.carousel-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.carousel-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s}
+.carousel-dot.active{background:var(--accent);transform:scale(1.2)}
+.fullscreen-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.95);z-index:9999;justify-content:center;align-items:center}
+.fullscreen-modal.active{display:flex}
+.fullscreen-modal img{max-width:95vw;max-height:95vh;object-fit:contain}
+.fullscreen-close{position:absolute;top:20px;right:20px;background:rgba(255,45,147,.9);color:#fff;border:2px solid #fff;width:48px;height:48px;border-radius:50%;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:10000}
+.fullscreen-close:hover{background:#fff;color:var(--accent);transform:rotate(90deg)}
+@media(max-width:720px){.carousel-arrow{padding:12px 16px;font-size:20px}.carousel-slide img{max-height:400px}.fullscreen-close{width:40px;height:40px;font-size:24px;top:10px;right:10px}}
 details{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:12px;margin:10px 0;padding:12px 14px}
 summary{cursor:pointer;font-weight:700}
 details[open]{box-shadow:var(--shadow)}
@@ -60,6 +73,43 @@ details[open]{box-shadow:var(--shadow)}
 footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 .foot-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media (prefers-reduced-motion: reduce){ .hero .yt-bg{display:none} }
+@media(max-width:720px){
+  body{font-size:15px}
+  .wrap{padding:0 16px}
+  header nav{flex-direction:column;gap:12px;align-items:stretch}
+  .menu{gap:12px;font-size:14px;justify-content:flex-start}
+  .cta{width:100%}
+  .cta .btn{width:100%;text-align:center;justify-content:center}
+  .hero .content{padding:60px 0 40px}
+  h1{font-size:clamp(28px,9vw,42px)}
+  .lead{font-size:16px}
+  .hero-ctas{flex-direction:column;gap:10px}
+  .hero-ctas .btn{width:100%;text-align:center;justify-content:center}
+  .hero-ctas > div{width:100%;justify-content:center}
+  section{padding:40px 0}
+  .section-title{font-size:24px}
+  .cards{gap:12px}
+  .card{padding:16px}
+  .lineup{gap:12px}
+  .artist h3{font-size:18px}
+  .artist .actions{flex-direction:column}
+  .artist .actions .btn{width:100%;text-align:center;justify-content:center}
+  details{padding:10px 12px}
+  summary{font-size:15px}
+  .map{height:280px}
+  .foot-grid{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  .wrap{padding:0 12px}
+  h1{font-size:26px}
+  .lead{font-size:15px}
+  .section-title{font-size:20px}
+  .btn{padding:9px 14px;font-size:14px}
+  .carousel-arrow{padding:10px 14px;font-size:18px}
+  .carousel-dots{gap:6px}
+  .carousel-dot{width:8px;height:8px}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -88,8 +138,8 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
   <div class="wrap">
     <nav class="nav">
       <div class="brand">
-        <img src="https://chocolateandartshow.com/logo.svg" alt="Chocolate & Art Show" width="28" height="28">
-        Chocolate & Art Show
+        <img src="https://media.chocolateandartshow.com/Chocolate%20Art%20Show%20Banner.png" alt="Chocolate and Art Show" width="28" height="28">
+        Chocolate and Art Show
       </div>
       <div class="menu">
         <a href="#details">Details</a>
@@ -111,22 +161,25 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 <main>
 
 <section class="hero">
-  <div class="bg">
-    <iframe class="yt-bg" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&loop=1&playlist=dQw4w9WgXcQ&controls=0&showinfo=0&modestbranding=1&rel=0" allow="autoplay" loading="lazy"></iframe>
+  <div class="bg" aria-hidden="true">
+    <video src="https://media.chocolateandartshow.com/motion-040.webm" autoplay muted loop playsinline poster="https://media.chocolateandartshow.com/hero.webp"></video>
     <div class="overlay"></div>
   </div>
   <div class="wrap">
     <div class="content">
-      <div class="badge"><span class="pulse"></span> DALLAS • TWO NIGHTS</div>
+      <div class="badge"><span class="pulse"></span> NEXT SHOW: DALLAS</div>
       <h1>Chocolate and Art Show — Dallas</h1>
-      <p class="lead">Art • Live Music • Body Painting • Vendors • Free Chocolate. Lofty Spaces. Jan 22 & 23, 2026. Doors 7PM–1AM. 21+ with ID.</p>
+      <p class="lead">Art • Vendors • Body Painting • Live Music • DJs • All-You-Can-Eat Chocolate Foundue</p>
+      <p class="lead"></p>Jan 22 & 23, 2026. Lofty Spaces. Doors 7PM–1AM. 21+ with ID.</p>
       <div class="hero-ctas">
         <a href="https://www.eventbrite.com/e/chocolate-and-art-show-dallas-2026-tickets-1976673255919?aff=WEBSITE" class="btn primary" target="_blank" rel="noopener">Get Tickets</a>
-        <a href="https://www.instagram.com/chocolateandartshow" class="btn" target="_blank" rel="noopener">IG Reel</a>
-        <a href="https://www.youtube.com/@chocolateandartshow" class="btn" target="_blank" rel="noopener">YouTube Short</a>
-        <a href="https://maps.google.com/?q=816+Montgomery+St,+Dallas,+TX+75215" class="btn" target="_blank" rel="noopener">Directions</a>
+        <a href="https://maps.google.com/?q=816+Montgomery+St,+Dallas,+#TXDallas+75215" class="btn" target="_blank" rel="noopener">Directions</a>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="color:#ddd">Follow us:</span>
+          <a href="https://www.facebook.com/ChocolateAndArtShowDallas" target="_blank" rel="noopener"><img src="https://media.chocolateandartshow.com/icons/fb-white.png" style="width:32px;height:32px;display:block" alt="Facebook icon"></a>
+          <a href="https://www.instagram.com/chocolateandartshow" target="_blank" rel="noopener"><img src="https://media.chocolateandartshow.com/icons/ig-white.png" style="width:32px;height:32px;display:block" alt="Instagram icon"></a>
+        </div>
       </div>
-    </div>
   </div>
 </section>
 
@@ -145,10 +198,11 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         <h3>What to Expect</h3>
         <ul style="margin:0;padding-left:20px;color:#ddd">
           <li>50+ artists: painting • photography • mixed media • installations</li>
+          <li>Artisan vendors</li>
           <li>Live body painting & immersive photo-ops</li>
-          <li>Motif Dallas presents House / Minimal / Techno both nights</li>
-          <li>Plus: live band each night</li>
-          <li>Free chocolate tastings • artisan vendors</li>
+          <li>2 stages: House + Techno DJs • Live bands</li>
+          <li>Live bands</li>
+          <li><strong>FREE</strong> gourmet chocolate fondue fountain all night</li>
         </ul>
       </div>
     </div>
@@ -161,7 +215,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
     <p class="muted">Presented by @house.minimal.techno (Motif Dallas)</p>
     <div class="lineup">
       <div class="artist">
-        <div class="img" style="--img:url(https://i1.sndcdn.com/avatars-000214839989-n8z7ta-t500x500.jpg)"></div>
+        <div class="img" style="--img:url(https://media.chocolateandartshow.com/washington.jpg)"></div>
         <h3>WASHINGTON</h3>
         <p>House • Minimal</p>
         <div class="actions">
@@ -170,7 +224,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         </div>
       </div>
       <div class="artist">
-        <div class="img" style="--img:url(https://i1.sndcdn.com/avatars-000614890796-yvkg0h-t500x500.jpg)"></div>
+        <div class="img" style="--img:url(https://media.chocolateandartshow.com/omar-mustafa.jpg)"></div>
         <h3>OMAR MUSTAFA</h3>
         <p>Techno • Minimal</p>
         <div class="actions">
@@ -179,7 +233,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         </div>
       </div>
       <div class="artist">
-        <div class="img" style="--img:url(https://i1.sndcdn.com/avatars-000337634409-qwerty-t500x500.jpg)"></div>
+        <div class="img" style="--img:url(https://media.chocolateandartshow.com/kleptik.jpg)"></div>
         <h3>KLEPTIK</h3>
         <p>Techno</p>
         <div class="actions">
@@ -188,7 +242,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         </div>
       </div>
       <div class="artist">
-        <div class="img" style="--img:url(images/donny-young.jpg)"></div>
+        <div class="img" style="--img:url(images/donny-young-dj.jpg)"></div>
         <h3>DONNY YOUNG</h3>
         <p>House • Techno</p>
         <div class="actions">
@@ -224,17 +278,20 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 <section id="gallery">
   <div class="wrap">
     <h2 class="section-title">Gallery</h2>
-    <p class="muted">Highlights from past cities.</p>
-    <div class="gallery">
-      <img class="g1" src="https://media.chocolateandartshow.com/media33/gallery-1.jpg" alt="Gallery image 1" loading="lazy">
-      <img class="g1" src="https://media.chocolateandartshow.com/media33/gallery-2.jpg" alt="Gallery image 2" loading="lazy">
-      <img class="g2" src="https://media.chocolateandartshow.com/media33/gallery-3.jpg" alt="Gallery image 3" loading="lazy">
-      <img class="g3" src="https://media.chocolateandartshow.com/media33/gallery-4.jpg" alt="Gallery image 4" loading="lazy">
-      <img class="g2" src="https://media.chocolateandartshow.com/media33/gallery-5.jpg" alt="Gallery image 5" loading="lazy">
-      <img class="g3" src="https://media.chocolateandartshow.com/media33/gallery-6.jpg" alt="Gallery image 6" loading="lazy">
+    <p class="muted">Highlights from Dallas.</p>
+    <div class="carousel-container" id="carousel">
+      <div class="carousel-wrapper" id="carouselWrapper"></div>
+      <button class="carousel-arrow left" id="prevBtn" aria-label="Previous image">‹</button>
+      <button class="carousel-arrow right" id="nextBtn" aria-label="Next image">›</button>
     </div>
+    <div class="carousel-dots" id="carouselDots"></div>
   </div>
 </section>
+
+<div class="fullscreen-modal" id="fullscreenModal">
+  <button class="fullscreen-close" id="closeModal" aria-label="Close fullscreen">×</button>
+  <img id="fullscreenImage" src="" alt="Fullscreen gallery image">
+</div>
 
 <section id="faq">
   <div class="wrap">
@@ -322,6 +379,149 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
     </div>
   </div>
 </footer>
+
+<script>
+// Gallery Carousel
+(function() {
+  // Gallery images from media/gallery/dallas/
+  const galleryImages = [
+    'https://media.chocolateandartshow.com/media/gallery/dallas/1.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/2.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/3.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/4.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/5.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/6.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/7.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/8.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/9.jpg',
+    'https://media.chocolateandartshow.com/media/gallery/dallas/10.jpg'
+  ];
+
+  const carouselWrapper = document.getElementById('carouselWrapper');
+  const carouselDots = document.getElementById('carouselDots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const fullscreenModal = document.getElementById('fullscreenModal');
+  const fullscreenImage = document.getElementById('fullscreenImage');
+  const closeModal = document.getElementById('closeModal');
+
+  let currentIndex = 0;
+  let autoScrollInterval;
+  let isAutoScrollPaused = false;
+
+  // Build carousel slides
+  galleryImages.forEach((imgSrc, index) => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-slide';
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = `Dallas gallery image ${index + 1}`;
+    img.loading = 'lazy';
+    img.addEventListener('click', () => openFullscreen(imgSrc));
+    slide.appendChild(img);
+    carouselWrapper.appendChild(slide);
+
+    // Create dot
+    const dot = document.createElement('div');
+    dot.className = 'carousel-dot';
+    if (index === 0) dot.classList.add('active');
+    dot.addEventListener('click', () => goToSlide(index));
+    carouselDots.appendChild(dot);
+  });
+
+  function updateCarousel() {
+    const offset = -currentIndex * 100;
+    carouselWrapper.style.transform = `translateX(${offset}%)`;
+
+    // Update dots
+    document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+      dot.classList.toggle('active', index === currentIndex);
+    });
+  }
+
+  function nextSlide() {
+    currentIndex = (currentIndex + 1) % galleryImages.length;
+    updateCarousel();
+  }
+
+  function prevSlide() {
+    currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+    updateCarousel();
+  }
+
+  function goToSlide(index) {
+    currentIndex = index;
+    updateCarousel();
+  }
+
+  function startAutoScroll() {
+    if (!isAutoScrollPaused) {
+      autoScrollInterval = setInterval(nextSlide, 4000);
+    }
+  }
+
+  function stopAutoScroll() {
+    clearInterval(autoScrollInterval);
+  }
+
+  function pauseAutoScroll() {
+    isAutoScrollPaused = true;
+    stopAutoScroll();
+  }
+
+  function resumeAutoScroll() {
+    isAutoScrollPaused = false;
+    startAutoScroll();
+  }
+
+  // Navigation buttons
+  prevBtn.addEventListener('click', () => {
+    pauseAutoScroll();
+    prevSlide();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    pauseAutoScroll();
+    nextSlide();
+  });
+
+  // Pause on hover
+  const carouselContainer = document.getElementById('carousel');
+  carouselContainer.addEventListener('mouseenter', stopAutoScroll);
+  carouselContainer.addEventListener('mouseleave', () => {
+    if (!isAutoScrollPaused) startAutoScroll();
+  });
+
+  // Fullscreen functionality
+  function openFullscreen(imgSrc) {
+    fullscreenImage.src = imgSrc;
+    fullscreenModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    pauseAutoScroll();
+  }
+
+  function closeFullscreen() {
+    fullscreenModal.classList.remove('active');
+    document.body.style.overflow = '';
+    resumeAutoScroll();
+  }
+
+  closeModal.addEventListener('click', closeFullscreen);
+  fullscreenModal.addEventListener('click', (e) => {
+    if (e.target === fullscreenModal) closeFullscreen();
+  });
+
+  // ESC key to close fullscreen
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fullscreenModal.classList.contains('active')) {
+      closeFullscreen();
+    }
+  });
+
+  // Start auto-scroll
+  startAutoScroll();
+})();
+</script>
 
 </body>
 </html>
