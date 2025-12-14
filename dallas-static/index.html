@@ -383,19 +383,11 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 <script>
 // Gallery Carousel
 (function() {
-  // Gallery images from media/gallery/dallas/
-  const galleryImages = [
-    'https://media.chocolateandartshow.com/media/gallery/dallas/1.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/2.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/3.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/4.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/5.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/6.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/7.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/8.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/9.jpg',
-    'https://media.chocolateandartshow.com/media/gallery/dallas/10.jpg'
-  ];
+  // Gallery images from gallery/dallas/ (1-48)
+  const galleryImages = [];
+  for (let i = 1; i <= 48; i++) {
+    galleryImages.push(`https://media.chocolateandartshow.com/gallery/dallas/dallas-gallery-${i}.jpg`);
+  }
 
   const carouselWrapper = document.getElementById('carouselWrapper');
   const carouselDots = document.getElementById('carouselDots');
