@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Config - Chocolate and Art Show</title>
+<link type="text/css" href="assets/css/main.css" rel="stylesheet">
+<style>
+.admin-container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+.admin-header {
+  background: linear-gradient(135deg, rgba(255,45,147,.15), rgba(0,227,255,.15));
+  border: 1px solid rgba(255,45,147,.3);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+.admin-header h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  color: var(--accent);
+}
+.admin-header p {
+  margin: 0;
+  color: var(--muted);
+}
+.section-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.section-card h2 {
+  margin: 0 0 20px 0;
+  font-size: 20px;
+  color: var(--accent-2);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  padding-bottom: 12px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #ddd;
+  font-size: 14px;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255,45,147,.15);
+}
+.form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.form-group small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dj-item {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.dj-item h4 {
+  margin: 0 0 12px 0;
+  color: var(--accent);
+  font-size: 16px;
+}
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.btn-admin {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .3s;
+}
+.btn-admin:hover {
+  box-shadow: 0 0 12px rgba(255,45,147,.4);
+  border-color: var(--accent);
+}
+.btn-admin.primary {
+  background: linear-gradient(180deg, rgba(255,45,147,.25), rgba(255,45,147,.15));
+  border-color: var(--accent);
+}
+.btn-admin.success {
+  background: linear-gradient(180deg, rgba(0,227,100,.25), rgba(0,227,100,.15));
+  border-color: #00e364;
+}
+.status-message {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: none;
+}
+.status-message.success {
+  background: rgba(0,227,100,.15);
+  border: 1px solid #00e364;
+  color: #00e364;
+}
+.status-message.info {
+  background: rgba(0,227,255,.15);
+  border: 1px solid var(--accent-2);
+  color: var(--accent-2);
+}
+.code-output {
+  background: #000;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 20px;
+  max-height: 400px;
+  overflow: auto;
+}
+.code-output pre {
+  margin: 0;
+  color: #0f0;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>🎨 Config Dashboard</h1>
+    <p>Edit event configuration • Save drafts • Publish changes</p>
+  </div>
+
+  <div id="statusMessage" class="status-message"></div>
+
+  <form id="configForm">
+    <!-- Event Information -->
+    <div class="section-card">
+      <h2>📅 Event Information</h2>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" id="event_city" required>
+      </div>
+      <div class="form-group">
+        <label>State</label>
+        <input type="text" id="event_state" required>
+      </div>
+      <div class="form-group">
+        <label>Venue Name</label>
+        <input type="text" id="venue_name" required>
+      </div>
+      <div class="form-group">
+        <label>Venue Address</label>
+        <input type="text" id="venue_address" required>
+      </div>
+      <div class="form-group">
+        <label>Venue City</label>
+        <input type="text" id="venue_city" required>
+      </div>
+      <div class="form-group">
+        <label>Venue State</label>
+        <input type="text" id="venue_state" required>
+      </div>
+      <div class="form-group">
+        <label>Venue ZIP</label>
+        <input type="text" id="venue_zip" required>
+      </div>
+      <div class="form-group">
+        <label>Event Dates (Display)</label>
+        <input type="text" id="dates_dayOfWeek" placeholder="Jan 22 (Thu) & Jan 23 (Fri)" required>
+        <small>How dates appear on the site</small>
+      </div>
+      <div class="form-group">
+        <label>Event Times</label>
+        <input type="text" id="times_display" placeholder="7PM–1AM" required>
+      </div>
+      <div class="form-group">
+        <label>Age Requirement</label>
+        <input type="text" id="ageRequirement" value="21+" required>
+      </div>
+      <div class="form-group">
+        <label>Parking Info</label>
+        <input type="text" id="parking" value="Free parking" required>
+      </div>
+    </div>
+
+    <!-- Ticketing -->
+    <div class="section-card">
+      <h2>🎟️ Ticketing</h2>
+      <div class="form-group">
+        <label>Eventbrite URL</label>
+        <input type="url" id="eventbriteUrl" required>
+        <small>Full Eventbrite event URL</small>
+      </div>
+    </div>
+
+    <!-- Music Lineup -->
+    <div class="section-card">
+      <h2>🎵 Music Lineup</h2>
+      <div class="form-group">
+        <label>Presenter</label>
+        <input type="text" id="music_presenter" placeholder="Motif Dallas" required>
+      </div>
+      <div id="djList"></div>
+    </div>
+
+    <!-- Contact & Submissions -->
+    <div class="section-card">
+      <h2>📧 Contact & Submissions</h2>
+      <div class="form-group">
+        <label>Contact Email</label>
+        <input type="email" id="contact_email" required>
+      </div>
+      <div class="form-group">
+        <label>Artist Submission Subject</label>
+        <input type="text" id="artist_subject" required>
+      </div>
+      <div class="form-group">
+        <label>Artist Submission Body</label>
+        <textarea id="artist_body" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Vendor Submission Subject</label>
+        <input type="text" id="vendor_subject" required>
+      </div>
+      <div class="form-group">
+        <label>Vendor Submission Body</label>
+        <textarea id="vendor_body" required></textarea>
+      </div>
+    </div>
+
+    <!-- Social Media -->
+    <div class="section-card">
+      <h2>📱 Social Media</h2>
+      <div class="form-group">
+        <label>Instagram URL</label>
+        <input type="url" id="social_instagram" required>
+      </div>
+      <div class="form-group">
+        <label>Facebook URL</label>
+        <input type="url" id="social_facebook" required>
+      </div>
+    </div>
+
+    <!-- SEO -->
+    <div class="section-card">
+      <h2>🔍 SEO</h2>
+      <div class="form-group">
+        <label>Page Title</label>
+        <input type="text" id="seo_title" required>
+      </div>
+      <div class="form-group">
+        <label>Meta Description</label>
+        <textarea id="seo_description" required></textarea>
+      </div>
+    </div>
+
+    <!-- Gallery -->
+    <div class="section-card">
+      <h2>🖼️ Gallery</h2>
+      <div class="form-group">
+        <label>Gallery Base URL</label>
+        <input type="text" id="gallery_baseUrl" required>
+        <small>Base URL for gallery images (without number)</small>
+      </div>
+      <div class="form-group">
+        <label>Number of Images</label>
+        <input type="number" id="gallery_imageCount" min="1" required>
+      </div>
+      <div class="form-group">
+        <label>Image Extension</label>
+        <input type="text" id="gallery_imageExtension" value=".jpg" required>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button type="button" class="btn-admin" onclick="saveDraft()">💾 Save Draft</button>
+      <button type="button" class="btn-admin" onclick="loadDraft()">📂 Load Draft</button>
+      <button type="button" class="btn-admin primary" onclick="generateConfig()">📝 Generate Config</button>
+      <button type="button" class="btn-admin success" onclick="downloadConfig()">⬇️ Download config.js</button>
+    </div>
+  </form>
+
+  <div id="configOutput" class="code-output" style="display:none;">
+    <pre id="configCode"></pre>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+// Load current config into form
+function loadConfigIntoForm() {
+  if (typeof CONFIG === 'undefined') {
+    showStatus('Error: CONFIG not loaded', 'error');
+    return;
+  }
+
+  // Event info
+  document.getElementById('event_city').value = CONFIG.event.city;
+  document.getElementById('event_state').value = CONFIG.event.state;
+  document.getElementById('venue_name').value = CONFIG.event.venue.name;
+  document.getElementById('venue_address').value = CONFIG.event.venue.address;
+  document.getElementById('venue_city').value = CONFIG.event.venue.city;
+  document.getElementById('venue_state').value = CONFIG.event.venue.state;
+  document.getElementById('venue_zip').value = CONFIG.event.venue.zip;
+  document.getElementById('dates_dayOfWeek').value = CONFIG.event.dates.dayOfWeek;
+  document.getElementById('times_display').value = CONFIG.event.times.display;
+  document.getElementById('ageRequirement').value = CONFIG.event.ageRequirement;
+  document.getElementById('parking').value = CONFIG.event.parking;
+
+  // Ticketing
+  document.getElementById('eventbriteUrl').value = CONFIG.tickets.eventbriteUrl;
+
+  // Music
+  document.getElementById('music_presenter').value = CONFIG.music.presenter;
+  loadDJs();
+
+  // Contact
+  document.getElementById('contact_email').value = CONFIG.contact.email;
+  document.getElementById('artist_subject').value = CONFIG.contact.artistSubmission.subject;
+  document.getElementById('artist_body').value = CONFIG.contact.artistSubmission.body;
+  document.getElementById('vendor_subject').value = CONFIG.contact.vendorSubmission.subject;
+  document.getElementById('vendor_body').value = CONFIG.contact.vendorSubmission.body;
+
+  // Social
+  document.getElementById('social_instagram').value = CONFIG.social.instagram;
+  document.getElementById('social_facebook').value = CONFIG.social.facebook;
+
+  // SEO
+  document.getElementById('seo_title').value = CONFIG.seo.title;
+  document.getElementById('seo_description').value = CONFIG.seo.description;
+
+  // Gallery
+  document.getElementById('gallery_baseUrl').value = CONFIG.gallery.baseUrl;
+  document.getElementById('gallery_imageCount').value = CONFIG.gallery.imageCount;
+  document.getElementById('gallery_imageExtension').value = CONFIG.gallery.imageExtension;
+}
+
+function loadDJs() {
+  const djList = document.getElementById('djList');
+  djList.innerHTML = '';
+
+  CONFIG.music.artists.forEach((artist, index) => {
+    const djItem = document.createElement('div');
+    djItem.className = 'dj-item';
+    djItem.innerHTML = `
+      <h4>DJ ${index + 1}</h4>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="dj_${index}_name" value="${artist.name}" required>
+      </div>
+      <div class="form-group">
+        <label>Genre</label>
+        <input type="text" id="dj_${index}_genre" value="${artist.genre}" required>
+      </div>
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="url" id="dj_${index}_image" value="${artist.image}" required>
+      </div>
+      <div class="form-group">
+        <label>Profile URL</label>
+        <input type="url" id="dj_${index}_profileUrl" value="${artist.profileUrl}" required>
+      </div>
+      <div class="form-group">
+        <label>Live URL</label>
+        <input type="url" id="dj_${index}_liveUrl" value="${artist.liveUrl}" required>
+      </div>
+    `;
+    djList.appendChild(djItem);
+  });
+}
+
+function showStatus(message, type = 'success') {
+  const statusEl = document.getElementById('statusMessage');
+  statusEl.textContent = message;
+  statusEl.className = `status-message ${type}`;
+  statusEl.style.display = 'block';
+  setTimeout(() => {
+    statusEl.style.display = 'none';
+  }, 5000);
+}
+
+function getFormData() {
+  const artists = [];
+  CONFIG.music.artists.forEach((_, index) => {
+    artists.push({
+      name: document.getElementById(`dj_${index}_name`).value,
+      genre: document.getElementById(`dj_${index}_genre`).value,
+      image: document.getElementById(`dj_${index}_image`).value,
+      profileUrl: document.getElementById(`dj_${index}_profileUrl`).value,
+      liveUrl: document.getElementById(`dj_${index}_liveUrl`).value
+    });
+  });
+
+  return {
+    event: {
+      city: document.getElementById('event_city').value,
+      state: document.getElementById('event_state').value,
+      venue: {
+        name: document.getElementById('venue_name').value,
+        address: document.getElementById('venue_address').value,
+        city: document.getElementById('venue_city').value,
+        state: document.getElementById('venue_state').value,
+        zip: document.getElementById('venue_zip').value,
+        fullAddress: `${document.getElementById('venue_address').value}, ${document.getElementById('venue_city').value}, ${document.getElementById('venue_state').value} ${document.getElementById('venue_zip').value}`
+      },
+      dates: {
+        ...CONFIG.event.dates,
+        dayOfWeek: document.getElementById('dates_dayOfWeek').value
+      },
+      times: {
+        ...CONFIG.event.times,
+        display: document.getElementById('times_display').value
+      },
+      ageRequirement: document.getElementById('ageRequirement').value,
+      parking: document.getElementById('parking').value
+    },
+    tickets: {
+      eventbriteUrl: document.getElementById('eventbriteUrl').value,
+      eventbriteId: CONFIG.tickets.eventbriteId
+    },
+    music: {
+      presenter: document.getElementById('music_presenter').value,
+      artists: artists
+    },
+    contact: {
+      email: document.getElementById('contact_email').value,
+      artistSubmission: {
+        subject: document.getElementById('artist_subject').value,
+        body: document.getElementById('artist_body').value
+      },
+      vendorSubmission: {
+        subject: document.getElementById('vendor_subject').value,
+        body: document.getElementById('vendor_body').value
+      }
+    },
+    social: {
+      ...CONFIG.social,
+      instagram: document.getElementById('social_instagram').value,
+      facebook: document.getElementById('social_facebook').value
+    },
+    seo: {
+      title: document.getElementById('seo_title').value,
+      description: document.getElementById('seo_description').value,
+      tags: CONFIG.seo.tags
+    },
+    gallery: {
+      baseUrl: document.getElementById('gallery_baseUrl').value,
+      imageCount: parseInt(document.getElementById('gallery_imageCount').value),
+      imageExtension: document.getElementById('gallery_imageExtension').value
+    }
+  };
+}
+
+function saveDraft() {
+  const formData = getFormData();
+  localStorage.setItem('configDraft', JSON.stringify(formData));
+  showStatus('✅ Draft saved to browser storage!', 'success');
+}
+
+function loadDraft() {
+  const draft = localStorage.getItem('configDraft');
+  if (!draft) {
+    showStatus('No draft found in storage', 'info');
+    return;
+  }
+
+  const draftData = JSON.parse(draft);
+
+  // Temporarily replace CONFIG with draft data
+  const originalConfig = {...CONFIG};
+  Object.assign(CONFIG, draftData);
+  loadConfigIntoForm();
+  Object.assign(CONFIG, originalConfig);
+
+  showStatus('✅ Draft loaded from storage!', 'success');
+}
+
+function generateConfig() {
+  const formData = getFormData();
+  const configCode = `// Chocolate and Art Show - Dallas Configuration
+// Edit this file to update event details across the site
+
+const CONFIG = ${JSON.stringify(formData, null, 2)};
+
+// Export for use in other scripts if needed
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = CONFIG;
+}
+`;
+
+  document.getElementById('configCode').textContent = configCode;
+  document.getElementById('configOutput').style.display = 'block';
+  showStatus('✅ Config generated! Scroll down to copy or download.', 'success');
+
+  // Scroll to output
+  document.getElementById('configOutput').scrollIntoView({ behavior: 'smooth' });
+}
+
+function downloadConfig() {
+  const formData = getFormData();
+  const configCode = `// Chocolate and Art Show - Dallas Configuration
+// Edit this file to update event details across the site
+
+const CONFIG = ${JSON.stringify(formData, null, 2)};
+
+// Export for use in other scripts if needed
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = CONFIG;
+}
+`;
+
+  const blob = new Blob([configCode], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'config.js';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showStatus('✅ config.js downloaded! Replace the existing file with this one.', 'success');
+}
+
+// Load config on page load
+document.addEventListener('DOMContentLoaded', loadConfigIntoForm);
+</script>
+
+</body>
+</html>

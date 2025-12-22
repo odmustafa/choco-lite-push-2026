@@ -38,12 +38,12 @@ const CONFIG = {
 
   // Music Lineup
   music: {
-    presenter: "@house.minimal.techno (Motif Dallas)",
+    presenter: "Motif Dallas",
     artists: [
       {
         name: "WASHINGTON",
         genre: "House • Minimal",
-        image: "https://i1.sndcdn.com/avatars-000214839989-n8z7ta-t500x500.jpg",
+        image: "https://media.chocolateandartshow.com/media33/washington.jpg",
         profileUrl: "https://soundcloud.com/washington",
         liveUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
       },
@@ -76,11 +76,11 @@ const CONFIG = {
     email: "ChocolateAndArt@gmail.com",
     artistSubmission: {
       subject: "DALLAS ART - 2026",
-      body: "Attach Pictures of Your Art Work"
+      body: "Include your name and attach a few example pictures of your art work. Also indicate if you have participated in past Chocolate and Art Shows, including the year and city."
     },
     vendorSubmission: {
       subject: "DALLAS VENDOR - 2026",
-      body: "Attach Pictures of Your Products"
+      body: "Include your name and attach pictures of your products. Also indicate if you have participated in past Chocolate and Art Shows, including the year and city."
     }
   },
 
@@ -103,14 +103,9 @@ const CONFIG = {
 
   // Gallery Images
   gallery: {
-    images: [
-      "https://media.chocolateandartshow.com/media33/gallery-1.jpg",
-      "https://media.chocolateandartshow.com/media33/gallery-2.jpg",
-      "https://media.chocolateandartshow.com/media33/gallery-3.jpg",
-      "https://media.chocolateandartshow.com/media33/gallery-4.jpg",
-      "https://media.chocolateandartshow.com/media33/gallery-5.jpg",
-      "https://media.chocolateandartshow.com/media33/gallery-6.jpg"
-    ]
+    baseUrl: "https://media.chocolateandartshow.com/gallery/dallas/dallas-gallery-",
+    imageCount: 48,
+    imageExtension: ".jpg"
   }
 };
 
@@ -118,4 +113,3 @@ const CONFIG = {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = CONFIG;
 }
-
