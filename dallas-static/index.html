@@ -25,7 +25,13 @@ a:hover{filter:brightness(1.1)}
 header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(10,10,10,.9),rgba(10,10,10,.6));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
-.brand img{height:28px;display:block}
+.brand img{height:auto;width:180px;max-width:100%;display:block}
+.brand-text-fallback{font-weight:800;letter-spacing:.3px}
+.hamburger{display:none;flex-direction:column;gap:5px;background:transparent;border:none;cursor:pointer;padding:8px;z-index:100}
+.hamburger span{display:block;width:24px;height:2px;background:#fff;transition:all 0.3s ease;border-radius:2px}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(7px, 7px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(7px, -7px)}
 .menu{display:flex;gap:18px;overflow:auto;padding-bottom:4px}
 .menu a{color:#ddd;font-weight:600;opacity:.9}
 .cta{display:flex;gap:10px}
@@ -85,9 +91,23 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 @media(max-width:720px){
   body{font-size:15px}
   .wrap{padding:0 16px}
-  header nav{flex-direction:column;gap:12px;align-items:stretch}
-  .menu{gap:12px;font-size:14px;justify-content:flex-start}
-  .cta{width:100%}
+  header nav{flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap;position:relative}
+  .brand{flex:1}
+  .brand img{width:140px}
+  .hamburger{display:flex}
+  .menu{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:rgba(10,10,10,0.98);backdrop-filter:blur(12px);border-left:1px solid rgba(255,255,255,.12);flex-direction:column;gap:0;padding:80px 24px 24px;overflow-y:auto;transition:right 0.3s ease;z-index:99;box-shadow:-4px 0 24px rgba(0,0,0,0.5)}
+  .menu.active{right:0}
+  .menu a{padding:16px 12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;opacity:0;animation:fadeInRight 0.3s ease forwards}
+  .menu a:nth-child(1){animation-delay:0.05s}
+  .menu a:nth-child(2){animation-delay:0.1s}
+  .menu a:nth-child(3){animation-delay:0.15s}
+  .menu a:nth-child(4){animation-delay:0.2s}
+  .menu a:nth-child(5){animation-delay:0.25s}
+  .menu a:nth-child(6){animation-delay:0.3s}
+  .menu a:nth-child(7){animation-delay:0.35s}
+  .menu a:nth-child(8){animation-delay:0.4s}
+  @keyframes fadeInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  .cta{width:100%;order:3}
   .cta .btn{width:100%;text-align:center;justify-content:center}
   .hero .content{padding:60px 0 40px}
   h1{font-size:clamp(28px,9vw,42px)}
@@ -147,9 +167,14 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
   <div class="wrap">
     <nav class="nav">
       <div class="brand">
-        <img src="https://media.chocolateandartshow.com/Chocolate%20Art%20Show%20Banner.png" alt="Chocolate and Art Show" width="28" height="28">
-        Chocolate and Art Show
+        <img src="https://media.chocolateandartshow.com/Chocolate%20Art%20Show%20Banner.png" alt="Chocolate and Art Show" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="brand-text-fallback" style="display:none;">Chocolate and Art Show</span>
       </div>
+      <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <div class="menu">
         <a href="#details">Details</a>
         <a href="#artists">Artists</a>
@@ -391,6 +416,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 <!-- Dynamic content population and carousel scripts -->
 <script src="assets/js/populate-content.js"></script>
 <script src="assets/js/carousel.js"></script>
+<script src="assets/js/hamburger-menu.js"></script>
 
 </body>
 </html>
