@@ -303,6 +303,16 @@
       </div>
     </div>
 
+    <!-- Tracking -->
+    <div class="section-card">
+      <h2>📊 Tracking & Analytics</h2>
+      <div class="form-group">
+        <label>Meta Pixel Code</label>
+        <textarea id="tracking_metaPixel" rows="10" placeholder="Paste your complete Meta Pixel code here (including <script> tags)"></textarea>
+        <small>Paste the complete Meta Pixel code from Facebook Events Manager. This will be inserted into the &lt;head&gt; of all pages.</small>
+      </div>
+    </div>
+
     <!-- Action Buttons -->
     <div class="action-buttons">
       <button type="button" class="btn-admin" onclick="saveDraft()">💾 Save Draft</button>
@@ -365,6 +375,9 @@ function loadConfigIntoForm() {
   document.getElementById('gallery_baseUrl').value = CONFIG.gallery.baseUrl;
   document.getElementById('gallery_imageCount').value = CONFIG.gallery.imageCount;
   document.getElementById('gallery_imageExtension').value = CONFIG.gallery.imageExtension;
+
+  // Tracking
+  document.getElementById('tracking_metaPixel').value = CONFIG.tracking?.metaPixel || '';
 }
 
 function loadDJs() {
@@ -479,6 +492,9 @@ function getFormData() {
       baseUrl: document.getElementById('gallery_baseUrl').value,
       imageCount: parseInt(document.getElementById('gallery_imageCount').value),
       imageExtension: document.getElementById('gallery_imageExtension').value
+    },
+    tracking: {
+      metaPixel: document.getElementById('tracking_metaPixel').value
     }
   };
 }
