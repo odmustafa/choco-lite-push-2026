@@ -78,7 +78,7 @@ const CONFIG = {
   },
   "social": {
     "instagram": "https://www.instagram.com/chocolateandartshow",
-    "facebook": "https://www.facebook.com/groups/chocolateandartshow",
+    "facebook": "https://www.facebook.com/chocolateandartshowdallas",
     "twitter": "https://twitter.com/chocoartshow",
     "youtube": "https://www.youtube.com/@chocolateandartshow",
     "vimeo": "https://vimeo.com/chocolateandartshow",
@@ -95,7 +95,7 @@ const CONFIG = {
     "imageExtension": ".jpg"
   },
   "tracking": {
-    "metaPixel": ""
+    "metaPixel": "<!-- Meta Pixel Code -->\n<script>\n!function(f,b,e,v,n,t,s)\n{if(f.fbq)return;n=f.fbq=function(){n.callMethod?\nn.callMethod.apply(n,arguments):n.queue.push(arguments)};\nif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';\nn.queue=[];t=b.createElement(e);t.async=!0;\nt.src=v;s=b.getElementsByTagName(e)[0];\ns.parentNode.insertBefore(t,s)}(window, document,'script',\n'https://connect.facebook.net/en_US/fbevents.js');\nfbq('init', '4292842661041534');\nfbq('track', 'PageView');\n</script>\n<noscript><img height=\"1\" width=\"1\" style=\"display:none\"\nsrc=\"https://www.facebook.com/tr?id=4292842661041534&ev=PageView&noscript=1\"\n/></noscript>\n<!-- End Meta Pixel Code -->"
   }
 };
 
