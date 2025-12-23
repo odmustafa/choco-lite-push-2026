@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "choco-lite-workers",
+  "account_id": "c6e95d4f2a2811b37ddae9725fa4edd4",
+  "compatibility_date": "2025-10-03",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "choco-lite-workers"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "choco-lite"
+    },
+    {
+      "binding": "R2",
+      "bucket_name": "choco-lite"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "d1-choco-lite",
+      "database_id": "bfaf631a-2408-4717-af4c-f08009813951"
+    }
+  ]
+}
