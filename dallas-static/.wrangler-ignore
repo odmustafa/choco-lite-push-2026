@@ -1,0 +1,19 @@
+# Exclude documentation and development files from deployment
+*.md
+README.md
+SETUP_INSTRUCTIONS.md
+DEPLOYMENT_SUMMARY.md
+ADMIN_DASHBOARD_GUIDE.md
+
+# Exclude development tools
+workflows-starter/
+node_modules/
+
+# Exclude git files
+.git/
+.gitignore
+
+# Exclude config files
+wrangler.jsonc
+.wrangler-ignore
+
