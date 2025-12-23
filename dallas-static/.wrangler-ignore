@@ -4,10 +4,16 @@ README.md
 SETUP_INSTRUCTIONS.md
 DEPLOYMENT_SUMMARY.md
 ADMIN_DASHBOARD_GUIDE.md
+CLOUDFLARE_DEPLOYMENT.md
 
-# Exclude development tools
+# Exclude development tools and large files
 workflows-starter/
+**/node_modules/
 node_modules/
+
+# Exclude scripts
+deploy.sh
+*.sh
 
 # Exclude git files
 .git/
@@ -17,3 +23,7 @@ node_modules/
 wrangler.jsonc
 .wrangler-ignore
 
+# Exclude backup files
+*-backup/
+*.bak
+*.tmp
