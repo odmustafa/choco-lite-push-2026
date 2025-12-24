@@ -15,133 +15,6 @@ if (typeof CONFIG !== 'undefined' && CONFIG.tracking?.metaPixel) {
   document.write(CONFIG.tracking.metaPixel);
 }
 </script>
-<!-- <style>
-:root{ --bg:#0a0a0a; --card:#121212; --muted:#9aa0a6; --text:#f7f7f7; --accent:#ff2d93; --accent-2:#00e3ff; --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.04); --glow:0 0 12px rgba(255,45,147,.55), 0 0 28px rgba(255,45,147,.35); --maxw:1100px; }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif}
-a{color:var(--accent);text-decoration:none}
-a:hover{filter:brightness(1.1)}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(10,10,10,.9),rgba(10,10,10,.6));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06);overflow:visible}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;max-height:60px;overflow:visible}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;position:relative;z-index:100}
-.brand img{height:auto;width:320px;max-width:100%;display:block;position:relative;z-index:100;mix-blend-mode:screen}
-.brand-text-fallback{font-weight:800;letter-spacing:.3px}
-.hamburger{display:none;flex-direction:column;gap:5px;background:transparent;border:none;cursor:pointer;padding:8px;z-index:100}
-.hamburger span{display:block;width:24px;height:2px;background:#fff;transition:all 0.3s ease;border-radius:2px}
-.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(7px, 7px)}
-.hamburger.active span:nth-child(2){opacity:0}
-.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(7px, -7px)}
-.menu{display:flex;gap:18px;overflow:auto;padding-bottom:4px}
-.menu a{color:#ddd;font-weight:600;opacity:.9}
-.cta{display:flex;gap:10px}
-.btn{--b:var(--accent);display:inline-block;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);color:#fff;font-weight:700}
-.btn:hover{box-shadow:var(--glow)}
-.btn.primary{background:linear-gradient(180deg,rgba(255,45,147,.18),rgba(255,45,147,.1));border-color:rgba(255,45,147,.45)}
-.hero{position:relative;isolation:isolate}
-.hero .bg{position:absolute;inset:0;z-index:-2;overflow:hidden;border-bottom-left-radius:32px;border-bottom-right-radius:32px}
-.hero video,.hero img{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.05)}
-.hero .yt-bg{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-.hero .overlay{position:absolute;inset:0;background:radial-gradient(1200px 600px at 70% 20%, rgba(255,45,147,.25), transparent 60%), linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.75) 65%)}
-.hero .content{padding:80px 0 56px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);backdrop-filter:blur(6px);font-weight:700;letter-spacing:.3px;color:#fefefe}
-.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(255,45,147,.7);animation:pulse 1.8s infinite}
-@keyframes pulse{to{box-shadow:0 0 0 12px rgba(255,45,147,0)}}
-h1{font-size:clamp(34px,7vw,64px);line-height:1.05;margin:.35em 0}
-.lead{font-size:clamp(16px,2.5vw,20px);color:#e9e9e9;max-width:800px}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;margin-bottom: 18px;}
-section{padding:56px 0}
-.section-title{font-size:clamp(22px,3.5vw,30px);margin:0 0 10px}
-.muted{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:start}
-.card{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;align-items:flex-start}
-.card h3{margin-top:0}
-.card p{margin-top:8px}
-@media(min-width:720px){.card.half{grid-column:span 6}.card.third{grid-column:span 4}}
-.lineup{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.artist{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);overflow:hidden}
-@media(min-width:720px){.artist{grid-column:span 4}.artist.featured{grid-column:span 6}}
-.artist .img{aspect-ratio:16/10;background:linear-gradient(135deg, rgba(255,45,147,.25), rgba(0,227,255,.25)), var(--img, none);background-size:cover;background-position:center;display:flex;align-items:end;justify-content:start;padding:12px}
-.artist h3{margin:12px 16px 4px}
-.artist p{margin:0 16px 14px;color:#ddd}
-.artist .actions{display:flex;gap:10px;padding:0 16px 16px}
-.carousel-container{position:relative;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
-.carousel-wrapper{display:flex;transition:transform 0.5s ease-in-out}
-.carousel-slide{min-width:100%;display:flex;justify-content:center;align-items:center;cursor:pointer}
-.carousel-slide img{width:100%;height:auto;max-height:600px;object-fit:contain;display:block}
-.carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.2);padding:16px 20px;cursor:pointer;font-size:24px;z-index:10;transition:all .3s;user-select:none}
-.carousel-arrow:hover{background:rgba(255,45,147,.8);border-color:var(--accent)}
-.carousel-arrow.left{left:10px}
-.carousel-arrow.right{right:10px}
-.carousel-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
-.carousel-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s}
-.carousel-dot.active{background:var(--accent);transform:scale(1.2)}
-.fullscreen-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.95);z-index:9999;justify-content:center;align-items:center}
-.fullscreen-modal.active{display:flex}
-.fullscreen-modal img{max-width:95vw;max-height:95vh;object-fit:contain}
-.fullscreen-close{position:absolute;top:20px;right:20px;background:rgba(255,45,147,.9);color:#fff;border:2px solid #fff;width:48px;height:48px;border-radius:50%;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:10000}
-.fullscreen-close:hover{background:#fff;color:var(--accent);transform:rotate(90deg)}
-@media(max-width:720px){.carousel-arrow{padding:12px 16px;font-size:20px}.carousel-slide img{max-height:400px}.fullscreen-close{width:40px;height:40px;font-size:24px;top:10px;right:10px}}
-details{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:12px;margin:10px 0;padding:12px 14px}
-summary{cursor:pointer;font-weight:700}
-details[open]{box-shadow:var(--shadow)}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-.map{border:0;width:100%;height:340px;border-radius:12px;filter:grayscale(.1) contrast(1.05)}
-footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
-.foot-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-@media (prefers-reduced-motion: reduce){ .hero .yt-bg{display:none} }
-@media(max-width:720px){
-  body{font-size:15px}
-  .wrap{padding:0 16px}
-  .nav{max-height:none}
-  header nav{flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap;position:relative}
-  .brand{flex:1;z-index:101}
-  .brand img{width:180px;max-height:50px;object-fit:contain}
-  .hamburger{display:flex !important}
-  .menu{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:rgba(10,10,10,0.98);backdrop-filter:blur(12px);border-left:1px solid rgba(255,255,255,.12);flex-direction:column;gap:0;padding:80px 24px 24px;overflow-y:auto;transition:right 0.3s ease;z-index:99;box-shadow:-4px 0 24px rgba(0,0,0,0.5)}
-  .menu.active{right:0}
-  .cta{display:none}
-  .menu a{padding:16px 12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;opacity:0;animation:fadeInRight 0.3s ease forwards}
-  .menu a:nth-child(1){animation-delay:0.05s}
-  .menu a:nth-child(2){animation-delay:0.1s}
-  .menu a:nth-child(3){animation-delay:0.15s}
-  .menu a:nth-child(4){animation-delay:0.2s}
-  .menu a:nth-child(5){animation-delay:0.25s}
-  .menu a:nth-child(6){animation-delay:0.3s}
-  .menu a:nth-child(7){animation-delay:0.35s}
-  .menu a:nth-child(8){animation-delay:0.4s}
-  @keyframes fadeInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-  .hero .content{padding:60px 0 40px}
-  h1{font-size:clamp(28px,9vw,42px)}
-  .lead{font-size:16px}
-  .hero-ctas{flex-direction:column;gap:10px}
-  .hero-ctas .btn{width:100%;text-align:center;justify-content:center}
-  .hero-ctas > div{width:100%;justify-content:center}
-  section{padding:40px 0}
-  .section-title{font-size:24px}
-  .cards{gap:12px}
-  .card{padding:16px}
-  .lineup{gap:12px}
-  .artist h3{font-size:18px}
-  .artist .actions{flex-direction:column}
-  .artist .actions .btn{width:100%;text-align:center;justify-content:center}
-  details{padding:10px 12px}
-  summary{font-size:15px}
-  .map{height:280px}
-  .foot-grid{flex-direction:column;text-align:center}
-}
-@media(max-width:480px){
-  body{font-size:14px}
-  .wrap{padding:0 12px}
-  h1{font-size:26px}
-  .lead{font-size:15px}
-  .section-title{font-size:20px}
-  .btn{padding:9px 14px;font-size:14px}
-  .carousel-arrow{padding:10px 14px;font-size:18px}
-  .carousel-dots{gap:6px}
-  .carousel-dot{width:8px;height:8px}
-}
-</style> -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -169,7 +42,8 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
   <div class="wrap">
     <nav class="nav">
       <div class="brand">
-        <img src="https://media.chocolateandartshow.com/Chocolate%20Art%20Show%20Banner.png" alt="Chocolate and Art Show" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <!-- <img src="https://media.chocolateandartshow.com/Chocolate%20Art%20Show%20Banner.png" alt="Chocolate and Art Show" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+        <img src="https://media.chocolateandartshow.com/Chocolate---Logo-BRWN.png" alt="Chocolate and Art Show" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <span class="brand-text-fallback" style="display:none;">Chocolate and Art Show</span>
       </div>
       <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -183,8 +57,8 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         <a href="#vendors">Vendors</a>
         <a href="#music">Music</a>
         <a href="#gallery">Gallery</a>
-        <a href="#faq">FAQ</a>
         <a href="#venue">Venue</a>
+        <a href="#faq">FAQs</a>
         <a href="#contact">Contact</a>
       </div>
       <div class="cta">
@@ -245,8 +119,28 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
   </div>
 </section>
 
+<section id="gallery">
+  <div class="wrap">
+    <h2 class="section-title">Gallery</h2>
+    <p class="muted">Highlights from previous shows in Dallas.</p>
+    <div class="carousel-container" id="carousel">
+      <div class="carousel-wrapper" id="carouselWrapper"></div>
+      <button class="carousel-arrow left" id="prevBtn" aria-label="Previous image">‹</button>
+      <button class="carousel-arrow right" id="nextBtn" aria-label="Next image">›</button>
+    </div>
+    <div class="carousel-dots" id="carouselDots"></div>
+  </div>
+</section>
+
+<div class="fullscreen-modal" id="fullscreenModal">
+  <button class="fullscreen-close" id="closeModal" aria-label="Close fullscreen">×</button>
+  <img id="fullscreenImage" src="" alt="Fullscreen gallery image">
+</div>
+
 <section id="artists">
   <div class="wrap">
+    <div class="cards">
+      <div class="card half"> 
     <h2 class="section-title">Artist Submission</h2>
     <p class="muted">Want to show work in Dallas? Email ChocolateAndArt@gmail.com with:</p>
     <ul style="color:#ddd;max-width:600px">
@@ -311,23 +205,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
   </div>
 </section>
 
-<section id="gallery">
-  <div class="wrap">
-    <h2 class="section-title">Gallery</h2>
-    <p class="muted">Highlights from Dallas.</p>
-    <div class="carousel-container" id="carousel">
-      <div class="carousel-wrapper" id="carouselWrapper"></div>
-      <button class="carousel-arrow left" id="prevBtn" aria-label="Previous image">‹</button>
-      <button class="carousel-arrow right" id="nextBtn" aria-label="Next image">›</button>
-    </div>
-    <div class="carousel-dots" id="carouselDots"></div>
-  </div>
-</section>
 
-<div class="fullscreen-modal" id="fullscreenModal">
-  <button class="fullscreen-close" id="closeModal" aria-label="Close fullscreen">×</button>
-  <img id="fullscreenImage" src="" alt="Fullscreen gallery image">
-</div>
 
 <section id="faq">
   <div class="wrap">
@@ -369,17 +247,10 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 
 <section id="venue">
   <div class="wrap">
-    <h2 class="section-title">Follow & Share</h2>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">
-      <a href="https://www.eventbrite.com/e/chocolate-and-art-show-dallas-2026-tickets-1976673255919?aff=WEBSITE" class="chip" target="_blank" rel="noopener">Eventbrite</a>
-      <a href="https://www.instagram.com/chocolateandartshow" class="chip" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.facebook.com/ChocolateAndArtShowDallas/" class="chip" target="_blank" rel="noopener">Facebook</a>
-      <a href="https://www.youtube.com/@chocolateandart" class="chip" target="_blank" rel="noopener">YouTube</a>
-    </div>
-    <p class="muted" style="margin-bottom:12px">Tags: #EventsTexas #TXDallas #PartiesDallas #art #nightout #dallasmusic #dallasevents #girlsnightout #dallasparties #dallasnightlife #blackartist #dallas_events #dallasartshow</p>
-    <h3 class="section-title" style="margin-top:32px">Map</h3>
-    <iframe class="map" src="https://www.google.com/maps?q=816+Montgomery+St,+Dallas,+TX+75215&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  </div>
+  <h3 class="section-title" style="margin-top:32px">Venue</h3>
+  <p class="muted">Lofty Spaces is a premier event venue in Dallas, featuring high ceilings, industrial charm, and flexible spaces perfect for immersive art experiences.</p>
+  <iframe class="map" src="https://www.google.com/maps?q=816+Montgomery+St,+Dallas,+TX+75215&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
 </section>
 
 <section id="contact">
@@ -393,12 +264,16 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
         <a href="mailto:ChocolateAndArt@gmail.com" class="btn">Email Us</a>
       </div>
       <div class="card half">
-        <h3>Social</h3>
-        <ul style="margin:0;padding-left:20px;color:#ddd">
-          <li><a href="https://www.instagram.com/chocolateandartshow" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.facebook.com/groups/chocolateandartshow" target="_blank" rel="noopener">Facebook Group</a></li>
-          <li><a href="https://www.eventbrite.com/e/chocolate-and-art-show-dallas-2026-tickets-1976673255919?aff=WEBSITE" target="_blank" rel="noopener">Eventbrite</a></li>
-        </ul>
+        <div class="wrap">
+          <h3 class="section-title">Follow & Share</h3>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+            <a href="https://www.eventbrite.com/e/chocolate-and-art-show-dallas-2026-tickets-1976673255919?aff=WEBSITE" class="chip" target="_blank" rel="noopener">Eventbrite</a>
+            <a href="https://www.instagram.com/chocolateandartshow" class="chip" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.facebook.com/ChocolateAndArtShowDallas/" class="chip" target="_blank" rel="noopener">Facebook</a>
+            <a href="https://www.youtube.com/@chocolateandart" class="chip" target="_blank" rel="noopener">YouTube</a>
+          </div>
+          <!-- <p class="muted" style="margin-bottom:12px">Tags: #EventsTexas #TXDallas #PartiesDallas #art #nightout #dallasmusic #dallasevents #girlsnightout #dallasparties #dallasnightlife #blackartist #dallas_events #dallasartshow</p> -->
+        </div>
       </div>
     </div>
   </div>
