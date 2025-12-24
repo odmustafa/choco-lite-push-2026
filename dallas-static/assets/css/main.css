@@ -23,7 +23,7 @@ a:hover{filter:brightness(1.1)}
 header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(10,10,10,.9),rgba(10,10,10,.6));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
-.brand img{height:28px;display:block}
+.brand img{height:auto;width:320px;max-width:100%;display:block}
 .menu{display:flex;gap:18px;overflow:auto;padding-bottom:4px}
 .menu a{color:#ddd;font-weight:600;opacity:.9}
 .cta{display:flex;gap:10px}
@@ -83,6 +83,7 @@ footer{padding:28px 0;color:#cfcfcf;border-top:1px solid rgba(255,255,255,.08)}
 @media(max-width:720px){
   body{font-size:15px}
   .wrap{padding:0 16px}
+  .brand img{width:180px}
   header nav{flex-direction:column;gap:12px;align-items:stretch}
   .menu{gap:12px;font-size:14px;justify-content:flex-start}
   .cta{width:100%}
